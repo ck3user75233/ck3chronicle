@@ -1,5 +1,17 @@
 # Team governance
 
+## Owner clarification — 11 November 2026
+
+Reporting reads the self-contained diagnostic definitions and slot values stored
+in SQLite through the public handler. Processing lineage is descriptive metadata.
+Advisory's historical-model lookup and ingestion-reproducibility requirement is
+withdrawn; the Owner explicitly rejects ingestion reproducibility as a reporting
+requirement.
+
+Write team prompts around the positive outcome, actual inputs, deliverables and
+verification. Keep them concise and actionable. Put relevant technical history
+and rationale in the linked handoff rather than lists of hypothetical missteps.
+
 ## Current team responsibilities
 
 Updated 2026-10-08 to incorporate the Owner's agreed [Task 10 split](../TASK10_DELIVERABLES.md).

@@ -47,7 +47,13 @@ def compact_model(candidate):
                   templates=[compact_template(t) for t in candidate['templates']],
                   training_evidence=[{'sha256': sha, **{k: value[k] for k in
                       ('bytes', 'timestamped_blocks', 'recovered_messages')}}
-                      for sha, value in sorted(candidate['evidence'].items())])
+                      for sha, value in sorted(candidate['evidence'].items())
+                      if sha in candidate.get('learning_update', {}).get('discovery_evidence', candidate['evidence'])])
+    if candidate['algorithm']['build_strategy']=='versioned-definition-preservation-v1':
+        result['preservation_evidence']=[dict(sha256=sha,**{k:candidate['evidence'][sha][k]
+            for k in ('bytes','timestamped_blocks','recovered_messages')})
+            for sha in candidate['learning_update']['preservation_evidence']]
+        result['preservation_lineage']=candidate['learning_update']['parent']
     result['publication'] = dict(
         authority='Owner-authorized model delivery. This export preserves the reviewed candidate templates, statuses, JSON-declared policy and complete assignment interface. Publication alone does not activate the pipeline or change its selection.',
         template_statuses_preserved=True,
@@ -107,13 +113,13 @@ def validate_native_export(model, bundle, *, execution_context=None):
                         captures += 1
         counts[outcome] += occurrences
         rows += 1
-    if dict(counts) != model['summary']['training_outcomes']:
+    if dict(counts) != model['summary'].get('training_outcomes', model['summary'].get('combined_preservation_and_recent_outcomes')):
         raise ValueError('native replay counts differ')
     return dict(schema='ck3chronicle.native-release-validation', version=1,
         contextual_messages=rows, occurrences=sum(counts.values()), outcomes=dict(counts),
         captures_checked=captures, changed_matches=0, changed_outcomes=0,
         native_evidence_sha256=sha256_file(bundle / 'native_evidence.json'),
-        scope='All actual messages from the complete training logs; export parity is not unseen accuracy.',
+        scope='All retained native messages in the recorded discovery and preservation evidence roles; export parity is not independent accuracy.',
         source_candidate_revision=model['source_candidate_revision'])
 
 

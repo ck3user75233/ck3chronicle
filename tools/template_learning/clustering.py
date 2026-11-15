@@ -9,13 +9,13 @@ from template_learning.patterns import derive_pattern, inference_units, literal_
 from template_learning.matching_defaults import match_pattern, parameter_piece_ranges
 from template_learning.matching_primitives import pattern_identity, punctuation_piece
 from template_learning import constructions, regions, parameter_structures
-from template_learning.location_sequences import sequence as location_sequence
+from template_learning.patterns import inference_location_sequence as location_sequence
 from template_learning.owner_rules import INFERENCE_POLICY
 from template_learning.literal_guidance import guided_piece_indices
 from template_learning.diagnostic_wording import reject_wording_loss
 from template_learning.refinement_history import refine, merge
 
-CLUSTERER_VERSION = "outer-diagnostic-consensus-v61"
+CLUSTERER_VERSION = "outer-diagnostic-consensus-v74"
 
 
 @lru_cache(maxsize=32768)
@@ -56,6 +56,9 @@ def learning_tokens(record, parts=None):
         excluded = [c["span"] for c in captures if c["span"] is not None]
         fields = [(c['span'][0], 0, ('field', c['type'])) for c in captures
                   if c['span'] is not None and (tail_start is None or c['span'][0] < tail_start)]
+    choice_ranges=diagnostic_choice_ranges(parts,record.text,captures) if parts is not None else []
+    excluded.extend((a,b) for a,b,_ in choice_ranges)
+    fields.extend((a,1,('diagnostic-choice',choice)) for a,b,choice in choice_ranges)
     offsets, cursor = [0], 0
     for _, text in record.pieces:
         cursor += len(text.encode("utf-8", "surrogateescape"))
@@ -349,6 +352,171 @@ def refine_supported_wording(cluster, peers, review=None):
     return [cluster]
 
 
+
+def diagnostic_literal_choices(previous, candidate, review=None):
+    """Try a local literal union; never mine an existing captured field.
+
+    Complete native members, existing captures and source/context are checked
+    before conversion. Recurrence is only a proposal screen. Exact reviewed
+    dispositions establish which proposals may change the released meaning.
+    """
+    policy = INFERENCE_POLICY['diagnostic_literal_choices']
+    if candidate.failures or any(p.failures for p in previous):
+        return
+    if any(p.source_family != candidate.source_family or p.context_kind != candidate.context_kind
+           for p in previous):
+        return
+    if any(p.get('kind') == 'repeat' for p in candidate.parts):
+        return
+    owners = {}
+    for old in previous:
+        for record in old.records:
+            owners[identity(record.key)] = old
+    if set(owners) != {identity(r.key) for r in candidate.records}:
+        return
+    options = []
+    for index, part in enumerate(candidate.parts):
+        if (part.get('type') != 'KEY' or part.get('optional') or part.get('prefix') or part.get('suffix')
+                or part.get('parameter_definition') or part.get('empirical_region')):
+            continue
+        values = sorted(set(part['observed_values']))
+        if len(values) < 2 or not all(v.isalpha() for v in values):
+            continue
+        if any(a.startswith(b) for a in values for b in values if a != b):
+            continue  # Retain the existing unambiguous literal-choice grammar.
+        by_value = {v:dict(records=set(), logs=set(), keys=defaultdict(set)) for v in values}
+        supported = True
+        other_shapes = set()
+        for record in candidate.records:
+            old = owners[identity(record.key)]
+            before = match_pattern(old.parts, record.text, pieces=record.pieces)
+            after = match_pattern(candidate.parts, record.text, pieces=record.pieces)
+            if before is None or after is None:
+                supported = False; break
+            field = next(c for c in after if c['name'] == part['name'])
+            a,b = field['span']
+            # All old fields, including PARAM and REASON, are opaque here.
+            if any(c['span'] is not None and c['span'][0] < b and a < c['span'][1] for c in before):
+                supported = False; break
+            remaining = [c for c in after if c['name'] != part['name']]
+            signature = lambda cs: [(c['type'],c['span'],c['value']) for c in cs]
+            if signature(before) != signature(remaining):
+                supported = False; break
+            # A quoted/bracketed value is not an external diagnostic label.
+            raw = record.text.encode('utf-8','surrogateescape')
+            left,right = raw[:a].rstrip(),raw[b:].lstrip()
+            if left and right and chr(left[-1]) in INFERENCE_POLICY['marker_pairs'] and INFERENCE_POLICY['marker_pairs'][chr(left[-1])] == chr(right[0]):
+                supported = False; break
+            group=by_value[field['value']]
+            group['records'].add(identity(record.key))
+            group['logs'].update(o['evidence_sha256'] for o in record.native_occurrences)
+            for ordinal,c in enumerate(remaining):
+                if c['type']=='KEY' and c['value'] is not None:
+                    group['keys'][ordinal].add(c['value'])
+            # Every other native value is already accounted for by the same roles.
+            shape=[];cursor=0
+            for c in after:
+                if c['span'] is None:
+                    shape.append(('absent',c['type']));continue
+                x,y=c['span'];shape.extend([('literal',raw[cursor:x].decode('utf-8','surrogateescape')),
+                    ('choice',) if c['name']==part['name'] else ('field',c['type'])]);cursor=y
+            shape.append(('literal',raw[cursor:].decode('utf-8','surrogateescape')))
+            other_shapes.add(tuple(shape))
+        if not supported or len(other_shapes)!=1:
+            continue
+        facts=[dict(value=v,distinct_records=len(g['records']),logs=sorted(g['logs']),
+                    distinct_key_values={str(k):len(s) for k,s in g['keys'].items()}) for v,g in by_value.items()]
+        repeated=all(len(g['logs'])>=policy['minimum_distinct_logs_per_choice'] for g in by_value.values())
+        key_evidence=all(any(len(s)>=2 for s in g['keys'].values()) for g in by_value.values())
+        accepted=repeated and (key_evidence or not policy['require_key_variation'])
+        event=dict(proposal='diagnostic_literal_choice',source=candidate.source_family,
+            context=candidate.context_kind,alternatives=values,evidence=facts,
+            require_key_variation=policy['require_key_variation'],key_variation=key_evidence,
+            decision='eligible' if accepted else 'insufficient',
+            reason='same complete diagnostic structure; previous literal position; existing captures unchanged',
+            previous_patterns=[pattern_identity(p.parts) for p in previous])
+        if review is not None:review.append(event)
+        if accepted:options.append((index,part,values,event))
+    # Each proposal must establish one local differing literal position while
+    # retaining every other existing field. No Cartesian-product generalization.
+    if len(options)!=1:
+        return
+    index,part,values,event=options[0]
+    choice_id=identity([candidate.source_family,candidate.context_kind,
+        pattern_identity(candidate.parts),index,values])
+    disposition = policy['reviewed_dispositions'].get(choice_id)
+    event['choice_id'] = choice_id
+    event['semantic_disposition'] = disposition
+    if disposition is None or disposition['disposition'] != 'literal_choice':
+        event['decision'] = 'not_authorized_literal_choice'
+        return
+    candidate.parts[index]=dict(kind='literal',text=values[0],alternatives=values,
+                               diagnostic_choice=choice_id)
+    event['decision']='accepted';event['choice_id']=choice_id
+    candidate.refinements=refine(candidate.refinements,reason='empirical diagnostic-local literal alternatives',
+        choice_id=choice_id,alternatives=values,evidence=event['evidence'],
+        require_key_variation=policy['require_key_variation'])
+
+
+def initial_diagnostic_choices(cluster, review=None):
+    """Test local literal partitions before an initial KEY assumption settles.
+
+    Re-infer complete messages under each observed spelling. Quoted keys and
+    opaque regions remain excluded by the shared local-choice evidence check.
+    """
+    if cluster.failures:return
+    for part in list(cluster.parts):
+        if (part.get('type')!='KEY' or part.get('optional') or part.get('prefix') or part.get('suffix')
+                or part.get('parameter_definition') or part.get('empirical_region')):continue
+        values=sorted(set(part['observed_values']))
+        if len(values)<2 or not all(v.isalpha() for v in values):continue
+        groups=defaultdict(list)
+        for record in cluster.records:
+            caps=match_pattern(cluster.parts,record.text,pieces=record.pieces)
+            if caps is None:break
+            cap=next(c for c in caps if c['name']==part['name'])
+            a,b=cap['span'];raw=record.text.encode('utf-8','surrogateescape')
+            left,right=raw[:a].rstrip(),raw[b:].lstrip()
+            if left and right and chr(left[-1]) in INFERENCE_POLICY['marker_pairs'] and INFERENCE_POLICY['marker_pairs'][chr(left[-1])]==chr(right[0]):break
+            groups[cap['value']].append(record)
+        else:
+            previous=[]
+            for value,members in sorted(groups.items()):
+                old=TemplateCluster(cluster.source_family,cluster.context_kind,members,choose_medoid(members))
+                try:old.parts,old.failures=derive_pattern(members,old.medoid,hypotheses=old.hypotheses)
+                except UnsupportedField:break
+                previous.append(old)
+            else:
+                before=cluster.template_id
+                diagnostic_literal_choices(previous,cluster,review)
+                if cluster.template_id!=before:return
+
+
+def diagnostic_choice_ranges(parts, text, captures):
+    """Locate explicit choices for comparison, preserving exact native bytes."""
+    choice_count = sum('diagnostic_choice' in p for p in parts)
+    if not choice_count:return []
+    raw=text.encode('utf-8','surrogateescape');cursor=0;result=[]
+    by_name={c['name']:c for c in captures}
+    for part in parts:
+        # Diagnostic-local choices precede the variable-count location tail.
+        # Once all choices are located, its already validated layout has no
+        # bearing on their byte ranges; do not try to walk it as fixed text.
+        if len(result) == choice_count:return result
+        if part['kind']=='slot':
+            cap=by_name[part['name']]
+            if cap['span'] is not None:cursor=cap['span'][1]+len(part['suffix'].encode('utf-8','surrogateescape'))
+        elif part['kind']=='literal':
+            forms=part.get('alternatives',[part['text']])
+            spelling=next((s for s in forms if raw[cursor:].startswith(s.encode('utf-8','surrogateescape'))),None)
+            if spelling is None:raise ValueError('literal-choice comparison cannot reconstruct spelling')
+            end=cursor+len(spelling.encode('utf-8','surrogateescape'))
+            if 'diagnostic_choice' in part:result.append((cursor,end,part['diagnostic_choice']))
+            cursor=end
+        else:raise ValueError('diagnostic choices cannot cross repeated layouts')
+    return result
+
+
 def wording_shape(parts):
     """Compare fixed wording, ignoring only whitespace beside text fields.
 
@@ -363,7 +531,7 @@ def wording_shape(parts):
                 result.append(('formatted-literal', part['literal_format'], part['format_pattern']))
                 continue
             if 'alternatives' in part:
-                result.append(('literal-choice', part['location_label'], tuple(part['alternatives'])))
+                result.append(('literal-choice', part.get('location_label',part.get('diagnostic_choice')), tuple(part['alternatives'])))
                 continue
             text = part["text"]
             if index and parts[index-1].get("type") in text_types:
@@ -391,6 +559,8 @@ def consolidate_same_wording(clusters, review=None):
         if len(peers)==1 or any(p.failures for p in peers):
             result.extend(peers)
             continue
+        if any('diagnostic_choice' in part for p in peers for part in p.parts):
+            result.extend(peers); continue
         records = [r for p in peers for r in p.records]
         child = TemplateCluster(peers[0].source_family,peers[0].context_kind,records,records[0],
             refinements=merge(peers,
@@ -504,6 +674,7 @@ def refine_region_groups(clusters, threshold, review):
                 event['hypotheses'] = concise(child.hypotheses)
             else:
                 candidate = proposed[0]
+                diagnostic_literal_choices([left,right],candidate,review)
                 a,b = learning_tokens(left.medoid,candidate.parts),learning_tokens(right.medoid,candidate.parts)
                 score = sequence_similarity(a,b)
                 supported = any(p['kind']=='slot' and len(p['observed_values'])>1 for p in candidate.parts)
@@ -563,7 +734,11 @@ def consolidate_identical_templates(clusters, *, review=None):
         child = TemplateCluster(peers[0].source_family, peers[0].context_kind,
             records, choose_medoid(records),
             refinements=merge(peers, reason='identical-template evidence union', previous_candidates=len(peers)))
-        child.parts, child.failures = derive_pattern(records, child.medoid, hypotheses=child.hypotheses)
+        if any('diagnostic_choice' in part for part in peers[0].parts):
+            from copy import deepcopy
+            child.parts=deepcopy(peers[0].parts);child.failures=[]
+        else:
+            child.parts, child.failures = derive_pattern(records, child.medoid, hypotheses=child.hypotheses)
         if reject_wording_loss(peers, child, path='duplicate_id_consolidation', review=review):
             raise ValueError('identical-template consolidation unexpectedly erased diagnostic wording')
         result.append(child)
@@ -598,6 +773,7 @@ def cluster_source_records(source_family, records, threshold=.72, *, review=None
         else:
             clusters[best].records.append(record)
     clusters = [refined for cluster in clusters for refined in refine_literal_variants(cluster)]
+    for cluster in clusters:initial_diagnostic_choices(cluster,review)
     clusters = [refined for cluster in clusters for refined in refine_supported_wording(cluster,clusters,review)]
     clusters = consolidate_same_wording(clusters,review)
     clusters = refine_region_groups(clusters,threshold,review)

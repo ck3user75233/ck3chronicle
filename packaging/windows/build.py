@@ -13,10 +13,20 @@ import shutil
 import zipfile
 
 HERE = Path(__file__).resolve().parent
+# Optional CPython editor, demonstrations and native interpreter test fixtures.
+# These are not CK3Chronicle user features; retain ordinary stdlib dependencies.
+RUNTIME_EXCLUDED_TREES = ("Lib/idlelib/", "Lib/turtledemo/")
+RUNTIME_EXCLUDED_FILES = frozenset(
+    "DLLs/" + name + ".pyd" for name in (
+        "_ctypes_test", "_testbuffer", "_testcapi", "_testclinic", "_testconsole",
+        "_testimportmultiple", "_testinternalcapi", "_testmultiphase", "_testsinglephase",
+    )
+)
 ENTRY_POINTS = {
-    "Setup.cmd": "setup", "Setup-Text.cmd": "setup-text", "Start.cmd": "start", "ck3chronicle.cmd": "cli",
+    "Setup.cmd": "setup", "Install-And-Setup.cmd": "setup", "Setup-Text.cmd": "setup-text", "Start.cmd": "start", "ck3chronicle.cmd": "cli",
     "ck3chronicle-learner-release.cmd": "learner",
-    "ck3chronicle-model-release.cmd": "model", "Verify.cmd": "verify",
+    "ck3chronicle-model-release.cmd": "model", "Verify.cmd": "verify", "Open-Logs.cmd": "logs",
+    "Startup.cmd": "startup",
 }
 
 
@@ -89,8 +99,12 @@ def build(plan_path, destination):
     runtime.mkdir()
     runtime_input = plan["runtime"]
     root = Path(runtime_input["root"])
+    excluded_runtime = {}
     for name, sha in runtime_input["files"].items():
         rel = relative(name)
+        if name.startswith(RUNTIME_EXCLUDED_TREES) or name in RUNTIME_EXCLUDED_FILES:
+            excluded_runtime[name] = sha
+            continue
         source = authenticated(root.joinpath(*rel.parts), sha)
         target = runtime.joinpath(*rel.parts)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -133,6 +147,8 @@ def build(plan_path, destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(authenticated(Path(item["path"]), item["sha256"]), target)
     inventory = {p.relative_to(bundle).as_posix(): digest(p) for p in sorted(bundle.rglob("*")) if p.is_file()}
+    if any(relative(name).parts[0] in {"settings", "data"} for name in inventory):
+        raise ValueError("settings/ and data/ are reserved for user state, not shipped payloads")
     manifest = {
         "schema": "ck3chronicle.windows-bundle.v1", "label": label,
         "human_label": plan["human_label"], "status": plan["status"],
@@ -141,6 +157,7 @@ def build(plan_path, destination):
         "model": plan["model"], "learner": plan["learner"],
         "runtime": {k: v for k, v in runtime_input.items() if k not in ("root", "files")},
         "runtime_input_inventory_sha256": hashlib.sha256(json.dumps(runtime_input["files"], sort_keys=True).encode()).hexdigest(),
+        "excluded_runtime_inputs": excluded_runtime,
         "ripgrep": {k: v for k, v in tool.items() if k != "path"},
         "chardet": {k: v for k, v in plan["chardet"].items() if k != "path"},
         "manual_revision": plan["manual_revision"], "limits": plan["limits"],

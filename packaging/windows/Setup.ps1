@@ -5,6 +5,8 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 $script:bundle = $PSScriptRoot
+if (-not $ConfigPath) { $ConfigPath = Join-Path $script:bundle 'settings\paths.toml' }
+if (-not $DataRoot -and -not (Test-Path -LiteralPath $ConfigPath)) { $DataRoot = Join-Path $script:bundle 'data' }
 $script:configPath = $ConfigPath
 $script:fixedSettings = [bool]$ConfigPath
 $script:fixedData = [bool]$DataRoot
@@ -236,6 +238,7 @@ function Load-Settings {
             $field.Accept.Checked = Test-PathReady $source.findings $key
         }
         $script:dataEntry.Text = $value.defaults.paths.root_wip
+        $script:launchMode.SelectedIndex = if ($value.defaults.handler.launch_mode -eq 'external') { 1 } else { 0 }
         $script:models = @($value.models.choices | Where-Object { $_.authenticated })
         $script:modelBox.Items.Clear()
         $current = $value.defaults.model.package_id
@@ -247,7 +250,7 @@ function Load-Settings {
             if ($model.package_id -eq $current) { $script:modelBox.SelectedIndex = $index }
         }
         $script:settingsStatus.Text = if ($script:existing) { 'Found and read your saved settings. Existing history will be preserved.' } else { 'No saved settings found here. This is a new setup.' }
-        $script:dataDescription.Text = if ($script:existing) { 'Existing history stays in this folder. Setup does not move or reset it.' } else { 'Captured runs and application logs will be saved here, separately from the application.' }
+        $script:dataDescription.Text = if ($script:existing) { 'Existing history stays in this folder. Setup does not move or reset it.' } else { 'Captured runs and journals will be organized in runtime and learner subfolders here.' }
         $script:loaded = $true; $script:status.Text = 'Next: choose the CK3 folders to read.'
     }
 }
@@ -265,6 +268,7 @@ function Get-Inputs {
     $inputs = @{}
     foreach ($key in $script:fields.Keys) { $inputs[$key] = $script:fields[$key].Entry.Text.Trim() }
     $inputs.data_root = $script:dataEntry.Text.Trim()
+    $inputs.handler_launch_mode = if ($script:launchMode.SelectedIndex -eq 1) { 'external' } else { 'on_demand' }
     if ($script:modelBox.SelectedIndex -ge 0) { $inputs.package_id = $script:models[$script:modelBox.SelectedIndex].package_id }
     if ($script:databaseOverride) { $inputs.database = $script:databaseOverride }
     return $inputs
@@ -296,6 +300,7 @@ function Show-Review($Value) {
     [void](Add-Label $page 'Settings folder' $true); [void](Add-Label $page (Split-Path -Parent $script:configPath))
     [void](Add-Label $page 'Saved runs and application logs' $true); [void](Add-Label $page $script:dataEntry.Text)
     [void](Add-Label $page 'Processing model' $true); [void](Add-Label $page $script:modelBox.Text)
+    [void](Add-Label $page 'How to run CK3Chronicle' $true); [void](Add-Label $page $script:launchMode.Text)
     [void](Add-Label $page 'Folders CK3Chronicle will read' $true)
     foreach ($field in $script:fields.Values) { [void](Add-Label $page ($field.Label + ': ' + $field.Entry.Text)) }
     $problems = @($Value.findings | Where-Object { $_.severity -ne 'healthy' -and $_.check -notin @('root_wip','root_ck3chronicle','root_learner_state') })
@@ -338,8 +343,15 @@ function Next-Page {
                 } else {
                     $script:finished = $true; $script:exitCode = 0
                     $script:finishSettings.Text = $script:configPath; $script:finishDatabase.Text = $value.database
-                    $script:commands.Text = '& "' + (Join-Path $script:bundle 'Start.cmd') + '" --config "' + $script:configPath + '"' + "`r`n`r`n" +
-                        '& "' + (Join-Path $script:bundle 'ck3chronicle.cmd') + '" --config "' + $script:configPath + '" runtime-stop'
+                    $script:journalLocations = $value.locations
+                    $script:finishLogs.Text = 'Watcher: ' + $value.locations.watcher + "`r`nCommands: " + $value.locations.commands + "`r`nHandler: " + $value.locations.handler
+                    if ($script:launchMode.SelectedIndex -eq 1) {
+                        $script:commands.Text = '& "' + (Join-Path $script:bundle 'Startup.cmd') + '" --config "' + $script:configPath + '" start' + "`r`n`r`n" +
+                            '& "' + (Join-Path $script:bundle 'Startup.cmd') + '" --config "' + $script:configPath + '" stop'
+                    } else {
+                        $script:commands.Text = '& "' + (Join-Path $script:bundle 'Start.cmd') + '" --config "' + $script:configPath + '"' + "`r`n`r`n" +
+                            '& "' + (Join-Path $script:bundle 'ck3chronicle.cmd') + '" --config "' + $script:configPath + '" runtime-stop'
+                    }
                     $script:status.Text = 'Setup completed successfully.'; Show-Page 4
                 }
             }
@@ -350,11 +362,11 @@ function Next-Page {
 
 [void](Add-Label $pages[0] 'Application location' $true)
 [void](Add-Label $pages[0] $script:bundle)
-[void](Add-Label $pages[0] 'This is the folder from which you opened Setup. It contains the application and bundled runtime.')
+[void](Add-Label $pages[0] 'This extracted folder is the installation. Setup keeps the application here, with settings and data in their own subfolders.')
 [void](Add-Label $pages[0] 'Settings folder' $true)
 if ($script:fixedSettings) {
     $script:settingsEntry = Add-Label $pages[0] ''
-    [void](Add-Label $pages[0] 'The installer selected this separate settings folder for this copy.')
+    [void](Add-Label $pages[0] 'Settings for this copy use the location shown above.')
 } else {
     $script:settingsEntry = Add-Folder $pages[0] ''
     $settingsEntry.add_Leave({ Update-SettingsLocation })
@@ -392,7 +404,7 @@ $pages[1].Controls.Add($checkButton)
 [void](Add-Label $pages[2] 'Saved runs and application logs' $true)
 if ($script:fixedData) {
     $script:dataEntry = Add-Label $pages[2] ''
-    [void](Add-Label $pages[2] 'The installer selected this separate data folder for this copy.')
+    [void](Add-Label $pages[2] 'Saved history and journals for this copy use the location shown above.')
 } else {
     $script:dataEntry = Add-Folder $pages[2] ''
 }
@@ -402,11 +414,51 @@ $script:modelBox = New-Object Windows.Forms.ComboBox
 $modelBox.DropDownStyle = 'DropDownList'; $modelBox.Width = 800
 $pages[2].Controls.Add($modelBox)
 [void](Add-Label $pages[2] 'The current or recommended model is selected. New processing uses this model; stored runs keep their original model history.')
+[void](Add-Label $pages[2] 'How to run CK3Chronicle' $true)
+$script:launchMode = New-Object Windows.Forms.ComboBox
+$launchMode.DropDownStyle = 'DropDownList'; $launchMode.Width = 800
+[void]$launchMode.Items.Add('Foreground - start manually in a terminal')
+[void]$launchMode.Items.Add('Managed background - Windows startup and graceful controls')
+$launchMode.SelectedIndex = 0
+$pages[2].Controls.Add($launchMode)
+[void](Add-Label $pages[2] 'Managed background uses a separately hosted database handler. After saving, register startup below, then choose Start now or a future sign-in. Saved choices are preserved when setup is reopened. Stop existing runtimes before changing mode.')
 [void](Add-Label $pages[4] 'Settings saved to' $true)
 $script:finishSettings = Add-Label $pages[4] ''
 [void](Add-Label $pages[4] 'Run history' $true)
 $script:finishDatabase = Add-Label $pages[4] ''
-[void](Add-Label $pages[4] 'Open Start.cmd to run the watcher. Stop it with Ctrl+C in its window.')
+[void](Add-Label $pages[4] 'Journal folders' $true)
+$script:finishLogs = Add-Label $pages[4] ''
+$openLogs = New-Object Windows.Forms.Button
+$openLogs.Text = 'Open journal folders'; $openLogs.AutoSize = $true
+$openLogs.add_Click({ [void][Diagnostics.Process]::Start('explorer.exe', ('"' + $script:journalLocations.runtime + '"')) })
+$pages[4].Controls.Add($openLogs)
+[void](Add-Label $pages[4] 'Use Open-Logs.cmd in this application folder whenever you need these journals again. Include both watch and logging when asking for help.')
+[void](Add-Label $pages[4] 'Managed startup (optional)' $true)
+$signIn = New-Object Windows.Forms.CheckBox
+$signIn.Text = 'Start when I sign in'; $signIn.AutoSize = $true; $pages[4].Controls.Add($signIn)
+[void](Add-Label $pages[4] 'For Managed background mode, Register saves this choice without starting now. Start now, Stop now and future sign-in are separate controls. Startup.cmd provides status and full maintenance/removal.')
+$startupButtons = New-Object Windows.Forms.FlowLayoutPanel
+$startupButtons.AutoSize = $true; $startupButtons.WrapContents = $true
+foreach ($pair in @(@('Register startup','register'),@('Start now','start'),@('Stop watcher','stop'),@('Startup status','status'),@('Enable sign-in','enable'),@('Disable sign-in','disable'))) {
+    $button = New-Object Windows.Forms.Button
+    $button.Text = $pair[0]; $button.Tag = $pair[1]; $button.AutoSize = $true
+    $button.add_Click({
+        param($sender,$eventArgs)
+        if ($sender.Tag -in @('register','start') -and $script:launchMode.SelectedIndex -ne 1) {
+            $script:status.Text = 'Choose Managed background on step 3 and save it before registering or starting managed startup.'; return
+        }
+        Start-Backend @{operation='startup';config=$script:configPath;action=$sender.Tag;sign_in=$signIn.Checked} 'Applying startup control...' {
+            param($value)
+            $script:details = $value
+            if ($value.exit_code) { $script:status.Text = 'Startup control did not finish. Open Details for the exact error; settings and partial registrations are retained.' }
+            else { $script:status.Text = 'Startup control completed. Open Details for registration and actual component observations.' }
+            Show-Details
+        }
+    })
+    $startupButtons.Controls.Add($button)
+}
+$pages[4].Controls.Add($startupButtons)
+[void](Add-Label $pages[4] 'Foreground mode: open Start.cmd and stop with Ctrl+C. Managed background mode: use the startup controls above; Stop watcher leaves the database handler available.')
 [void](Add-Label $pages[4] 'Commands for this setup (select and copy)' $true)
 $script:commands = New-Object Windows.Forms.TextBox
 $commands.Multiline = $true; $commands.ReadOnly = $true; $commands.ScrollBars = 'Vertical'

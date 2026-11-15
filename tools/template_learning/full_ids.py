@@ -45,7 +45,7 @@ class FullIdRules:
         token_indices = {i: n for n, (i, _) in enumerate(tokens)}
         candidates = set()
         for d, family, prefix, guard, suffix in self.contexts:
-            if family != source or guard.search(text) is None:
+            if (family != source and not d.get('source_independent', False)) or guard.search(text) is None:
                 continue
             opening, closing = d['delimiters']
             for match in prefix.finditer(text):

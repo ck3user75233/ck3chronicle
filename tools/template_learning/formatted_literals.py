@@ -6,7 +6,7 @@ the declared prefix, suffix and original parser boundaries. Opaque fields win.
 import re
 
 
-def ranges(pieces, declarations, excluded=()):
+def ranges(pieces, declarations, excluded=(), *, source=None):
     text = ''.join(t for _, t in pieces)
     offsets = {0: 0}
     cursor = 0
@@ -15,7 +15,12 @@ def ranges(pieces, declarations, excluded=()):
         offsets[cursor] = index + 1
     result = {}
     for declaration in declarations:
-        content = re.compile(declaration['pattern'])
+        if declaration.get('source') is not None and declaration['source'] != source:
+            continue
+        pattern = declaration.get('pattern')
+        if pattern is None:
+            pattern = '(?:' + '|'.join(re.escape(v) for v in declaration['alternatives']) + ')'
+        content = re.compile(pattern)
         for prefix in re.finditer(declaration['prefix'], text):
             match = content.match(text, prefix.end())
             if not match or not text.startswith(declaration['suffix'], match.end()):

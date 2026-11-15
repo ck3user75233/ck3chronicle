@@ -30,9 +30,9 @@ def main():
     if roots["root_wip"].resolve() != state / "data":
         raise RuntimeError("Setup selected different data; preserve it and review before continuing")
     database = watcher_settings().database
-    evidence = state / "evidence"
-    evidence.mkdir(exist_ok=True)
-    result_path = state / "verification.json"
+    evidence = state / "data/acceptance/evidence"
+    evidence.mkdir(parents=True, exist_ok=True)
+    result_path = state / "data/acceptance/verification.json"
     if args.check_repeat:
         previous = json.loads(result_path.read_text(encoding="utf-8"))
         for path, expected in previous["preserved_files"].items():

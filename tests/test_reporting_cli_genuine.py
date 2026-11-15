@@ -20,7 +20,7 @@ import uuid
 from ck3chronicle.pipeline.request_handler import HandlerClient, COMPLETED
 from ck3chronicle.pipeline.contracts import render_segments
 from ck3chronicle.reporting import DiagnosticAnalysis, SourceSearch, source_references, template_text
-from ck3chronicle.reporting.presets import SYNTAX_ROWS, ASSIGNMENT_REASON
+from ck3chronicle.reporting.syntax import SYNTAX_CONDITIONS
 
 
 class HTMLLinks(HTMLParser):
@@ -298,15 +298,10 @@ class GenuineReportingCLI(unittest.TestCase):
 
     def test_05_presets_and_contradictions(self):
         syntax = self.cli('syntax', preset='syntax', query={'analytics': {'history': False}})
-        pairs = {(t, f) for t, f, _ in SYNTAX_ROWS}
         def is_syntax(e):
-            row = e['stored_record']
-            d = row['definition']
-            if (d['template_id'], d['source_family']) not in pairs:
-                return False
-            return d['template_id'] != '0b2804538785c71278ea37e7' or any(
-                r['name'] == 'body' and b['slot_id'] == 's1' and b['type'] == 'REASON' and b['present'] and b['value'] == ASSIGNMENT_REASON
-                for r in row['values']['regions'] for b in r['bindings'])
+            return any(e['stored_record']['definition']['source_family'] == family
+                       and text.casefold() in e['message'].casefold()
+                       for family, text in SYNTAX_CONDITIONS)
         wanted = [e for e in self.baseline.records if is_syntax(e)]
         self.assertEqual(syntax['totals']['distinct_records'], len(wanted))
         self.assertEqual({e['identity_key'] for e in syntax['records']}, {e['identity_key'] for e in wanted})
@@ -315,7 +310,7 @@ class GenuineReportingCLI(unittest.TestCase):
         self.assertEqual(empty['totals']['distinct_records'], 0)
         opposing = self.cli('syntax-contradiction', preset='syntax', query={'scope': {'source_families': ['jomini_effect.cpp']}})
         self.assertEqual(opposing['totals']['distinct_records'], 0)
-        self.cli('syntax-unsupported', '--package-id', 'unrepresented-package', preset='syntax', expected=2)
+        self.cli('run-outside-package', '--package-id', 'unrepresented-package', preset='syntax', expected=2)
         for name, preset, query in (
                 ('new-contradiction', 'new', {'refinement': {'newly_observed': False}}),
                 ('hotspots-contradiction', 'hotspots', {'scope': {'has_source_reference': False}})):

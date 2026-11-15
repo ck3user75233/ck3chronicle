@@ -7,8 +7,10 @@ setup to protect the output of your next CK3 session.
 ## Verify and extract the bundle
 
 Obtain the whole versioned ZIP and its separately supplied SHA-256 receipt.
-Compare that hash, then extract to a new folder of your choice. Keep its CMD
-files, runtime, tools, docs, notices and manifest together. From PowerShell in
+Compare that hash, then extract to a short, final folder of your choice (for
+example `C:\CK3Chronicle`). That folder is the installation: setup keeps the
+application there. Keep its CMD files, runtime, tools, docs, notices and manifest
+together. A short destination also avoids Windows extraction path-length errors. From PowerShell in
 that folder, run:
 
 ```powershell
@@ -28,8 +30,7 @@ Double-clicking `Setup.cmd` also opens the wizard. It has four numbered steps
 followed by a completion screen. Use Back/Next to review your choices.
 
 1. **Application and settings.** Check the displayed application folder and
-   choose a settings folder. The wizard supplies the `paths.toml` filename.
-   Settings normally go to `%LOCALAPPDATA%\ck3chronicle\paths.toml`.
+   review its `settings` subfolder. The wizard saves `settings/paths.toml` there.
 2. **CK3 folders.** Inspect the game `game` folder, Workshop `content\1158310`,
    local mods, live logs and crashes locations. Use Browse or type full paths.
    Each folder has findings and a **Use this folder** checkbox. Healthy
@@ -37,12 +38,14 @@ followed by a completion screen. Use Back/Next to review your choices.
    locations; required game/log directory errors block continuation. Optional
    mod/crash locations can produce warnings. Setup reads external folders and
    does not create missing CK3 folders.
-3. **Storage and model.** Choose a writable data location separate from the
-   application and CK3/mod sources. The default is
-   `%LOCALAPPDATA%\ck3chronicle\data`, with separate runtime and Learner trees.
+3. **Storage and model.** Review the `data` subfolder inside the extracted
+   application. It has separate `runtime` and `learner` trees; CK3/mod sources
+   stay outside these writable product folders.
    The model dropdown shows authenticated available packages and marks the
    current or recommended choice. Details shows its exact package and manifest
    identities. This choice governs new processing; stored Runs keep their lineage.
+   Choose **Foreground** for a manual terminal or **Managed background** for
+   Windows startup and background controls. Reopening setup preserves this choice.
 4. **Review and save.** Review all settings, then choose **Save settings**.
    This initializes storage as needed and saves the exact database filename.
    Earlier steps do not save. Cancel before saving exits 130 and leaves settings
@@ -58,12 +61,34 @@ rechecks it. A healthy edited path is selected automatically. A deliberately
 unselected, unchanged folder stays unselected; Next identifies it for review.
 The final Save confirms the displayed choices.
 
-On Finish, keep the configuration and database paths and the copyable commands.
+On Finish, the screen shows settings, database and journal paths, with an
+**Open journal folders** button. `Open-Logs.cmd` opens that location later.
+Keep the configuration and database paths and the copyable commands.
 Expected results are saved settings, an initialized database and an authenticated
 model selection. **Check saved settings** runs the read-only doctor. It normally
 exits 2 because write access remains *unverified* by that read-only check; read
 the individual findings before concluding that setup failed. Correct required
 path or model errors using their stated actions. Details retains findings/effects.
+
+## Folder layout and explicit locations
+
+```text
+<extracted application>/
+  settings/paths.toml
+  data/runtime/           database, captured Runs and review evidence
+  data/runtime/watch/     Watcher lifecycle journals
+  data/runtime/logging/   command journals and per-database handler journals
+  data/learner/           Learner working state
+  runtime/               bundled Python and application resources
+  tools/                 bundled tools
+  docs/                  manual
+```
+
+Choose the final extraction location before setup. Saved paths are absolute;
+setup preserves an existing data location rather than migrating it. Preserve
+`settings` and `data` when replacing application files; deleting this extracted
+folder also deletes its saved history. Existing installations elsewhere are left
+in place.
 
 ## Choose explicit locations or use text setup
 
@@ -73,10 +98,11 @@ For a settings file or data folder of your choice:
 .\Setup.cmd --config 'D:\Chronicle\settings\paths.toml' --data-root 'D:\Chronicle\data'
 ```
 
+Explicit overrides are available for an existing separately configured setup.
 Locations fixed by these arguments appear as text in the wizard. Use that same
 `--config` on later commands. Omitting it always selects
-`%LOCALAPPDATA%\ck3chronicle\paths.toml`; there is no remembered bundle-local
-override. Relative command arguments resolve from the terminal's working
+`settings/paths.toml` beside the bundle launchers. This default is tied to the
+application folder, so it works from another terminal directory too. Relative command arguments resolve from the terminal's working
 directory; relative paths inside TOML resolve beside that TOML file.
 
 `Setup-Text.cmd` accepts the same options, using terminal Use/Change/Cancel
@@ -114,21 +140,11 @@ and avoid changing that runtime's settings; see [Troubleshooting](TROUBLESHOOTIN
 
 ## Optional startup at Windows sign-in
 
-After completing setup and checking a normal launch, you can ask Windows to
-start the foreground watcher when you sign in:
-
-1. Create a shortcut to `Start.cmd` in your extracted application folder.
-2. In the shortcut's Properties, set **Target** to the full quoted launcher path,
-   followed by `--config` and the full quoted settings path when using a custom
-   configuration. For example:
-   `"D:\Apps\ck3chronicle\Start.cmd" --config "D:\Chronicle\settings\paths.toml"`.
-   Set **Start in** to the extracted application folder.
-3. Press **Win+R**, enter `shell:startup`, and place the shortcut in that folder.
-   Windows starts it on your next sign-in. Keep the watcher's terminal open.
-
-Use the same stop sequence above. Remove this shortcut to stop future automatic
-launches. Update it if you move the bundle. This uses Windows' current-user
-[Startup folder](https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows).
+Use the managed per-user route in [Windows startup and background controls](WINDOWS_STARTUP.md).
+Setup exposes an explicit sign-in choice; Startup.cmd provides start, graceful
+stop, enable/disable, status, maintenance and removal. Remove any old Startup-folder
+shortcut before registering. Managed external-handler mode requires its handler
+task to be running before reports or ingestion.
 
 ## Revisit settings, move the application or recover a save
 

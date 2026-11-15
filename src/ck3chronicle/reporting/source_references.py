@@ -38,7 +38,9 @@ def source_references(record: dict) -> dict:
         for binding in region['bindings']:
             if not binding['present']:
                 continue
-            value = binding['value']
+            # Present logical NULL retains its exact blank spelling for native
+            # positioning. Optional absence was already excluded above.
+            value = binding.get('raw_value', binding['value'])
             offset = text.find(value, cursor)
             if offset < 0:
                 continue

@@ -177,7 +177,7 @@ def _matches(record, selector, text, pattern):
     for predicate in selector.get('bindings', []):
         if not any(
                 ('region' not in predicate or region['name'] == predicate['region'])
-                and all(binding[k] == v for k, v in predicate.items() if k != 'region')
+                and all(binding.get(k) == v for k, v in predicate.items() if k != 'region')
                 and binding['present'] == predicate.get('present', True)
                 for region in record['values']['regions'] for binding in region['bindings']):
             return False

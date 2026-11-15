@@ -10,7 +10,7 @@ from ..pipeline.request_handler import COMPLETED, HandlerClient
 from ..journal import get_journal
 from ..runtime_logging import event, get_logger
 from .analysis import DiagnosticAnalysis, QueryError, ReadError, RunSelectionError, SourceEvaluationError
-from .presets import build_query, preset_description, validate_package
+from .presets import build_query, preset_description
 from .source_search import SourceSearch
 
 LOGGER = get_logger('report_cli')
@@ -193,7 +193,6 @@ def cmd_report(args):
         stage = 'run_selection'
         client = HandlerClient(database)
         package = _package(client, args.run, args.package_id)
-        validate_package(args.preset, package)
         sources = SourceSearch(client, context=context, excerpts=args.verbose,
                                ripgrep=args.ripgrep, candidate_context=True)
         stage = 'investigation'

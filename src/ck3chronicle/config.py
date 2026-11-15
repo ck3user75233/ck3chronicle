@@ -16,6 +16,29 @@ class ConfigurationError(RuntimeError):
     """The project-local path configuration is absent or invalid."""
 
 
+def handler_launch_mode(document=None) -> str:
+    """External hosts must never be silently replaced by a runtime client."""
+    values = (load_config() if document is None else document).get('handler', {})
+    if not isinstance(values, dict):
+        raise ConfigurationError('handler configuration must be a table')
+    mode = values.get('launch_mode', 'on_demand')
+    if mode not in ('on_demand', 'external'):
+        raise ConfigurationError('handler.launch_mode must be on_demand or external')
+    return mode
+
+
+def reporting_client_sids() -> tuple[str, ...]:
+    """Explicit Windows user allowlist; empty means no reporting endpoint."""
+    handler_launch_mode()
+    values = load_config().get('handler', {}).get('reporting_client_sids', [])
+    import re
+    if (not isinstance(values, list) or len(values) > 16 or
+            any(not isinstance(value, str) or
+                not re.fullmatch(r'S-1-5-21-\d+-\d+-\d+-\d+', value) for value in values)):
+        raise ConfigurationError('handler.reporting_client_sids must list at most 16 explicit Windows user SIDs')
+    return tuple(dict.fromkeys(values))
+
+
 @dataclass(frozen=True)
 class WatcherSettings:
     database: Path
@@ -27,6 +50,7 @@ class WatcherSettings:
 
 def watcher_settings() -> WatcherSettings:
     """Use the existing configuration authority; no runtime path discovery."""
+    handler_launch_mode()
     values = load_config().get("watcher", {})
     if not isinstance(values, dict):
         raise ConfigurationError("watcher configuration must be a table")

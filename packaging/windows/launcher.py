@@ -10,6 +10,8 @@ import sys
 
 BUNDLE = Path(__file__).resolve().parent
 PYTHON = BUNDLE / "runtime" / "python.exe"
+DEFAULT_CONFIG = BUNDLE / "settings" / "paths.toml"
+DEFAULT_DATA = BUNDLE / "data"
 FIELDS = {
     "root_game": "CK3 game content directory",
     "root_steam": "CK3 Steam workshop content directory",
@@ -116,7 +118,7 @@ def full_path(prompt, default=None):
 
 def guided_setup(arguments):
     parser = argparse.ArgumentParser(description="Guided CK3Chronicle setup. Type cancel to leave without applying.")
-    parser.add_argument("--config", help="Exact configuration file; otherwise application LocalAppData default")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG), help="Exact configuration file; defaults to this bundle's settings/paths.toml")
     parser.add_argument("--database", help="Exact database returned by an earlier partially saved setup")
     parser.add_argument("--data-root", help="Editable initial suggestion for a separate writable data directory")
     options = parser.parse_args(arguments)
@@ -180,8 +182,8 @@ def guided_setup(arguments):
         return [token for field, path in values.items() for token in ("--" + field.replace("_", "-"), path)]
 
     preview, _ = result([*base, *inputs()])
-    default_data = options.data_root or paths.get("root_wip") or preview.get("paths", {}).get("root_wip")
-    print("\nCK3Chronicle keeps saved run history and its own logs in a separate data folder.")
+    default_data = options.data_root or paths.get("root_wip") or str(DEFAULT_DATA)
+    print("\nSaved run history and journals use the data subfolder of this extracted application by default.")
     data = full_path("Data folder", default_data)
     base += ["--data-root", data]
     current = (saved.get("model") or inventory["default"])["package_id"]
@@ -200,6 +202,15 @@ def guided_setup(arguments):
             break
         print("Choose a displayed model number.")
     base += ["--package-id", current]
+    mode = (saved.get("handler") or {}).get("launch_mode", "on_demand")
+    print("\nLaunch mode: on_demand = foreground terminal; external = managed Windows background startup.")
+    while True:
+        selected_mode = answer("Launch mode (Enter preserves current/default)", mode)
+        if selected_mode in ("on_demand", "external"):
+            mode = selected_mode
+            break
+        print("Choose on_demand or external.")
+    base += ["--handler-launch-mode", mode]
     accepted = []
     from ck3chronicle.setup import inspect_paths
     for field, label in FIELDS.items():
@@ -215,7 +226,7 @@ def guided_setup(arguments):
     arguments = [*base, *inputs(), *accepted]
     preview, code = result(arguments)
     print("\nSetup preview")
-    print(f"Configuration: {selected}\nData: {data}\nModel: {current}")
+    print(f"Configuration: {selected}\nData: {data}\nModel: {current}\nLaunch mode: {mode}")
     print(f"Database: {preview.get('database') or 'Created once by Apply; returned filename will be saved'}")
     findings(preview)
     if code:
@@ -232,8 +243,13 @@ def guided_setup(arguments):
         print("Setup did not finish. Preserve these effects and database path; see the recovery instructions.")
         return code or 1
     print("Setup saved. The watcher has not been started by setup.")
-    print(f'Run: Start.cmd --config "{selected}"')
+    if mode == "external":
+        print(f'Register: Startup.cmd --config "{selected}" register --sign-in')
+        print(f'Run: Startup.cmd --config "{selected}" start')
+    else:
+        print(f'Run: Start.cmd --config "{selected}"')
     print(f'Diagnose: ck3chronicle.cmd --config "{selected}" doctor')
+    print(f'Find journals: Open-Logs.cmd --config "{selected}"')
     print("Doctor can return 2 for unverified write access; read each finding.")
     return 0
 
@@ -244,10 +260,40 @@ def verify():
         path = (BUNDLE / name).resolve()
         if not path.is_relative_to(BUNDLE) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise RuntimeError(f"Bundle member does not match manifest: {name}")
-    actual = {p.relative_to(BUNDLE).as_posix() for p in BUNDLE.rglob("*") if p.is_file()}
+    actual = set()
+    for child in BUNDLE.iterdir():
+        if child.name in {"settings", "data"}:
+            continue
+        for path in ([child] if child.is_file() else child.rglob("*")):
+            if path.is_file():
+                actual.add(path.relative_to(BUNDLE).as_posix())
     if actual != set(manifest["files"]) | {"release-manifest.json"}:
         raise RuntimeError("Bundle has unlisted or missing files; compare a fresh extraction")
     print(f"Verified {len(manifest['files'])} files: {manifest['label']}")
+    return 0
+
+
+def open_logs(arguments):
+    parser = argparse.ArgumentParser(description="Show and open this setup's journal folders. Does not start the Watcher or handler.")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument("--no-open", action="store_true", help="Print locations without opening File Explorer")
+    options = parser.parse_args(arguments)
+    completed = subprocess.run(
+        [str(PYTHON), "-I", "-B", "-X", "utf8", str(BUNDLE / "setup_gui_backend.py")],
+        input=json.dumps({"operation": "locations", "config": options.config}),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    value = json.loads(completed.stdout)
+    if completed.returncode:
+        raise RuntimeError(value.get("error", completed.stderr))
+    print(f"Settings: {value['config']}")
+    for label, key in (("Watcher journals", "watcher"), ("Command journals", "commands"), ("Handler journals", "handler")):
+        path = Path(value[key])
+        print(f"{label}: {path}" + ("" if path.is_dir() else " (created when that component runs)"))
+    if not options.no_open:
+        import os
+        # Open the common runtime folder so both watch and logging are visible.
+        os.startfile(value["runtime"])
     return 0
 
 
@@ -256,10 +302,12 @@ def main():
     if mode == "setup":
         import os
         parser = argparse.ArgumentParser(description="CK3Chronicle Windows setup wizard")
-        parser.add_argument("--config")
+        parser.add_argument("--config", default=str(DEFAULT_CONFIG))
         parser.add_argument("--data-root")
         parser.add_argument("--database")
         options = parser.parse_args(arguments)
+        if options.data_root is None and not Path(options.config).exists():
+            options.data_root = str(DEFAULT_DATA)
         shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
         command = [str(shell), "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass",
                    "-WindowStyle", "Hidden", "-File", str(BUNDLE / "Setup.ps1")]
@@ -276,15 +324,32 @@ def main():
         return guided_setup(arguments)
     if mode == "verify":
         return verify()
+    if mode == "logs":
+        return open_logs(arguments)
+    if mode == "startup":
+        return subprocess.run([str(PYTHON), "-I", "-B", "-X", "utf8",
+                               str(BUNDLE / "startup.py"), *arguments]).returncode
     if mode == "start":
         parser = argparse.ArgumentParser(description="Start the CK3 watcher in this terminal; Ctrl+C stops the watcher.")
-        parser.add_argument("--config")
+        parser.add_argument("--config", default=str(DEFAULT_CONFIG))
         options, rest = parser.parse_known_args(arguments)
         prefix = ["--config", options.config] if options.config else []
         # Do not catch Ctrl+C here: application Watcher owns graceful shutdown.
         sys.argv = ["ck3chronicle", *prefix, "watch", *rest]
         from ck3chronicle.cli import main as entry
     elif mode == "cli":
+        if not any(arg == "--config" or arg.startswith("--config=") for arg in arguments):
+            arguments = ["--config", str(DEFAULT_CONFIG), *arguments]
+        # The owning parser identifies setup options; the bundle supplies its local
+        # first-use data suggestion through the existing API, not a new default in core.
+        from ck3chronicle.cli import build_parser
+        parser = build_parser()
+        for action in parser._actions:
+            if action.dest == "config":
+                action.help = "Exact TOML authority; this Windows bundle defaults to settings/paths.toml beside its launchers."
+        parsed = parser.parse_args(arguments)
+        if parsed.command == "setup" and not parsed.data_root and not Path(parsed.config).exists():
+            arguments += ["--data-root", str(DEFAULT_DATA)]
         sys.argv = ["ck3chronicle", *arguments]
         from ck3chronicle.cli import main as entry
     elif mode == "learner":

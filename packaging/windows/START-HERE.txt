@@ -1,0 +1,132 @@
+CK3CHRONICLE - INSTALL ON A NEW WINDOWS MACHINE
+Application 0.0.3 / v74 / Windows x64 / 11 November 2026
+
+WHAT YOU NEED
+
+The supplied v74 model/package is designed for Crusader Kings III 1.20.
+The included Learner and parser tools let you build your own models; see
+docs\user\RELEASE_REFERENCE.md, Learning and release administration.
+
+This ZIP includes the application, Python, Python dependencies, ripgrep,
+classification resources, full manual and license notices. You do not need to
+install Python, Git or developer tools. Setup uses Windows PowerShell 5.1 and
+the Windows .NET Framework desktop components.
+
+CK3 must be installed on this machine. If its logs directory does not yet
+exist, launch and exit CK3 normally once to let the game create it.
+
+1. EXTRACT AND VERIFY
+
+Copy the ZIP and its .sha256 file to the new machine. In PowerShell, run:
+
+  Get-FileHash '.\ck3chronicle-v74-win-x64-r2.zip' -Algorithm SHA256
+
+Compare the result with the supplied .sha256 file. Use Extract All to unpack
+the entire ZIP into a short, permanent folder your Windows account can write
+to. Open the extracted ck3chronicle-v74-win-x64-r2 folder containing Setup.cmd.
+Do not run from inside the ZIP or move the folder after setup.
+
+Open PowerShell in that application folder and run:
+
+  .\Verify.cmd
+
+Expected: Verified 1611 files: ck3chronicle-v74-win-x64-r2
+
+2. RUN SETUP
+
+Double-click Setup.cmd. Use your normal Windows account; administrator access
+is not required.
+
+  a. Keep the default settings folder inside this installation.
+  b. Review the CK3 game, Workshop, local mods, logs and crashes folders for
+     this machine. Setup checks the folders; confirm Use this folder.
+     Optional missing mod/crash locations may show warnings. Resolve required
+     game/log path errors before saving.
+  c. Keep the default data folder and recommended v74 model. Choose Managed
+     background for background observation and optional sign-in startup, or
+     Foreground to start manually in a terminal.
+  d. Review and choose Save settings. Keep the displayed database path.
+
+Setup creates new history on a fresh machine. It starts neither CK3 nor
+Watcher. Reopening Setup preserves saved choices and history.
+Setup-Text.cmd provides the same choices in a terminal.
+
+3. START OBSERVATION
+
+For MANAGED BACKGROUND, in PowerShell in the application folder:
+
+  .\Startup.cmd register --sign-in
+  .\Startup.cmd start
+  .\Startup.cmd status
+
+Register once. It saves three tasks for your Windows account; --sign-in
+enables future sign-in startup. Omit --sign-in for manual Start only.
+Registration does not start workers until Start. The Setup completion screen
+also has these controls: use either the screen or these commands, without
+registering twice. Status shows handler, observer and Watcher separately.
+If registration fails, retain the exact error and partial state for inspection.
+
+For FOREGROUND instead:
+
+  .\Start.cmd
+
+Leave that terminal open. Do not run a foreground Watcher alongside managed
+startup. Start observation before launching CK3, then play and exit normally.
+Watcher attempts to preserve the playset about three minutes after observing
+CK3 and captures error.log once at exit. Short sessions use available exit
+context. Processing follows capture; missing context is explicitly reported.
+
+4. OPEN YOUR FIRST REPORT
+
+After CK3 exits and processing finishes, open PowerShell in the application
+folder and run:
+
+  .\ck3chronicle.cmd report-single latest --handler-access control --output 'data\reports\first-run'
+
+Open data\reports\first-run\report.html in a browser. The report includes a
+mod supplement and native review appendix. reports.zip contains the complete
+shareable report and evidence. Defaults: 5 diagnostics, 3 whole mods, 20 files
+and 5 syntax files, with complete selected-file inventories.
+
+Use a new output folder for each report, such as second-run. Existing output
+is not overwritten. Managed background requires its handler to be running.
+A new installation has no report until a Run has been stored. Reports read
+stored definitions and values; the original CK3 log is not required.
+
+5. DAILY CONTROLS
+
+Managed background:
+
+  .\Startup.cmd stop
+      Gracefully stop Watcher; handler and observer remain available.
+  .\Startup.cmd start
+      Resume observation.
+  .\Startup.cmd disable
+      Disable future sign-in triggers; current workers keep running.
+  .\Startup.cmd enable
+      Enable future sign-in triggers.
+  .\Startup.cmd maintenance
+      Gracefully stop all components before changing settings/files.
+
+An intentional Stop stays stopped until Start, including across sign-ins.
+For Foreground, press Ctrl+C in the Watcher window and wait for return.
+Then run .\ck3chronicle.cmd runtime-stop to stop its handler too.
+
+6. YOUR FILES AND HELP
+
+Settings: settings\paths.toml
+Saved Runs, captures and journals: data\
+Open-Logs.cmd opens the journal location. For support, preserve both
+data\runtime\watch and data\runtime\logging, including rotated files.
+CK3 and mod source folders are read-only inputs to the application.
+
+Keep the complete extracted installation together. Deleting it also deletes
+its in-folder history. Before upgrading or moving a managed installation,
+run maintenance and follow docs\user\WINDOWS_STARTUP.md.
+Startup.cmd remove removes its tasks while preserving settings and data.
+
+Full manual: docs\user\README.md
+Detailed setup: docs\user\INSTALLATION.md
+Troubleshooting: docs\user\TROUBLESHOOTING.md
+Package changes: RELEASE_NOTES.md
+Licenses: THIRD_PARTY_NOTICES.md and notices\

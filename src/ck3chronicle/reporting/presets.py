@@ -1,45 +1,15 @@
 """Named investigation definitions; no database, model loading or rendering."""
 from .query import InvestigationQuery, QueryError, refinement_clauses
 
-SYNTAX_PACKAGE = '68f1ae5db205ab46afef9c4d'
-SYNTAX_MODEL = 'f5cde2616f35d563118d3d32'
-ASSIGNMENT_REASON = "Trigger is simple assign, but used a symbol other than '=' in the middle"
-SYNTAX_ROWS = (
-    ('ca6575c8898718edafb168ca', 'pdx_persistent_reader.cpp', 'Unexpected equals token'),
-    ('575c64f8a3b6e211b735c3ba', 'pdx_persistent_reader.cpp', 'Malformed opening-brace token'),
-    ('0b2804538785c71278ea37e7', 'jomini_script_system.cpp', 'Wrong simple-assignment operator'),
-    ('d3e23fc8aad5883970f02964', 'localization_reader.cpp', 'Unexpected localization s'),
-    ('3ee5943a9d6e695efc7f6f1c', 'localization_reader.cpp', 'Unexpected localization comma'),
-    ('437a7f59c0736bb3b46b6e2f', 'localization_reader.cpp', 'Missing quoted localization value'),
-    ('7657bd29deb139cb27588ed9', 'pdx_data_localize.cpp', 'Unterminated localization substitution'),
-    ('14f626fdc756e7881168c8b0', 'pdx_data_localize.cpp', 'Required localization quote escaping missing'),
-    ('0d942a44097fd983668bacfd', 'pdx_data_statementparser.cpp', 'Trailing data-statement characters'),
-)
+from .syntax import SYNTAX_CONDITIONS, syntax_selectors
+
 PRESETS = {
     'hotspots': ('Script/file hotspots', 'Stored diagnostics with an identifiable script/file reference; rank occurrences and distinct exact records by emitter, referenced path and candidate association separately.'),
     'frequent': ('Frequent diagnostics', 'Exact diagnostic records ranked by selected-Run occurrence count within the effective scope.'),
-    'syntax': ('Syntax-related diagnostics', 'OR of the nine verified package/model-scoped syntax selectors; both template and provisional records remain eligible.'),
+    'syntax': ('Syntax-related diagnostics', 'OR of the nine explicit source-family and stored-message syntax selectors; both template and provisional records remain eligible.'),
     'new': ('Newly observed diagnostics', 'Positive exact identities absent from every successfully read included predecessor; newness is relative to this window.'),
     'symbol': ('Symbol/template investigation', 'An explicit template reference, template-text condition or typed binding selects exact diagnostics without merging identities.'),
 }
-
-
-def syntax_selectors():
-    result = []
-    for template, family, _ in SYNTAX_ROWS:
-        branch = {'templates': [{'template_id': template, 'model_revision': SYNTAX_MODEL}],
-                  'source_families': [family]}
-        if template == '0b2804538785c71278ea37e7':
-            branch['bindings'] = [{'region': 'body', 'slot_id': 's1', 'type': 'REASON',
-                                   'present': True, 'value': ASSIGNMENT_REASON}]
-        result.append(branch)
-    return result
-
-
-def validate_package(preset, package_id):
-    """Check stored lineage after package-independent input validation."""
-    if preset == 'syntax' and package_id != SYNTAX_PACKAGE:
-        raise QueryError(f'syntax preset unavailable for package {package_id}; verified package is {SYNTAX_PACKAGE}, model {SYNTAX_MODEL}')
 
 
 def build_query(preset, value, *, limit=None, historical_limit=None, no_history=False):
@@ -78,9 +48,8 @@ def preset_description(preset):
     result = {'name': preset or 'custom', 'title': PRESETS[preset][0] if preset else 'Custom investigation',
               'condition': PRESETS[preset][1] if preset else 'The explicit structured query supplies every condition.'}
     if preset == 'syntax':
-        result.update(package_id=SYNTAX_PACKAGE, model_revision=SYNTAX_MODEL,
-            selectors=syntax_selectors(),
-            evidence=[{'template_id': t, 'source_family': f, 'description': d} for t, f, d in SYNTAX_ROWS],
-            exclusions='Excludes generic trigger errors, failed context switches, context-dependent named tokens, missing participants/values and unverified brace-balance claims. No exhaustive syntax taxonomy or causal inference.',
+        result.update(selectors=syntax_selectors(),
+            evidence=[{'source_family': f, 'message_contains': t} for f, t in SYNTAX_CONDITIONS],
+            exclusions='Excludes generic trigger errors, failed context switches and context-dependent named tokens. This is an explicit selection, not an exhaustive syntax taxonomy or causal inference.',
             research='docs/CK3_SYNTAX_DIAGNOSTICS_RESEARCH.md#concrete-selector-handoff')
     return result

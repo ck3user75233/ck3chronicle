@@ -31,8 +31,9 @@ include = ["ck3chronicle*", "template_learning*"]
 
 [tool.setuptools.package-data]
 "ck3chronicle.reporting" = ["templates/*.html", "templates/*.css"]
+"ck3chronicle.reporting.single_run" = ["templates/*.html", "*.json"]
 "template_learning" = ["owner_rules.json"]
-"template_learning.parsers" = ["v1/parser.py", "v1/manifest.json", "v1_7/parser.py", "v1_7/manifest.json", "v1_7/recovery_rules.json", "v1_8/parser.py", "v1_8/manifest.json", "v1_8/recovery_rules.json"]
+"template_learning.parsers" = ["v1/parser.py", "v1/manifest.json", "v1_7/parser.py", "v1_7/manifest.json", "v1_7/recovery_rules.json", "v1_8/parser.py", "v1_8/manifest.json", "v1_8/recovery_rules.json", "v1_9/parser.py", "v1_9/manifest.json", "v1_9/recovery_rules.json"]
 
 [tool.setuptools.data-files]
 "share/ck3chronicle/learners" = [

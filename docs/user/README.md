@@ -43,7 +43,7 @@ understand the product, set it up and investigate your CK3 Runs.
    [raw-log retention](CONFIGURATION_REFERENCE.md#automatic-processing-and-raw-log-retention)
    and generated evidence.
 9. [Command reference](CLI_REFERENCE.md) — syntax, options, outputs and exit codes
-   for setup, doctor, capture, watch, ingest, runs, report and runtime stop.
+   for setup, doctor, capture, watch, ingest, runs, report, report-single and runtime stop.
 10. [Advanced model and Learner administration](RELEASE_REFERENCE.md) — inspect
     [catalogs](RELEASE_REFERENCE.md#model-catalog-commands), select an exact Learner,
     build and evaluate candidates, and maintain immutable releases.
@@ -59,9 +59,14 @@ understand the product, set it up and investigate your CK3 Runs.
 | Debug a changed script | [Find a Run and investigate diagnostics](WORKFLOWS.md#find-a-run-and-investigate-diagnostics) |
 | Inspect your selected model | [Inspect or change the selected model](WORKFLOWS.md#inspect-or-change-the-selected-model) |
 | Share results with another tool or assistant | [Save reports](WORKFLOWS.md#save-reports-for-later-or-for-another-tool) |
+| Produce a single-run top-20 report with file consolidation | [Single-run triage report](WORKFLOWS.md#create-a-single-run-triage-report) (new development command) |
 | Understand a term | [Terms at a glance](ORIENTATION.md#terms-at-a-glance) |
 | Locate execution logs | [Find and read execution logs](WORKFLOWS.md#find-and-read-execution-logs) |
 
 Examples use PowerShell from the extracted application folder. Replace
 illustrative paths and placeholders with your locations. The CMD launchers use
 the bundled Python runtime. Sample output is labelled where shown.
+
+[Windows startup and background controls](WINDOWS_STARTUP.md) describes sign-in, recovery and maintenance.
+
+[Stored-data reports, shared exports and worked example](STORED_REPORTING.md).

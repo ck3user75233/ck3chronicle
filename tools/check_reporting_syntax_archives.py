@@ -18,7 +18,11 @@ import uuid
 from ck3chronicle import harvester
 from ck3chronicle.pipeline.repository import create_database
 from ck3chronicle.pipeline.request_handler import HandlerClient, COMPLETED
-from ck3chronicle.reporting.presets import SYNTAX_ROWS, ASSIGNMENT_REASON, SYNTAX_PACKAGE
+from ck3chronicle.reporting.syntax import SYNTAX_CONDITIONS
+from ck3chronicle.pipeline.contracts import render
+
+# Historical ingestion fixture identity; this is not a reporting restriction.
+SYNTAX_PACKAGE = '68f1ae5db205ab46afef9c4d'
 
 
 def verify(args):
@@ -74,14 +78,10 @@ def verify(args):
             rows = read('read_diagnostics', run_id=run_id)
             playset = read('read_playset', run_id=run_id)
             assert not playset or not playset.get('playset_captured')
-            pairs = {(tid, family) for tid, family, _ in SYNTAX_ROWS}
             def syntax(row):
-                d = row['definition']
-                return ((d['template_id'], d['source_family']) in pairs and (
-                    d['template_id'] != '0b2804538785c71278ea37e7' or any(
-                        r['name'] == 'body' and b['slot_id'] == 's1' and b['type'] == 'REASON'
-                        and b['present'] and b['value'] == ASSIGNMENT_REASON
-                        for r in row['values']['regions'] for b in r['bindings'])))
+                return any(row['definition']['source_family'] == family
+                           and text.casefold() in render(row['definition'], row['values']).casefold()
+                           for family, text in SYNTAX_CONDITIONS)
             wanted = [r for r in rows if syntax(r)]
             observed = {r['definition']['template_id'] for r in wanted}
             assert set(case['expected_templates']) <= observed, (case['name'], observed)

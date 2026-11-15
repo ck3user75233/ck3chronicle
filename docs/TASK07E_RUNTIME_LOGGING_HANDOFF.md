@@ -1,5 +1,19 @@
 # Task 07E — Shared runtime logging and request traceability
 
+## Prelaunch process diagnostics foundation — 2026-10-19
+
+TREK-9's [runtime handoff](task10/WATCHER_RUNTIME_HANDOFF.md) supplies the sole
+owner's `process_diagnostics` context: pre-opened fault descriptor, bounded
+ordinary exception/snapshot collection, progress rearm/cancel, status and thread
+failure signal. Handler child integration and installed enabled/path observations
+pass; ordinary restart preserves prior output. Fault/exception/hang triggers remain
+unexercised. Watcher owns consuming lifecycle progress and exit observation on
+TREK-18. Combined r3 activates these APIs in all three actual workers; ordinary
+observer exit recording and target/observer stop are installed-verified. Pipeline
+supplies current explicit composition; external console proof and later L&D's
+scheduled-route lifetime remain separate observations. No removed
+logging_observer is restored and no retained backend copy is modified.
+
 **Current direction — 2026-10-07:** the Owner ordered Observer deletion.
 [Pipeline replacement receiving](learner-next-release/OBSERVER_FREE_PIPELINE_RECEIVING.md)
 records the cleaned backend, replacement artifact and actual receiving status.

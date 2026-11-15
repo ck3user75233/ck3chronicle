@@ -1,7 +1,5 @@
 [CmdletBinding()]
 param(
-    [string]$Destination,
-    [string]$StateRoot = (Join-Path $env:LOCALAPPDATA 'ck3chronicle-task10-acceptance'),
     [string]$CaptureDirectory,
     [switch]$VerifyRepeatSetup,
     [switch]$InspectOnly
@@ -52,7 +50,9 @@ function Assert-Bundle([string]$Root) {
             throw "Candidate file mismatch: $($member.Name)"
         }
     }
-    $count = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Force).Count
+    $count = @(Get-ChildItem -LiteralPath $Root -Force | Where-Object Name -NotIn @('settings', 'data') | ForEach-Object {
+        if ($_.PSIsContainer) { Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force } else { $_ }
+    }).Count
     if ($count -ne (@($manifest.files.PSObject.Properties).Count + 1)) { throw 'Unexpected bundle files.' }
     Write-Host "Authenticated $count files: $($manifest.label)"
 }
@@ -63,58 +63,37 @@ if ((File-Sha256 $checkScript) -ne $control.external_check_sha256) {
     throw 'External check script differs from the pinned transfer.'
 }
 $bundle = $source
-if ($Destination) {
-    $bundle = [IO.Path]::GetFullPath($Destination).TrimEnd('\')
-    Assert-PhysicalPath $bundle
-    if (Test-Path -LiteralPath $bundle) { throw "Destination already exists; choose a new folder: $bundle" }
-}
-$state = [IO.Path]::GetFullPath($StateRoot).TrimEnd('\')
-Assert-PhysicalPath $state
+$state = $bundle
 if ((Is-Within $bundle $checkout) -or (Is-Within $checkout $bundle)) {
-    if (-not $InspectOnly) { throw 'Move this transfer folder outside the checkout, or pass -Destination with a new external folder.' }
+    if (-not $InspectOnly) { throw 'Extract this whole transfer folder to your chosen location outside the checkout.' }
     Write-Host 'InspectOnly: candidate remains inside checkout; external placement is NOT verified.'
-}
-if ((Is-Within $state $checkout) -or (Is-Within $checkout $state) -or
-    (Is-Within $state $bundle) -or (Is-Within $bundle $state)) {
-    throw 'StateRoot must be physically outside checkout and separate from the installed bundle.'
 }
 Write-Host ''
 Write-Host 'CK3Chronicle installation'
 Write-Host "Application folder: $bundle"
-if ($Destination) {
-    Write-Host 'This location was supplied by -Destination in the command you ran.'
-    $userPrograms = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Programs'))
-    if (Is-Within $bundle $userPrograms) {
-        Write-Host 'It is in the Programs folder for your Windows account, outside the developer checkout.'
-    }
-    Write-Host 'The bundled application and its Python runtime will be copied here.'
-} else {
-    Write-Host 'You chose this location by moving or extracting the application folder here.'
-}
-Write-Host "Settings and saved runs: $state"
-Write-Host 'This separate folder is for this fresh verification setup; existing setups are left alone.'
+Write-Host 'The application stays in the folder you extracted. There is no second installation copy.'
+Write-Host "Settings: $(Join-Path $state 'settings')"
+Write-Host "Saved runs and journals: $(Join-Path $state 'data')"
 Write-Host 'First we verify the application files. Then setup will ask for your CK3 folders.'
 Assert-Bundle $source
 if ($InspectOnly) {
     Write-Host 'Read-only inspection complete. No placement, setup or external execution performed.'
     return
 }
-# A new state root avoids touching any existing user/production data. Preserve it on failure.
-if (Test-Path -LiteralPath $state) { throw 'StateRoot already exists; choose a fresh acceptance-state directory. Existing contents were preserved.' }
-if ($Destination) {
-    New-Item -ItemType Directory -Path $bundle | Out-Null
-    Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $bundle -Recurse
-    Assert-Bundle $bundle
+# This acceptance helper requires a fresh extraction; normal Setup.cmd supports repeat setup.
+if ((Test-Path -LiteralPath (Join-Path $state 'settings')) -or (Test-Path -LiteralPath (Join-Path $state 'data'))) {
+    throw 'Settings or data already exist here. Preserve them and inspect the earlier result before retrying.'
 }
-New-Item -ItemType Directory -Path $state | Out-Null
+$evidenceRoot = Join-Path $state 'data\acceptance'
+New-Item -ItemType Directory -Path $evidenceRoot | Out-Null
 Write-Host ''
 Write-Host "Installation ready: $bundle"
 Write-Host "Setup opens next. Its settings will be saved under: $state"
-$receiptPath = Join-Path $state 'placement-receipt.json'
+$receiptPath = Join-Path $evidenceRoot 'placement-receipt.json'
 $receipt = [ordered]@{
     started_utc = [DateTime]::UtcNow.ToString('o'); bundle = $bundle; state = $state
     source_checkout = $checkout; manifest_sha256 = $control.manifest_sha256
-    physically_external = $true; copied_by_script = [bool]$Destination
+    physically_external = $true; copied_by_script = $false
     status = 'placement verified; setup/checks pending'; clean_machine = $false
     repeat_setup_requested = [bool]$VerifyRepeatSetup
     repeat_setup_verified = $false
@@ -124,7 +103,7 @@ Save-Receipt
 try {
     $config = Join-Path $state 'settings\paths.toml'
     $data = Join-Path $state 'data'
-    Write-Host 'This is a fresh setup with separate data. Choose each CK3 folder and accept it individually.'
+    Write-Host 'Choose each CK3 folder. Settings and product data stay inside this extracted application.'
     & (Join-Path $bundle 'Setup.cmd') --config $config --data-root $data
     if ($LASTEXITCODE -ne 0) { throw "Guided setup returned $LASTEXITCODE; preserve effects and inspect before retrying." }
     $argsForCheck = @('-I', '-B', '-X', 'utf8', $checkScript, '--bundle', $bundle, '--state', $state)
@@ -146,6 +125,9 @@ try {
     $receipt.finished_utc = [DateTime]::UtcNow.ToString('o')
     Save-Receipt
     Write-Host "Receipt: $receiptPath"
+    Write-Host "Watcher journals: $(Join-Path $state 'data\runtime\watch')"
+    Write-Host "Command and handler journals: $(Join-Path $state 'data\runtime\logging')"
+    Write-Host 'Open-Logs.cmd opens the journal location whenever you need it.'
     Write-Host 'The watcher was not started. Existing setups were left unchanged. Clean-machine verification remains separate.'
 } catch {
     $receipt.status = 'incomplete; preserve installation and state for review'

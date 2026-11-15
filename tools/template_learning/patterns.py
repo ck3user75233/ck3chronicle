@@ -13,11 +13,32 @@ import difflib
 from functools import lru_cache
 import re
 from template_learning.literal_guidance import LITERAL_WORDING, guided_piece_indices, guided_ranges
-from template_learning.owner_rules import LOCATION_CUE, PATH_VALUE_CUE, FILE_VALUE_CUE, FILENAME_SUFFIXES, IDENTIFIER_CUE, INFERENCE_POLICY, LOCATION_LABEL_EQUIVALENCES, OWNER_RULES
+from template_learning.owner_rules import LOCATION_CUE, PATH_VALUE_CUE, FILE_VALUE_CUE, FILENAME_SUFFIXES, IDENTIFIER_CUE, INFERENCE_POLICY, LOCATION_LABEL_EQUIVALENCES, OWNER_RULES, DIAGNOSTIC_PHRASES
 from template_learning import regions, constructions, parameter_structures
 from template_learning.records import identity
 
 DATE_KEY_PATTERN = re.compile(INFERENCE_POLICY['date_keys']['token_pattern'])
+
+
+@lru_cache(maxsize=16384)
+def inference_location_sequence(pieces):
+    """Use a repeated layout only when its LOCATOR ranges match shared rules.
+
+    A syntactic file/line envelope can contain a console-origin phrase that
+    is not a supported whole LOCATOR. Leave such a tail to ordinary inference;
+    do not create a repeated pattern that cannot match its own native member.
+    """
+    found = location_sequences.sequence(pieces)
+    if found is None:
+        return None
+    offsets = [0]
+    for _, value in pieces:
+        offsets.append(offsets[-1] + len(value.encode('utf-8', 'surrogateescape')))
+    supported = {offsets[a]: offsets[b] for a, b in location_piece_ranges(pieces)}
+    if any(supported.get(c['span'][0]) != c['span'][1] for entry in found['entries']
+           for c in entry['captures'] if c['type'] == 'LOCATOR'):
+        return None
+    return found
 
 
 def date_key_piece_indices(pieces):
@@ -29,7 +50,7 @@ def date_key_piece_indices(pieces):
 SLOT_DEFINITIONS = {
     "CHARACTER_ID_SUPER_SHORT": "Complete opaque character display name without numeric-ID parentheses, recognized through owner-declared field markers; exact spelling preserved.",
     "CHARACTER_ID_SHORT": "Complete opaque display name and (numeric internal ID, display location), recognized at a body-start or colon field boundary; no date prerequisite; original spelling preserved.",
-    "CHARACTER_FULL_ID": "Complete variable-length character name, of/optional key and ID parentheses; owner-declared emitter boundaries; exact opaque content.",
+    "CHARACTER_FULL_ID": "Complete variable-length character name, of/optional key and ID parentheses; declared outer field boundaries in any emitter; exact opaque content.",
     "TITLE_FULL_ID": "Complete variable-length title name and ID parentheses; owner-declared emitter boundaries; exact opaque content without rank or key-value classification.",
     "HOUSE_FULL_ID": "Complete variable-length house name and ID parentheses; owner-declared emitter boundaries; exact opaque content including empty internal values.",
     "REASON": "Intact native content of a field in an owner-declared diagnostic construction; not independently classified.",
@@ -80,8 +101,11 @@ def literal_anchor_signature(record):
 
 def _slot(values, before, piece_values, *, location_field=False, declared_field=None, parameter_definition=None, empirical_region=None, source=None):
     if empirical_region is not None:
-        constraints=dict(parser_boundaries=True,literal_punctuation=False,literal_guidance=[])
+        constraints=dict(parser_boundaries=True,literal_punctuation=False,literal_guidance=list(DIAGNOSTIC_PHRASES))
         balance=regions.supported_balance(piece_values)
+        enclosing=(empirical_region['opener'], empirical_region['closer'])
+        if enclosing[0] != enclosing[1]:
+            balance = [list(pair) for pair in sorted(set(tuple(p) for p in balance) | {enclosing})]
         if balance:
             constraints['balanced_pairs']=balance
         return dict(kind='slot',type='PARAM',optional=False,prefix='',suffix='',
@@ -131,10 +155,12 @@ def _slot(values, before, piece_values, *, location_field=False, declared_field=
         core_pieces.append(tuple(pieces[a:b]))
     continuous = bool(cores) and all(key_piece_sequence(p) for p in core_pieces)
     paths = [path_piece_ranges(p) == ((0, len(p)),) for p in core_pieces]
-    complete_fields = bool(core_pieces) and all(
+    recognized_fields = bool(core_pieces) and all(
+        location_piece_ranges(p) == ((0, len(p)),) for p in core_pieces)
+    complete_fields = bool(core_pieces) and (location_field or recognized_fields or all(
         is_path or filename_sequence(p) or len(p) == 1 and not punctuation_piece(*p[0])
-        for p, is_path in zip(core_pieces, paths))
-    location = location_field or LOCATION_CUE.search(before) or (
+        for p, is_path in zip(core_pieces, paths)))
+    location = location_field or recognized_fields or LOCATION_CUE.search(before) or (
         PATH_VALUE_CUE.search(before) and all(paths))
     identifier = IDENTIFIER_CUE.search(before)
     numeric = bool(cores) and all(re.fullmatch(NUMBER,s) for s in cores)
@@ -161,9 +187,9 @@ def _slot(values, before, piece_values, *, location_field=False, declared_field=
         constraints["key_joiners"] = INFERENCE_POLICY['key_syntax']['joiners']
         constraints["literal_punctuation"] = False
     if kind == "LOCATOR":
-        # Only a complete adjacent path sequence or one labelled value is valid.
+        # Recognized complete paths may include native spaces within their bounds.
         # Separators and symbol words within this range belong to its value.
-        constraints["literal_guidance"] = []
+        constraints["literal_guidance"] = list(DIAGNOSTIC_PHRASES)
         constraints["literal_punctuation"] = False
         constraints["location_value"] = True
     if kind == "VALUE":
@@ -218,12 +244,14 @@ def location_label_forms(record):
 @lru_cache(maxsize=16384)
 def _inference_units(pieces,source,region_first=True):
     locations = dict(location_piece_ranges(pieces))
-    repeated = location_sequences.sequence(tuple(pieces))
+    repeated = inference_location_sequence(tuple(pieces))
     declared = constructions.field_ranges(source,"".join(t for _,t in pieces),pieces)
     parameters=parameter_piece_ranges(pieces,source)
     excluded=tuple([*locations.items(),*((a,v[0]) for a,v in declared.items()),
                     *((a,v[0]) for a,v in parameters.items())])
-    formats = formatted_literals.ranges(pieces, OWNER_RULES.get('formatted_literals', ()), excluded)
+    formats = formatted_literals.ranges(pieces,
+        (*OWNER_RULES.get('formatted_literals', ()), *OWNER_RULES.get('diagnostic_literal_contexts', ())),
+        excluded, source=source)
     excluded += tuple((a, b) for a, (b, _) in formats.items())
     # A label is structural literal wording, not a field. Recognize it only
     # beside a complete recognized location and outside every opaque field.
@@ -248,8 +276,9 @@ def _inference_units(pieces,source,region_first=True):
               if not any(x < a < y for x, (y, _) in labels.items())}
     dates = {i for i in date_key_piece_indices(pieces)
              if not any(a <= i < b for a, b in excluded)}
+    protected = tuple((i, i + 1) for i in guided_piece_indices(pieces))
     envelopes={a+1:(b,pieces[a][1],pieces[b][1])
-               for a,b in regions.candidate_envelopes(pieces,(*excluded, *((i,i+1) for i in dates)))} if region_first else {}
+               for a,b in regions.candidate_envelopes(pieces,(*excluded, *protected, *((i,i+1) for i in dates)))} if region_first else {}
     keys, bounds, i = [], [], 0
     while i < len(pieces) or i in declared:
         if repeated and i == repeated['start_piece']:
@@ -296,6 +325,11 @@ def derive_pattern(records, reference, *, hypotheses=None):
     ref, ref_spans = inference_units(reference)
     units = [inference_units(r) for r in records]
     sequences = [u[0] for u in units]
+    diagnostic_context_ids = {d['id'] for d in OWNER_RULES.get('diagnostic_literal_contexts', ())}
+    protected_literals = [
+        [(a, b) for key, (a, b) in zip(keys, spans)
+         if key[0] == 'formatted-literal' and key[1] in diagnostic_context_ids]
+        for keys, spans in units]
 
     maps = []
     for seq,spans in units:
@@ -316,6 +350,10 @@ def derive_pattern(records, reference, *, hypotheses=None):
         pieces=[r.pieces[a:b] for r,(a,b) in zip(records,spans)]
         values=[''.join(t for _,t in p) for p in pieces]
         try:
+            if any(x < b and a < y
+                   for (a, b), protected in zip(spans, protected_literals)
+                   for x, y in protected):
+                raise UnsupportedField('owner-declared diagnostic literal cannot become a field')
             return _slot(values,before,pieces,source=reference.source_family,**kwargs)
         except UnsupportedField as exc:
             # Preserve association with this exact candidate, including records
@@ -372,9 +410,15 @@ def derive_pattern(records, reference, *, hypotheses=None):
             add_slot(spans)
         if right < len(ref):
             if ref[right][0] == 'formatted-literal':
-                definition = next(d for d in OWNER_RULES['formatted_literals'] if d['id']==ref[right][1])
-                parts.append(dict(kind='literal', text=definition['text'],
-                                  literal_format=definition['id'], format_pattern=definition['pattern']))
+                definition = next(d for d in (*OWNER_RULES['formatted_literals'],
+                    *OWNER_RULES.get('diagnostic_literal_contexts', ())) if d['id']==ref[right][1])
+                if 'alternatives' in definition:
+                    forms = definition['alternatives']
+                    choice = identity({k:definition[k] for k in ('id','source','prefix','suffix','alternatives')})
+                    parts.append(dict(kind='literal', text=forms[0], alternatives=list(forms), diagnostic_choice=choice))
+                else:
+                    parts.append(dict(kind='literal', text=definition['text'],
+                                      literal_format=definition['id'], format_pattern=definition['pattern']))
             elif ref[right][0] == 'location-label':
                 group = next(g for g in LOCATION_LABEL_EQUIVALENCES if g['id'] == ref[right][1])
                 forms = group['literal_alternatives']
@@ -385,7 +429,7 @@ def derive_pattern(records, reference, *, hypotheses=None):
                 add_slot(fields, location_field=True)
             elif ref[right] == ('location-sequence',):
                 parts.append(location_sequences.declaration([
-                    location_sequences.sequence(tuple(r.pieces)) for r in records]))
+                    inference_location_sequence(tuple(r.pieces)) for r in records]))
             elif ref[right] == ('date-key',):
                 fields = [unit_spans[mapping[right]] for (_, unit_spans), mapping in zip(units, maps)]
                 add_slot(fields, date_key=True)
@@ -514,13 +558,18 @@ def derive_pattern(records, reference, *, hypotheses=None):
             members={m['record_id']:m['pieces'] for m in part['field_support']['members']}
             spans=[members[identity(r.key)] for r in records]
             evidence=regions.field_evidence(part,records,spans)
-            if part.get('parameter_definition'):
-                evidence.update(supported=True,declared_structure=part['parameter_definition'])
+            if part.get('parameter_definition') or part['constraints'].get('declared_field'):
+                evidence.update(supported=True,declared_structure=part.get('parameter_definition') or part['constraints']['declared_field'])
             part['field_support']['assessment']=evidence
+            pair = evidence.get('enclosing_pair')
+            if pair and pair[0] != pair[1] and not part.get('parameter_definition'):
+                existing = part['constraints'].get('balanced_pairs', ())
+                part['constraints']['balanced_pairs'] = [list(value) for value in sorted(set(tuple(p) for p in existing) | {tuple(pair)})]
+
             if not evidence['supported']:
                 part['rejection_reason']='no supported enclosing raw-token pair or owner-declared PARAM structure'
             elif INFERENCE_POLICY['field_local_literal_guidance'] and evidence['paired_boundaries']:
-                part['constraints']['literal_guidance']=[]
+                part['constraints']['literal_guidance']=list(DIAGNOSTIC_PHRASES)
                 part['field_support']['presumed_literals']='captured content inside this empirically supported field only'
         # Supplied wording remains protected unless field evidence above permits it.
         if part['constraints']['literal_guidance']:
@@ -530,6 +579,21 @@ def derive_pattern(records, reference, *, hypotheses=None):
                 if guided_ranges(record.pieces[a:b],part['constraints']['literal_guidance']):
                     part['rejection_reason']='presumed literal has no supported field-local interpretation'
                     break
+    # Only an already inferred/declared field can acquire blank semantics.
+    # The enclosing quotes remain literal and therefore prove field presence.
+    blank_policy = OWNER_RULES.get('blank_quoted_values', {})
+    if blank_policy.get('enabled'):
+        for i, part in enumerate(parts):
+            if part.get('type') not in blank_policy['types'] or part.get('prefix') or part.get('suffix'):
+                continue
+            before = parts[i-1].get('text', '') if i and parts[i-1]['kind']=='literal' else ''
+            after = parts[i+1].get('text', '') if i+1<len(parts) and parts[i+1]['kind']=='literal' else ''
+            if any(before.endswith(q) and after.startswith(q) for q in blank_policy['quotes']):
+                part['constraints']['blank_value'] = 'null'
+                part['optional'] = False
+                if part['type']=='OPTIONAL_KEY':
+                    part['type']='KEY'
+                part['observed_absence']=False
     # No supported member may disappear due to majority literals or an
     # incorrect optional boundary. A failed candidate is reported explicitly.
     failures=list(boundary_failures)

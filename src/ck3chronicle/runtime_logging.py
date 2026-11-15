@@ -12,6 +12,9 @@ from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
 import sys
+import threading
+import faulthandler
+import traceback
 
 CHECKPOINT_INTERVAL_SECONDS = 5.0
 
@@ -188,3 +191,123 @@ def watcher_event(logger, event_name, fields):
         level = 'WARNING'
     event(logger, event_name, level=level,
           exc_info=sys.exc_info()[0] is not None and level in ('ERROR', 'WARNING'), **fields)
+
+
+def fault_log_path(component, *, database=None, runtime_root=None):
+    """Diagnostic paths belong to the same owner as ordinary runtime journals."""
+    if component not in ('handler', 'watcher', 'exit_observer'):
+        raise ValueError('unsupported diagnostic component')
+    if component == 'handler':
+        if database is None:
+            raise ValueError('handler diagnostics require the exact database path')
+        return runtime_log_path(database=database).with_name('handler-fault.log')
+    if runtime_root is None:
+        raise ValueError('diagnostics require the explicit runtime root')
+    return Path(runtime_root) / 'watch' / f'{component}-fault.log'
+
+
+def _rotate_diagnostic(path, backups=3):
+    """Called only under the component's exclusive lease/listener, before open."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for number in range(backups, 0, -1):
+        source = path if number == 1 else path.with_name(f'{path.name}.{number - 1}')
+        target = path.with_name(f'{path.name}.{number}')
+        if source.exists():
+            source.replace(target)
+
+
+class _ProcessDiagnostics:
+    """One process-lifetime descriptor; no live rotation underneath faulthandler."""
+    def __init__(self, component, path):
+        self.component, self.path = component, path
+        _rotate_diagnostic(path)
+        self.stream = path.open('wb', buffering=0)
+        self.snapshots = 0
+        self.armed_size = None
+        self.exceptions = 0
+        self.lock = threading.Lock()
+        self.thread_failure = threading.Event()
+        self.stream.write((f'component={component} pid={os.getpid()} '
+            f'opened_at={datetime.now(timezone.utc).isoformat()}\n').encode('utf-8'))
+
+    def progress(self, timeout=120.0):
+        """Rearm from real progress; at most three one-shot all-thread snapshots.
+
+        Descriptor growth since arming conservatively counts a used snapshot.
+        Fatal handling remains enabled at exhaustion. Pause for expected work.
+        """
+        import math
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError('snapshot timeout must be positive and finite')
+        self.pause_snapshots()
+        if self.snapshots >= 3:
+            return False
+        self.armed_size = os.fstat(self.stream.fileno()).st_size
+        faulthandler.dump_traceback_later(timeout, repeat=False, file=self.stream, exit=False)
+        return True
+
+    def pause_snapshots(self):
+        faulthandler.cancel_dump_traceback_later()
+        if self.armed_size is not None:
+            if os.fstat(self.stream.fileno()).st_size > self.armed_size:
+                self.snapshots += 1
+            self.armed_size = None
+
+    def exception(self, exception_type, exception, tb, thread_name):
+        with self.lock:
+            if self.exceptions >= 8:
+                return
+            self.exceptions += 1
+            rendered = ''.join(traceback.format_exception(exception_type, exception, tb))
+            encoded = rendered.encode('utf-8', errors='backslashreplace')
+            truncated = len(encoded) > 65536
+            self.stream.write((f'\nunhandled thread={thread_name}\n').encode('utf-8'))
+            self.stream.write(encoded[:65536])
+            if truncated:
+                self.stream.write(b'\n[traceback truncated at 65536 bytes]\n')
+        event(get_logger(self.component), 'unhandled_exception', level='ERROR',
+              thread=thread_name, exception_class=exception_type.__name__,
+              fault_path=str(self.path), traceback_truncated=truncated)
+
+    def status(self):
+        return dict(faulthandler_enabled=faulthandler.is_enabled(), fault_path=str(self.path),
+                    snapshot_limit=3, snapshots_accounted=self.snapshots,
+                    snapshot_armed=self.armed_size is not None,
+                    thread_failure=self.thread_failure.is_set())
+
+
+@contextmanager
+def process_diagnostics(component, *, database=None, runtime_root=None):
+    """Own fault output/hooks inside the component's exclusive lifetime lease.
+
+    Main exceptions are preserved and re-raised. thread_failure lets the owning
+    host fail/clean up instead of feigning health. Use once before starting threads.
+    """
+    diagnostics = _ProcessDiagnostics(component,
+        fault_log_path(component, database=database, runtime_root=runtime_root))
+    previous = threading.excepthook
+
+    def thread_exception(args):
+        diagnostics.thread_failure.set()
+        try:
+            diagnostics.exception(args.exc_type, args.exc_value, args.exc_traceback,
+                                  args.thread.name if args.thread else 'unknown')
+        except Exception:
+            previous(args)
+
+    try:
+        faulthandler.enable(file=diagnostics.stream, all_threads=True)
+        threading.excepthook = thread_exception
+        yield diagnostics
+    except BaseException as exc:
+        if not isinstance(exc, (KeyboardInterrupt, SystemExit)):
+            try:
+                diagnostics.exception(type(exc), exc, exc.__traceback__, threading.current_thread().name)
+            except Exception:
+                pass
+        raise
+    finally:
+        threading.excepthook = previous
+        diagnostics.pause_snapshots()
+        faulthandler.disable()
+        diagnostics.stream.close()

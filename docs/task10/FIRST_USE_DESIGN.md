@@ -1,5 +1,22 @@
 # Task 10A — First-use design
 
+## Receipt reconciliation — 2026-10-13
+
+Pipeline explicitly received the corrected design in **TREK-7 CMT-80**, following
+CMT-77. Its refinement persists bundled ripgrep through `setup --ripgrep`;
+configuration-relative paths resolve beside the config and a report override wins.
+The read-only doctor distinguishes existence from execution and leaves write
+access unverified. These refinements are implemented and documented in the
+received application/distribution. No material design choice remains open.
+
+The delivered design scope is complete. The dated proposal below retains its
+original wording; its pending-receipt/issuance statements are historical.
+[Current receiving](../TASK10_HANDOFF.md) owns the remaining installed-environment
+observations. No new design work, receipt replay or product execution was needed
+to reconcile this stale status.
+
+## Original delivered proposal
+
 2026-10-08. Owner: Launch & Distribution. **TREK-7: design proposal delivered
 for Pipeline review; technical receipt pending.** Authority: [10A assignment](../task10-deliverables/10A_FIRST_USE_DESIGN.md)
 and [Task 10 scope/sequence](../TASK10_DELIVERABLES.md). The Owner halted an

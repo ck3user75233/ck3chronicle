@@ -63,6 +63,7 @@ class NativeBinding:
     value: str | None
     present: bool
     span: ByteSpan | None  # absolute original bytes; absence has no range
+    raw_value: str | None = None  # present logical NULL keeps its exact blank spelling
 
 
 @dataclass(frozen=True)

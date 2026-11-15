@@ -4,6 +4,15 @@
 **Trekker ID: TREK-10.** Owner-issued 2026-10-08. Follow the [common instructions](WORKING_AGREEMENT.md)
 and [scope/index](../TASK10_DELIVERABLES.md).
 
+## Owner correction — installation location, 2026-10-14
+
+The extracted folder is the installation. Keep the application there and organize
+settings, saved Runs and journals in subfolders inside it. No automatic copy to
+AppData or separate user-data placement. Expose journal locations from setup and
+the application folder. Preserve existing installations and received archives.
+This supersedes earlier separate-storage defaults in the assignment and manual.
+Explicit config overrides remain available for existing setups.
+
 ## Outcome and inputs
 
 ### Owner clarification — Python/ripgrep verification, 2026-10-12

@@ -84,13 +84,45 @@ def cmd_capture(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_watch_complete(args: argparse.Namespace) -> int:
+    """Protect the current paired logs directly, then submit ordinary ingestion."""
+    from . import config
+    from .harvester import complete_captured_playset
+    from .runtime_logging import get_logger, watcher_event
+    from .watcher import is_process_running
+
+    def emit_event(name, fields):
+        watcher_event(get_logger('watcher'), name, fields)
+
+    def complete(directory, capture_id, captured_at):
+        complete_captured_playset(directory, captured_at=captured_at, roots={
+            'ROOT_GAME': config.ROOT_GAME, 'ROOT_STEAM': config.ROOT_STEAM,
+            'ROOT_LOCAL_MODS': config.ROOT_LOCAL_MODS,
+        }, event_sink=emit_event)
+
+    try:
+        if is_process_running('ck3.exe'):
+            raise RuntimeError('close CK3 before completing capture')
+        capture = _spool_once(argparse.Namespace(logs=None), include_debug=True,
+            on_logs_copied=complete, capture_metadata={'trigger': 'manual_capture'},
+            abort_if=lambda: is_process_running('ck3.exe'))
+    except Exception as exc:
+        emit_event('capture_failed', {'trigger': 'manual_capture',
+            'error_type': type(exc).__name__, 'error': str(exc)})
+        return _capture_error(exc)
+    return cmd_ingest(argparse.Namespace(database=config.watcher_settings().database,
+        capture_directory=capture.dest_dir, error_log=None, captures_root=None, package_id=None))
+
+
 def cmd_watch(args: argparse.Namespace) -> int:
-    """Observe exact CK3 lifecycles and protect logs after process exit."""
+    """Capture early playset evidence and publish one ordinary capture after exit."""
     from datetime import datetime, timezone
 
     from . import config
-    from .harvester import write_playset_template
-    from .playset import PLAYSET_FILENAME, extract_playset
+    import time
+    from .runtime_logging import process_diagnostics
+    from .watcher_control import ControlHost, utc_now
+    from .harvester import SessionCapture
     from .watcher import (
         EventJournal,
         WatcherLease,
@@ -147,37 +179,25 @@ def cmd_watch(args: argparse.Namespace) -> int:
         _print_pending_result(result)
         return 0
 
-    captured_template = None
+    active_session = None
 
-    def create_captured_playset(directory: Path, capture_id: str, captured_at: str) -> None:
-        nonlocal captured_template
-        context = {"capture_id": capture_id, "staging_dir": str(directory)}
-        stage = "extract_playset"
-        try:
-            members = extract_playset(
-                directory / "debug.log",
-                roots={
-                    "ROOT_GAME": config.ROOT_GAME,
-                    "ROOT_STEAM": config.ROOT_STEAM,
-                    "ROOT_LOCAL_MODS": config.ROOT_LOCAL_MODS,
-                },
-                on_warning=lambda warning: lifecycle_event(
-                    "playset_metadata_warning", {**context, **warning}
-                ),
-            )
-            stage = "write_playset_template"
-            captured_template = write_playset_template(
-                directory, captured_at=captured_at, members=members
-            )
-        except Exception as exc:
-            lifecycle_event("playset_template_failed", {
-                **context, "stage": stage, "error_type": type(exc).__name__,
-                "error": str(exc), "status": "raw_pair_retained",
-            })
+    def begin_session(process):
+        nonlocal active_session
+        active_session = SessionCapture(
+            logs_root, runtime_root, process=process.as_dict(), roots={
+                'ROOT_GAME': config.ROOT_GAME, 'ROOT_STEAM': config.ROOT_STEAM,
+                'ROOT_LOCAL_MODS': config.ROOT_LOCAL_MODS,
+            }, event_sink=lifecycle_event,
+        )
+
+    def capture_playset(process):
+        if active_session is None or active_session.process != process.as_dict():
+            raise RuntimeError("early playset requested without its observed session")
+        active_session.capture_playset(
+            abort_if=lambda: find_process(args.process_name) != process,
+        )
 
     def perform_capture(trigger: str, process):
-        nonlocal captured_template
-        captured_template = None
         termination = inferred_termination if trigger == "process_exit" else "unknown"
         crash = inferred_crash if trigger == "process_exit" else None
         crash_folder = (
@@ -200,13 +220,12 @@ def cmd_watch(args: argparse.Namespace) -> int:
             "crash": crash,
         }
         try:
-            result = _spool_once(
-                args,
-                abort_if=lambda: find_process(args.process_name) is not None,
+            if active_session is None or active_session.process != process.as_dict():
+                raise RuntimeError("exit capture requested without its observed session")
+            result = active_session.finalize(
                 capture_metadata=metadata,
                 crash_folder=crash_folder,
-                include_debug=True,
-                on_logs_copied=create_captured_playset,
+                abort_if=lambda: find_process(args.process_name) is not None,
             )
         except Exception as exc:
             reason_code = {
@@ -231,15 +250,6 @@ def cmd_watch(args: argparse.Namespace) -> int:
                 "error_log_preserved": True,
                 **(result.debug_capture_failure or {}),
             })
-        if captured_template is not None:
-            lifecycle_event("playset_template_created", {
-                "capture_id": result.dest_dir.name,
-                "path": str(result.dest_dir / PLAYSET_FILENAME),
-                "error_log_sha256": captured_template.error_log_sha256,
-                "debug_log_sha256": captured_template.debug_log_sha256,
-                "log_pair_id": captured_template.log_pair_id,
-                "member_count": len(captured_template.members),
-            })
         lifecycle_event(
             "pending_capture_published",
             {
@@ -260,14 +270,9 @@ def cmd_watch(args: argparse.Namespace) -> int:
                 "files": [
                     {
                         "name": item.name,
-                        "source": str(
-                            (
-                                crash_folder / "exception.txt"
-                                if item.name == "crash/exception.txt"
-                                and crash_folder is not None
-                                else logs_root / item.name
-                            )
-                        ),
+                        "source": (str(crash_folder / "exception.txt")
+                                   if item.name == "crash/exception.txt" and crash_folder
+                                   else str(logs_root / item.name)),
                         "pending": str(result.dest_dir / item.name),
                         "bytes": item.bytes,
                         "source_mtime_ns": item.source_mtime_ns,
@@ -330,7 +335,9 @@ def cmd_watch(args: argparse.Namespace) -> int:
     }
 
     try:
-        with WatcherLease(runtime_root) as lease, EventJournal(runtime_root) as journal:
+        with (WatcherLease(runtime_root) as lease, EventJournal(runtime_root) as journal,
+              process_diagnostics('watcher', runtime_root=runtime_root) as diagnostics,
+              ControlHost('watcher', diagnostics) as control):
             path_authority.update(
                 {
                     "event_journal": {
@@ -390,6 +397,10 @@ def cmd_watch(args: argparse.Namespace) -> int:
                 nonlocal observed_started_at, observed_ended_at
                 nonlocal inferred_termination, inferred_crash
                 fields.setdefault("process_name", args.process_name)
+                if event == 'heartbeat':
+                    control.publish(heartbeat={**fields, 'observed_at': utc_now()})
+                elif event in ('capture_completed', 'capture_failed'):
+                    control.publish(last_capture={**fields, 'event': event, 'observed_at': utc_now()})
                 if event.endswith("_failed") or event in {
                     "capture_failed",
                     "probe_failed",
@@ -450,8 +461,34 @@ def cmd_watch(args: argparse.Namespace) -> int:
             from .watcher_processing import WatcherProcessing
 
             processing = WatcherProcessing(runtime_root / "pending", config.watcher_settings(), journal.emit)
+            terminal_state = 'stopped'
+            stop_reason = 'requested'
+            last_progress = time.monotonic()
+            snapshot_timeout = max(120.0, 4 * args.poll_seconds)
+
+            def progress(phase, fields):
+                nonlocal last_progress
+                now = time.monotonic()
+                elapsed = now - last_progress
+                if elapsed >= snapshot_timeout:
+                    journal.emit('watcher_progress_gap', {
+                        'elapsed_seconds': elapsed, 'previous_phase': control.record['progress'].get('phase'),
+                        'cause': 'unknown; capture work, scheduling or sleep/resume may explain the gap',
+                    })
+                last_progress = now
+                diagnostics.progress(snapshot_timeout)
+                control.publish(state='running', progress={**fields, 'phase': phase,
+                    'advanced_at': utc_now(), 'snapshot_timeout_seconds': snapshot_timeout},
+                    processing=processing.snapshot())
+
+            def should_stop():
+                if diagnostics.thread_failure.is_set() or processing.fatal_failure.is_set():
+                    raise RuntimeError('Watcher background worker failed; see fault/event output')
+                return control.requested()
+
             try:
                 processing.start()
+                progress('starting', {})
                 watch_sessions(
                     logs_root=logs_root,
                     capture=perform_capture,
@@ -459,22 +496,45 @@ def cmd_watch(args: argparse.Namespace) -> int:
                     event_sink=lifecycle_event,
                     on_capture=processing.on_capture,
                     on_tick=processing.tick,
+                    on_session_start=begin_session,
+                    on_playset=capture_playset,
                     poll_seconds=args.poll_seconds,
                     heartbeat_seconds=args.heartbeat_seconds,
+                    stop_requested=should_stop,
+                    on_progress=progress,
+                    sleep=control.wait,
                 )
             except KeyboardInterrupt:
+                stop_reason = 'interrupt'
+                control.publish(stop_requested=True, state='stopping')
                 journal.emit("watcher_interrupted", {"status": "stopped"})
             except Exception as exc:
-                journal.emit("watcher_failed", {
-                    "status": "failed_closed",
-                    "stage": getattr(exc, "watcher_stage", "watcher_runtime"),
-                    "reason_code": getattr(exc, "watcher_error_code", "watcher_runtime_failed"),
-                    "error_type": type(exc).__name__, "error": str(exc),
-                    "paths": path_authority,
-                })
+                terminal_state, stop_reason = 'failed', 'exception'
+                if not getattr(exc, 'watcher_traceback_recorded', False):
+                    journal.emit("watcher_failed", {
+                        "status": "failed_closed",
+                        "stage": getattr(exc, "watcher_stage", "watcher_runtime"),
+                        "reason_code": getattr(exc, "watcher_error_code", "watcher_runtime_failed"),
+                        "error_type": type(exc).__name__, "error": str(exc),
+                        "paths": path_authority,
+                    })
                 return 1
             finally:
+                diagnostics.pause_snapshots()
+                control.publish(state='stopping', stop_reason=stop_reason,
+                    progress={'phase': 'cleanup', 'observed_at': utc_now()},
+                    processing=processing.snapshot())
+                journal.emit('watcher_cleanup_started', {
+                    'instance': control.record['instance'], 'reason': stop_reason,
+                    'capture_coverage': 'ended', 'processing': processing.snapshot(),
+                })
                 processing.close()
+                control.publish(state=terminal_state, stop_reason=stop_reason,
+                                processing=processing.snapshot())
+                journal.emit('watcher_cleanup_completed', {
+                    'instance': control.record['instance'], 'reason': stop_reason,
+                    'state': terminal_state, 'capture_coverage': 'ended',
+                })
     except Exception as exc:
         # Startup/lease failures need a journal too, but this process must not
         # remove the heartbeat belonging to a watcher that already owns the lease.
@@ -509,9 +569,53 @@ def cmd_runtime_stop(args):
     from .watcher import WatcherLease
     with WatcherLease(config.ROOT_CK3CHRONICLE):
         database = config.watcher_settings().database
-        HandlerClient(database).shutdown()
-    print(f'Handler stopped or absent: {database}. New requests may start it again.')
+        result = HandlerClient(database).shutdown(timeout=args.timeout)
+    from .setup import emit
+    emit(result, args.format)
     return 0
+
+
+def cmd_handler_status(args):
+    from . import config
+    from .pipeline.request_handler import HandlerClient
+    from .setup import emit
+    mode = config.handler_launch_mode()
+    result = HandlerClient(config.watcher_settings().database).inspect(timeout=args.timeout)
+    result['launch_mode'] = mode
+    emit(result, args.format)
+    return 0 if result['state'] in ('present', 'absent') else 1
+
+
+def cmd_handler_serve(args):
+    from . import config
+    from .pipeline.database_handler import serve
+    config.handler_launch_mode()  # Validate before acquiring an endpoint or opening logs.
+    serve(config.watcher_settings().database)
+    return 0
+
+
+def cmd_watch_control(args):
+    from . import watcher_control, exit_observer
+    from .setup import emit
+    component = watcher_control if args.component == 'watcher' else exit_observer
+    operation = component.stop if args.control == 'stop' else component.status
+    result = operation(timeout=args.timeout, expected_instance=args.expected_instance)
+    emit(result, args.format)
+    success = ('stopped', 'absent') if args.control == 'stop' else ('present', 'absent')
+    return 0 if result['state'] in success else 1
+
+
+def cmd_watch_observe(args):
+    from .exit_observer import run
+    return run()
+
+
+def _control_timeout(value):
+    import math
+    result = float(value)
+    if not math.isfinite(result) or result <= 0:
+        raise argparse.ArgumentTypeError('timeout must be a finite positive number')
+    return result
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
@@ -544,7 +648,20 @@ def cmd_report(args: argparse.Namespace) -> int:
     return run(args)
 
 
+def cmd_report_single(args: argparse.Namespace) -> int:
+    from .reporting.single_run.command import cmd_report_single
+    return cmd_report_single(args)
+
+
 def _register_reporting(sub):
+    from .reporting.window import register as register_window
+    window = sub.add_parser('report-window', help='Stored-run file rankings, named-mod addendums and full native review.')
+    register_window(window)
+    _add_foreground_logging(window)
+    from .reporting.single_run.command import register as register_single
+    single = sub.add_parser('report-single', help='One Run: top 5 diagnostics, 3 whole mods, 20 files and 5 syntax files.')
+    register_single(single)
+    _add_foreground_logging(single)
     runs = sub.add_parser('runs', help='List all package Runs by Run ID, including unavailable source dates.')
     runs.add_argument('--database', type=Path, help='Existing database; defaults to watcher.database in current config.')
     runs.add_argument('--package-id', required=True, help='Explicit stored processing package.')
@@ -601,12 +718,35 @@ def build_parser() -> argparse.ArgumentParser:
     for key in ('data-root', 'root-game', 'root-steam', 'root-local-mods', 'root-logs', 'root-crashes', 'database', 'ripgrep'):
         setup.add_argument('--' + key, type=Path)
     setup.add_argument('--package-id')
+    setup.add_argument('--handler-launch-mode', choices=('on_demand', 'external'),
+        help='Handler hosting mode; omission preserves the saved mode (new setup: on_demand).')
     setup.add_argument('--accept-path', action='append', default=[],
         choices=('root_game', 'root_steam', 'root_local_mods', 'root_logs', 'root_crashes'))
     setup.add_argument('--format', choices=('text', 'json'), default='text')
     setup.set_defaults(func=cmd_setup)
     stop = sub.add_parser('runtime-stop', help='Explicit handler maintenance stop after observation stops.')
+    stop.add_argument('--timeout', type=_control_timeout, default=30.0)
+    stop.add_argument('--format', choices=('text', 'json'), default='text')
     stop.set_defaults(func=cmd_runtime_stop)
+    status = sub.add_parser('handler-status', help='Observe handler identity without starting or configuring a runtime.')
+    status.add_argument('--timeout', type=_control_timeout, default=2.0)
+    status.add_argument('--format', choices=('text', 'json'), default='json')
+    status.set_defaults(func=cmd_handler_status)
+    host = sub.add_parser('handler-serve', help='Run the single shared handler synchronously using the configured database.')
+    host.set_defaults(func=cmd_handler_serve)
+
+    observe = sub.add_parser('watch-observe', help='Observe runtime exits synchronously; never restart targets.')
+    observe.set_defaults(func=cmd_watch_observe)
+    for name, component, control in (
+        ('watch-status', 'watcher', 'status'), ('watch-stop', 'watcher', 'stop'),
+        ('watch-observe-status', 'exit_observer', 'status'),
+        ('watch-observe-stop', 'exit_observer', 'stop'),
+    ):
+        command = sub.add_parser(name, help=f'{control.title()} the {component} without starting it.')
+        command.add_argument('--timeout', type=_control_timeout, default=30.0 if control == 'stop' else 2.0)
+        command.add_argument('--expected-instance', help='Reject a different runtime instance.')
+        command.add_argument('--format', choices=('text', 'json'), default='json')
+        command.set_defaults(func=cmd_watch_control, component=component, control=control)
 
     _register_reporting(sub)
 
@@ -629,6 +769,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_capture.set_defaults(func=cmd_capture)
     _add_foreground_logging(p_capture)
+
+    complete = sub.add_parser('watch-complete',
+        help='Protect current paired CK3 logs and ingest; CK3 must be closed.')
+    complete.set_defaults(func=cmd_watch_complete)
+    _add_foreground_logging(complete)
 
     p_watch = sub.add_parser(
         "watch",
@@ -718,17 +863,19 @@ def main(argv: list[str] | None = None) -> None:
             tool = config.load_config().get('tools', {}).get('ripgrep')
             # An absent tool stays unavailable; never discover an ambient executable.
             args.ripgrep = str((config.default_config_path().parent / tool).resolve()) if tool else ''
-        if args.command in {'capture', 'ingest', 'runs', 'report'}:
+        if args.command in {'capture', 'watch-complete', 'ingest', 'runs', 'report', 'report-single', 'report-window'}:
             sys.exit(_foreground(args))
         sys.exit(args.func(args))
     except config.ConfigurationError as exc:
         print(f'ERROR [configuration]: {exc}', file=sys.stderr)
         sys.exit(2)
     except (OSError, RuntimeError, ValueError) as exc:
-        if args.command != 'runtime-stop':
+        if args.command not in {'runtime-stop', 'handler-status', 'handler-serve',
+                                'watch-status', 'watch-stop', 'watch-observe',
+                                'watch-observe-status', 'watch-observe-stop'}:
             raise
-        print(f'ERROR [runtime-stop]: {exc}; stop observation before maintenance.', file=sys.stderr)
-        sys.exit(1)
+        print(f'ERROR [{args.command}]: {exc}', file=sys.stderr)
+        sys.exit(2 if isinstance(exc, ValueError) else 1)
 
 
 if __name__ == "__main__":

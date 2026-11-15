@@ -151,7 +151,8 @@ def build_model(records_by_source, evidence_stats, *, parser, threshold=.72,
                 complete, protected, detail = additive_learning.learn_source(
                     source, records, previous, prior_matcher, threshold, _learn_pool, discovery_review)
                 update_sources.append(detail)
-            complete,retired=retire_fixed_observations(complete,records,protected_template_ids=protected)
+            complete,retired=retire_fixed_observations(complete,records,
+                protected_template_ids=protected)
             retirement_review.extend(retired)
             templates.extend(complete)
             source_summary[source] = dict(unique_messages=len(records),templates=len(complete),
@@ -298,7 +299,7 @@ def _validate_bundle_model(folder, manifest, model):
     if model["revision_id"]!=manifest["revision_id"] or model["revision_id"]!=json_identity({k:v for k,v in model.items() if k!="revision_id"})[:24]:
         raise ValueError("model revision identity disagreement")
     validate_history(model)
-    parser = load_parser(reference_from_manifest(Path(__file__).parent/"parsers/v1_8/manifest.json"))
+    parser = load_parser(reference_from_manifest(Path(__file__).parent/"parsers/v1_9/manifest.json"))
     if any(parser.reference.to_dict()[k] != model["parser"][k] for k in ("version", "sha256")):
         raise ValueError("candidate parser differs from selected learner release")
     return parser

@@ -11,7 +11,7 @@ from .matching_primitives import (Rules, SLOT_TYPES, pattern_identity,
     MatcherDeclarationError, MatcherCompatibilityError)
 CONSTRAINTS = frozenset({'parser_boundaries', 'literal_punctuation', 'literal_guidance',
     'single_token', 'key_joiners', 'location_value', 'numeric_text', 'line_reference',
-    'balanced_pairs', 'declared_field', 'full_id', 'parameter_structure'})
+    'balanced_pairs', 'declared_field', 'full_id', 'parameter_structure', 'blank_value'})
 
 
 def _require(condition, detail):
@@ -124,6 +124,16 @@ def _validate_template(template, declarations, parameter_ids, label_groups, lite
                          and following[0]['text'].startswith(declared['suffix']),
                          'formatted literal is missing its suffix boundary')
                 continue
+            if 'diagnostic_choice' in part:
+                _require(set(part)=={'kind','text','alternatives','diagnostic_choice'}, 'invalid diagnostic choice representation')
+                forms=part['alternatives']
+                _require(_strings(forms) and len(forms)>1 and forms==sorted(set(forms))
+                         and all(s.isalpha() for s in forms) and part['text']==forms[0], 'invalid diagnostic alternatives')
+                _require(isinstance(part['diagnostic_choice'],str) and re.fullmatch(r'[0-9a-f]{64}',part['diagnostic_choice']) is not None,
+                         'invalid diagnostic choice identity')
+                _require(all(not a.startswith(b) for i,a in enumerate(forms) for j,b in enumerate(forms) if i!=j),
+                         'diagnostic alternatives must be prefix-free')
+                continue
             if 'alternatives' in part:
                 _require(set(part) == {'kind', 'text', 'alternatives', 'location_label'},
                          'invalid literal choice representation')
@@ -159,6 +169,15 @@ def _validate_template(template, declarations, parameter_ids, label_groups, lite
         _require(isinstance(part['prefix'], str) and isinstance(part['suffix'], str),
                  'invalid slot prefix/suffix')
         constraints = part['constraints']
+        if 'blank_value' in constraints:
+            _require(constraints['blank_value']=='null' and part['type'] in {'KEY','PARAM'}
+                     and not part['optional'] and not part['prefix'] and not part['suffix'],
+                     'blank value requires a present KEY/PARAM field')
+            before = template['parts'][index-1] if index else {}
+            after = template['parts'][index+1] if index+1<len(template['parts']) else {}
+            _require(before.get('kind')=='literal' and before['text'].endswith("'")
+                     and after.get('kind')=='literal' and after['text'].startswith("'"),
+                     'blank value requires literal quote boundaries')
         _require(isinstance(constraints, dict) and not set(constraints) - CONSTRAINTS,
                  'unsupported slot constraint')
         _require(constraints.get('parser_boundaries') is True, 'raw parser boundaries are required')
@@ -231,7 +250,7 @@ def validate_model(data):
         if (data['schema'], data['schema_version'], data['record_scope']) != (
                 'ck3chronicle.native-message-model', 6, 'message'):
             raise MatcherCompatibilityError('unsupported native model schema')
-        if data['parser']['version'] not in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8'}:
+        if data['parser']['version'] not in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8', 'ck3-lossless-v1.9'}:
             raise MatcherCompatibilityError('unsupported pinned parser')
         policy = data['assignment_policy']
         if policy['version'] != POLICY_VERSION:

@@ -1,5 +1,17 @@
 # Task 10C — Integrated installation acceptance
 
+## Owner addition — 2026-10-19
+
+Receive reliable Watcher sign-in startup/persistence, diagnostics and graceful
+background controls **before final acceptance**, using the
+[launch plan's evidence checklist](../WATCHER_LAUNCH_READINESS_PLAN.md#final-acceptance-evidence)
+and [L&D implementation assignment](../LD_WATCHER_STARTUP_IMPLEMENTATION_PROMPT.md).
+This supersedes the old post-production deferral. Keep TREK-16 as final receiving;
+return concrete defects to the actual owning records. Final bundle also requires
+the reviewed CK3 1.20 release from TREK-17 through Pipeline. Preserve prior valid
+C11/C12 evidence; receive affected journeys against the new final candidate.
+This prompt amendment does not itself register tasks or activate production.
+
 **Owner: Launch & Distribution.** Prepared for owner issuance.
 **Trekker ID: TREK-16.** Owner-issued 2026-10-09. Follow the [common instructions](WORKING_AGREEMENT.md)
 and [scope/index](../TASK10_DELIVERABLES.md). Lead user-facing receiving; component

@@ -19,6 +19,7 @@ from .runtime_logging import (configure_runtime_logging, close_runtime_logging,
 
 from .harvester import (
     InvalidCaptureInput,
+    EARLY_PLAYSET_SECONDS,
     UnstableCapture,
 )
 
@@ -426,8 +427,10 @@ class EventJournal:
 class WatcherLease:
     """Hold a crash-releasing OS lock so only one watcher can observe a runtime."""
 
-    def __init__(self, dest_root: Path):
-        self.path = Path(dest_root) / "watch" / "watcher.lock"
+    def __init__(self, dest_root: Path, *, component: str = "watcher"):
+        if component not in ("watcher", "exit_observer"):
+            raise ValueError("unsupported leased component")
+        self.path = Path(dest_root) / "watch" / f"{component}.lock"
         self._stream = None
 
     def __enter__(self) -> WatcherLease:
@@ -485,13 +488,16 @@ def watch_sessions(
     on_capture: Callable[[T, str], None] | None = None,
     on_error: Callable[[Exception, str], None] | None = None,
     on_tick: Callable[[], None] | None = None,
+    on_progress: Callable[[str, dict[str, Any]], None] | None = None,
+    on_session_start: Callable[[ProcessIdentity], None] | None = None,
+    on_playset: Callable[[ProcessIdentity], None] | None = None,
     poll_seconds: float = 1.0,
     heartbeat_seconds: float = 30.0,
     stop_requested: Callable[[], bool] = lambda: False,
     sleep: Callable[[float], None] = time.sleep,
     monotonic: Callable[[], float] = time.monotonic,
 ) -> int:
-    """Capture only conditional recovery or an observed CK3 process exit."""
+    """Capture playset once after three minutes; publish logs only after exit."""
     resolved_logs_root = Path(logs_root).resolve()
     if poll_seconds <= 0:
         raise ValueError("poll_seconds must be positive")
@@ -507,9 +513,12 @@ def watch_sessions(
     polls = 0
     last_transition = datetime.now(timezone.utc).isoformat()
     last_heartbeat = monotonic()
+    playset_due: float | None = None
 
     def attempt_capture(trigger: str, process: ProcessIdentity | None) -> None:
         nonlocal captures
+        if on_progress is not None:
+            on_progress("capture", {"polls": polls, "trigger": trigger})
         emit(
             "capture_started",
             trigger=trigger,
@@ -542,6 +551,8 @@ def watch_sessions(
                 },
                 **_process_fields(process),
             )
+            if event_sink is not None:
+                setattr(exc, 'watcher_traceback_recorded', True)
             if isinstance(exc, (InvalidCaptureInput, UnstableCapture)):
                 if on_error is not None:
                     on_error(exc, trigger)
@@ -581,7 +592,10 @@ def watch_sessions(
                     error=str(exc),
                     retryable=False,
                 )
+                if event_sink is not None:
+                    setattr(exc, 'watcher_traceback_recorded', True)
                 raise
+            observed_tick = monotonic()
             polls += 1
             transition = state.observe(observed)
             if transition is not None:
@@ -615,8 +629,30 @@ def watch_sessions(
                         ),
                     )
 
+                if transition.current is not None and transition.kind in {
+                    "initial_running", "game_started", "process_replaced"
+                }:
+                    playset_due = observed_tick + EARLY_PLAYSET_SECONDS
+                    if on_session_start:
+                        on_session_start(transition.current)
+                elif transition.kind == "game_exited":
+                    playset_due = None
+
+            if (on_playset is not None and state.active_process is not None
+                    and playset_due is not None and monotonic() >= playset_due):
+                playset_due = None
+                if on_progress is not None:
+                    on_progress("early_playset", {"polls": polls})
+                try:
+                    on_playset(state.active_process)
+                except Exception as exc:
+                    emit("early_playset_failed", error_type=type(exc).__name__,
+                         error=str(exc), **_process_fields(state.active_process))
             if on_tick is not None:
                 on_tick()
+            if on_progress is not None:
+                on_progress("observing", {"polls": polls, "captures": captures,
+                    "process": _process_fields(state.active_process)["process"]})
             now = monotonic()
             if now - last_heartbeat >= heartbeat_seconds:
                 emit(

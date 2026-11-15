@@ -31,8 +31,8 @@ FILES = (
     'evidence_serialization.py', 'refinement_history.py', 'learner_loader.py', 'publish_native_model.py',
     'evaluate_unseen_session.py', 'release_evaluation.py', 'build_review_pack.py', 'build_visual_review.py',
     'inspect_outer_diagnostics.py', 'review_assignment_changes.py', 'template_review.html',
-    'parsers/__init__.py', 'parsers/v1_8/parser.py', 'parsers/v1_8/manifest.json',
-    'parsers/v1_8/recovery_rules.json',
+    'parsers/__init__.py', 'parsers/v1_9/parser.py', 'parsers/v1_9/manifest.json',
+    'parsers/v1_9/recovery_rules.json',
 )
 OPERATIONS = {
     'learn': 'learn_error_templates', 'registry': 'incremental_template_registry',
@@ -176,13 +176,13 @@ def authenticate(folder, expected_manifest_sha256):
             if digest(payloads[name]) != expected:
                 raise ReleaseError('shared identity/payload disagreement: ' + name)
         parser = manifest['parser']
-        parser_directory = {'ck3-lossless-v1.7': 'v1_7', 'ck3-lossless-v1.8': 'v1_8'}[parser['version']]
+        parser_directory = {'ck3-lossless-v1.7': 'v1_7', 'ck3-lossless-v1.8': 'v1_8', 'ck3-lossless-v1.9': 'v1_9'}[parser['version']]
         parser_root = 'template_learning/parsers/' + parser_directory
         if digest(payloads[parser_root + '/parser.py']) != parser['sha256']:
             raise ReleaseError('learner parser identity mismatch')
         if read_json(payloads[parser_root + '/manifest.json']) != parser:
             raise ReleaseError('learner parser manifest disagreement')
-        if parser['version'] == 'ck3-lossless-v1.8' and 'ck3chronicle/decoder.py' not in payloads:
+        if parser['version'] in {'ck3-lossless-v1.8', 'ck3-lossless-v1.9'} and 'ck3chronicle/decoder.py' not in payloads:
             raise ReleaseError('shared application decoder absent from learner distribution')
         return manifest, payloads
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
@@ -213,7 +213,7 @@ def create_release(source, output, *, historical_identity=None, application_sour
         # to the historical learner fingerprint. Retained historical files stay byte-identical.
         payloads['template_learning/release_evaluation.py'] = Path(__file__).with_name('release_evaluation.py').read_bytes()
         payloads['launcher.py'] = Path(__file__).read_bytes()
-    parser_directory = 'v1_7' if historical_identity else 'v1_8'
+    parser_directory = 'v1_7' if historical_identity else 'v1_9'
     parser = read_json((source / 'parsers' / parser_directory / 'manifest.json').read_bytes())
     manifest = dict(schema=SCHEMA, schema_version=1, learner_identity=learner,
         parser=parser, python_minimum=[3, 11], operations=operations,
@@ -384,7 +384,7 @@ def execute(folder, pin, operation, arguments, receipt, *, journal_options=None)
         try:
             # Direct parser loads must also select retained bytes. Core fresh commands
             # accept this manifest path, never an ambient checkout parser.
-            parser_directory = {'ck3-lossless-v1.7': 'v1_7', 'ck3-lossless-v1.8': 'v1_8'}[manifest['parser']['version']]
+            parser_directory = {'ck3-lossless-v1.7': 'v1_7', 'ck3-lossless-v1.8': 'v1_8', 'ck3-lossless-v1.9': 'v1_9'}[manifest['parser']['version']]
             parser_path=folder/'template_learning/parsers'/parser_directory/'manifest.json'
             if operation in {'learn','registry'} and (operation=='learn' or any(a in {'sync','build'} for a in arguments)):
                 if '--parser-manifest' in arguments:

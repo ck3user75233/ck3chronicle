@@ -1,0 +1,21 @@
+{
+  "latest": 5,
+  "mods": [
+    {
+      "name": "Send Gift Options",
+      "symbol_prefix": "RBTSGO_"
+    },
+    {
+      "name": "Holy Roman Triumph Continued",
+      "symbol_prefix": "HRT_"
+    },
+    {
+      "name": "All Under Heaven Plus",
+      "symbol_prefix": "kuzhu_"
+    },
+    {
+      "name": "Japan Better Ritsuryo",
+      "symbol_prefix": "jbr_"
+    }
+  ]
+}

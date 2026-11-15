@@ -215,6 +215,55 @@ class Database:
             result[field] = json.loads(result.pop(field + '_json'))
         return result
 
+    def complete_run_playset(self, *, run_id: str, playset: dict, capture_directory: str):
+        """Explicitly fill absent membership; retain original processing evidence.
+
+        The existing review manifest remains the processing-time snapshot. The
+        Run facts record when and from which verified pair membership was added.
+        No diagnostics, review payload, counters, identity or lineage are replaced.
+        """
+        from .playsets import stored_playset
+        self.connection.execute('BEGIN IMMEDIATE')
+        try:
+            run = self.get_run(run_id)
+            if run is None:
+                raise ValueError('unknown Run for playset completion')
+            received = stored_playset(playset, error_log_sha256=run['log_sha256'])
+            if not received['playset_captured']:
+                raise ValueError('playset completion requires captured membership')
+            current = self.read_playset(run_id)
+            if current is None:
+                raise ValueError('Run has no canonical playset availability record')
+            if current['playset_captured']:
+                if current != received:
+                    raise ValueError('cannot replace an already recorded playset')
+                result = dict(run_id=run_id, completed=False, already_complete=True,
+                              member_count=len(current['members']))
+            else:
+                if current['members']:
+                    raise ValueError('unavailable playset unexpectedly contains members')
+                self.connection.execute('''UPDATE playsets SET playset_captured=1,
+                    schema_version=?,error_log_sha256=?,debug_log_sha256=?,log_pair_id=?,captured_at=?
+                    WHERE run_id=?''', tuple(received[k] for k in ('schema_version',
+                        'error_log_sha256', 'debug_log_sha256', 'log_pair_id', 'captured_at')) + (run_id,))
+                self.connection.executemany('INSERT INTO playset_members VALUES (?,?,?,?,?,?,?)',
+                    [(run_id, *(member[k] for k in ('load_order', 'name', 'path', 'root_ID',
+                        'stable_id', 'descriptor_path'))) for member in received['members']])
+                facts = dict(run['facts'])
+                facts['playset_completion'] = dict(completed_at=_timestamp(datetime.now(timezone.utc)),
+                    capture_directory=capture_directory, pair_captured_at=received['captured_at'],
+                    log_pair_id=received['log_pair_id'],
+                    review_manifest='Original processing-time playset snapshot retained unchanged')
+                self.connection.execute('UPDATE runs SET facts_json=? WHERE run_id=?',
+                                        (schema.encode(facts), run_id))
+                result = dict(run_id=run_id, completed=True, already_complete=False,
+                              member_count=len(received['members']))
+            self.connection.commit()
+            return result
+        except BaseException:
+            self.connection.rollback()
+            raise
+
     def resolve_review_reference(self, reference: str) -> Path:
         """Lexical resolution from this explicit database root; no availability check."""
         path = PurePosixPath(reference)

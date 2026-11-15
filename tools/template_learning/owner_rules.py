@@ -31,6 +31,7 @@ LITERAL_GUIDANCE = dict(schema="ck3chronicle.learner-literal-guidance", version=
     enabled=defaults['enabled'],literals=words + phrases if defaults['enabled'] else [],
     authority=defaults['authority'] if defaults['enabled'] else defaults['disabled_authority'],matching=defaults["matching"],
     reference_file="owner_rules.json", rule_id=defaults["id"])
+DIAGNOSTIC_PHRASES = tuple(OWNER_RULES['diagnostic_phrase_literals']['phrases'])
 CONSTRUCTIONS = OWNER_RULES["constructions"]
 INFERENCE_POLICY = OWNER_RULES["inference_policy"]
 LOCATION_LABEL_EQUIVALENCES = OWNER_RULES["location_label_equivalences"]["groups"]
@@ -39,6 +40,13 @@ for declaration in OWNER_RULES.get('formatted_literals', ()):
     compiled = re.compile(declaration['pattern'])
     if compiled.match('') or not declaration['suffix']:
         raise ValueError('formatted literals require nonempty content and an ending marker')
+for declaration in OWNER_RULES.get('diagnostic_literal_contexts', ()):
+    forms = declaration['alternatives']
+    re.compile(declaration['prefix'])
+    if (not declaration['source'] or not declaration['suffix'] or len(forms) < 2
+            or forms != sorted(set(forms)) or not all(v.isalpha() for v in forms)
+            or any(a.startswith(b) for a in forms for b in forms if a != b)):
+        raise ValueError('diagnostic literal contexts require explicit source, boundaries and finite alternatives')
 DIAGNOSTIC_WORDING_LOSS = OWNER_RULES['diagnostic_wording_loss']
 loss_types = DIAGNOSTIC_WORDING_LOSS['target_slot_types']
 if (not loss_types or len(set(loss_types)) != len(loss_types)

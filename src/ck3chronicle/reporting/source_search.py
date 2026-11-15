@@ -443,6 +443,7 @@ class SourceSearch:
         norm = (lambda s: s) if sensitive else str.casefold
         refnorm = (lambda p: PurePosixPath(_relative(p)).name) if selection.get('reference_mode') == 'basename' else _relative
         allowed = {norm(refnorm(p)) for p in reference_paths} if reference_paths is not None else None
+        exact_files = {norm(_relative(p)) for p in selection['files']} if 'files' in selection else None
         for root in roots:
             scope = {'root': root['path'], 'member': root['member'], 'root_order': root['order'],
                      'directories': [], 'recursive': selection.get('recursive', True),
@@ -466,6 +467,8 @@ class SourceSearch:
                 path = os.path.join(root['path'], relative.replace('/', os.sep))
                 searched_files.add(_physical(path))
                 if allowed is not None and norm(refnorm(relative)) not in allowed and norm(_relative(path)) not in allowed:
+                    continue
+                if exact_files is not None and norm(_relative(relative)) not in exact_files and norm(_relative(path)) not in exact_files:
                     continue
                 if self._path_matches(relative, path, selection):
                     files.append({'candidate_id': json.dumps([root['order'], _physical(root['path']), relative], ensure_ascii=False),

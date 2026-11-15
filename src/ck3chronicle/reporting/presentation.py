@@ -546,10 +546,13 @@ class _Document:
         _el(classification, 'p', 'Stored classification: ' + row['match_status'] +
             (' (recognized using a template).' if row['match_status'] == 'template' else ' (provisional assignment).'))
         _el(_details(node, 'Stored template text (independent of bound values)'), 'pre', entry['template_text'])
-        bindings = [[r['name'], b['slot_id'], b['type'], b['value'] if b['present'] else '(absent)']
-                    for r in row['values']['regions'] for b in r['bindings']]
+        from .evidence import typed_fields
+        bindings = [[b['region'], b['slot_id'], b['type'],
+                     ('(NULL; present)' if b['value'] is None else b['value']) if b['present'] else '(absent)',
+                     json.dumps(b['raw_value']) if 'raw_value' in b else '', json.dumps(b['source_span'])]
+                    for b in typed_fields(row)]
         if bindings:
-            _table(_details(node, 'Typed values'), ['Region', 'Slot', 'Type', 'Value'], bindings)
+            _table(_details(node, 'Typed values'), ['Region', 'Slot', 'Type', 'Value', 'Raw NULL spelling', 'Source span'], bindings)
         refs = entry['reference_details']
         if refs:
             _table(_details(node, 'Stored reference details'), ['Stored reference', 'Line', 'Region / slot', 'Role'], [

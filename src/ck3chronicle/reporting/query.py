@@ -126,14 +126,18 @@ def _selector(selector):
                         if not isinstance(region['bindings'], list):
                             raise QueryError('identity bindings must be a list')
                         for binding in region['bindings']:
-                            _object(binding, {'slot_id', 'type', 'value', 'present'}, 'identity binding')
-                            if binding.keys() != {'slot_id', 'type', 'value', 'present'}:
+                            _object(binding, {'slot_id', 'type', 'value', 'present', 'raw_value'}, 'identity binding')
+                            if binding.keys() - {'raw_value'} != {'slot_id', 'type', 'value', 'present'}:
                                 raise QueryError('incomplete identity binding')
                             _string(binding['slot_id'], 'slot_id')
                             _string(binding['type'], 'binding type')
+                            null_blank = (binding['present'] and binding['value'] is None
+                                          and binding['type'] in {'KEY','PARAM'}
+                                          and binding.get('raw_value') in ('', ' '))
                             if type(binding['present']) is not bool or (
-                                    binding['present'] and not isinstance(binding['value'], str)) or (
-                                    not binding['present'] and binding['value'] is not None):
+                                    binding['present'] and not isinstance(binding['value'], str) and not null_blank) or (
+                                    not binding['present'] and binding['value'] is not None) or (
+                                    'raw_value' in binding and not null_blank):
                                 raise QueryError('invalid binding presence/value in identity')
                     # Validate structure by reusing the contract equality operation.
                     from ..pipeline.contracts import identity_data
@@ -144,7 +148,7 @@ def _selector(selector):
                     if canonical != item['equality'] or canonical['template_id'] != item['definition']['template_id']:
                         raise QueryError('identity must contain exact contract equality data')
                 elif name == 'bindings':
-                    _object(item, {'type', 'value', 'present', 'region', 'slot_id'}, name)
+                    _object(item, {'type', 'value', 'present', 'region', 'slot_id', 'raw_value'}, name)
                     if 'type' not in item or 'value' not in item:
                         raise QueryError('binding requires type and exact value')
                     for key in ('type', 'region', 'slot_id'):
@@ -153,10 +157,12 @@ def _selector(selector):
                     if type(item.get('present', True)) is not bool:
                         raise QueryError('binding present must be boolean')
                     if item.get('present', True):
-                        if not isinstance(item['value'], str):
-                            raise QueryError('present binding value must be a string')
+                        if not isinstance(item['value'], str) and not (item['value'] is None and item['type'] in {'KEY','PARAM'}):
+                            raise QueryError('present binding value must be text or a KEY/PARAM null')
                     elif item['value'] is not None:
                         raise QueryError('absent binding value must be null')
+                    if 'raw_value' in item and not (item.get('present', True) and item['type'] in {'KEY', 'PARAM'} and item['value'] is None and item['raw_value'] in ('', ' ')):
+                        raise QueryError('raw_value requires a present KEY/PARAM NULL with empty or single-space spelling')
 
 
 def refinement_clauses(refinement):

@@ -1,5 +1,11 @@
 # Everyday workflows
 
+For managed sign-in operation, follow [Windows startup controls](WINDOWS_STARTUP.md).
+Use `Startup.cmd start` before these workflows, `Startup.cmd stop` for Watcher-only
+shutdown, and `Startup.cmd maintenance` before changing settings or application
+files. In external-handler mode an absent handler is an error; it is not started
+automatically by a report. Foreground instructions below describe on-demand mode.
+
 [Manual index](README.md) · [Commands](CLI_REFERENCE.md) ·
 [Settings](CONFIGURATION_REFERENCE.md) · [External data](EXTERNAL_DATA.md)
 
@@ -12,11 +18,11 @@ and totals will differ.
 $config = 'D:\Chronicle\settings\paths.toml'
 $database = 'D:\Chronicle\data\runtime\<filename returned by setup>.sqlite3'
 $runtime = Split-Path -Parent $database
-$package = '2b12932103f3a3111a4e1880'
+$package = 'af67c265afaa6deda0cce90c'
 ```
 
 Keep using the same `--config` before each subcommand. Omitting it selects only
-`%LOCALAPPDATA%\ck3chronicle\paths.toml`; it does not remember a different file
+`settings/paths.toml` in this Windows bundle; it does not remember a different file
 chosen in setup. Relative TOML paths resolve beside that file; relative command
 arguments resolve from the terminal's working directory.
 
@@ -41,8 +47,15 @@ running, its observed start is the attachment time. Transitions between polls
 can be missed. For observation at sign-in, use the optional Windows startup route
 in [Installation](INSTALLATION.md).
 
+About three minutes after observing CK3, the watcher attempts one early
+playset capture, retaining that session's debug source, ordered members and
+actual capture time. At observed exit it protects `error.log` once and attaches
+the early context. A short session uses available same-session exit debug
+evidence. Missing context remains explicitly unavailable. Periodic snapshots
+and concatenation are not part of this workflow.
+
 After an observed exit, expect a protected directory under `$runtime\pending`,
-capture metadata, and attempted debug-log/playset capture. With ingestion enabled,
+capture metadata and the available session playset. With ingestion enabled,
 the watcher submits the protected input for processing. Missing debug/playset
 evidence remains explicitly unavailable. Startup can also submit existing
 protected captures. Configured retention is separately scheduled and can remove
@@ -216,6 +229,50 @@ sibling `-sources.html` appendix; keep it with the report. Text and JSON can als
 print to stdout. A report is a dated result, not a full database backup. For SQL
 and modest JSON extraction see [external data](EXTERNAL_DATA.md).
 
+## Create a single-run triage report
+
+Use `report-single` when you want a standalone report for one playset/session,
+without comparisons to earlier runs. This command was added to development source
+on 4 November 2026; older installed bundles require the corresponding application
+update. Check `report-single --help`. A development CLI cannot query a live handler
+whose application identity differs; see the [command reference](CLI_REFERENCE.md#single-run-report).
+
+```powershell
+# Latest ingested run; prints the output directory and files.
+.\ck3chronicle.cmd --config $config report-single
+
+# A specific run, in a new directory of your choice.
+.\ck3chronicle.cmd --config $config report-single $run --output 'D:\Reports\session-review'
+```
+
+Read capture/coverage first, then the top 5 diagnostics overall, top 3 whole mods,
+top 20 files by occurrence count and top 5 syntax-producing files. Expand a file
+for its complete diagnostic inventory, including lower-count messages and full
+stacks. Syntax-file detail includes non-syntax diagnostics too. Native review
+evidence appears alongside classified records with separate counts. Multi-file
+stacks contribute once per distinct file, so file totals can overlap.
+
+To add human/agent interpretation, create or edit `agent-notes.json`. For
+example, fill `summary`, `findings`, `follow_up` and `caveats` with observations
+supported by this run, and identify the author. Preserve plain-text JSON strings.
+Then re-render using the same directory:
+
+```powershell
+.\ck3chronicle.cmd --config $config report-single --output 'D:\Reports\session-review' `
+  --render-only --agent-notes 'D:\Reports\session-review\agent-notes.json'
+```
+
+This updates presentation/commentary from the saved evidence; it does not refresh
+sources or query the handler. To refresh source validation, create a new report
+directory. Share `reports.zip` for the main report, mod/file addenda, complete
+native review appendix and JSON evidence. Keep the entire folder to re-render
+it later. Current sources may have changed since capture, and missing
+capture evidence does not imply an error-free session.
+
+In a source checkout with its repository Python environment, replace
+`.\ck3chronicle.cmd` with `.\.venv\Scripts\python.exe -B -m ck3chronicle.cli`.
+The same explicit `--config` and command arguments apply.
+
 ## Inspect or change the selected model
 
 Read the saved `[model]` values using setup preview. Use `--list-models` to
@@ -243,8 +300,15 @@ Do not edit immutable model/rule files or treat catalog publication order as a v
 ## Find and read execution logs
 
 The live CK3 `error.log` is input evidence. CK3Chronicle's JSONL files record its
-own operations. Find `paths.root_ck3chronicle` in saved settings to locate your
-runtime logs.
+own operations. Double-click **Open-Logs.cmd** in the application folder to open
+the runtime folder, which contains both `watch` and `logging`. For a nondefault
+setup, run `.\Open-Logs.cmd --config $config`. Add `--no-open` to print exact
+locations without opening Explorer. These commands read settings without starting
+the Watcher or handler. Setup's completion screen also shows the journal paths.
+
+With the default layout, journals are in `data/runtime/watch` and
+`data/runtime/logging` inside the extracted application. Include **both folders**,
+including their subfolders and rotated files, when supplying shutdown evidence.
 
 | Location below the configured runtime | What to inspect |
 |---|---|

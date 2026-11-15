@@ -26,6 +26,11 @@ implemented, verified in disposable storage, activated, and milestone accepted.
 
 ## Working practice and authority
 
+Owner instruction, 11 November 2026: write execution prompts as concise positive
+requirements, inputs, deliverables and verification. Reporting consumes the stored
+diagnostic representation; processing lineage is descriptive metadata. The current
+[launch prompts](TASK10_LAUNCH_COMPLETION_20261107.md) incorporate this direction.
+
 - Keep advice concise; expand where the owner must make a substantive choice.
 - Distinguish owner requirements, implementation facts, proposals, reported checks
   and checks you personally ran. Existing code or tests do not define requirements.

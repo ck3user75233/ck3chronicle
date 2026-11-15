@@ -1,11 +1,12 @@
 """Retire fixed KEY observations without re-inferring or broadening a template."""
 from collections import defaultdict
+from itertools import product
 import json
 
 from template_learning.matching_primitives import pattern_identity
 from template_learning.records import identity
 from template_learning.matching_defaults import RULES
-from template_learning.owner_rules import OWNER_RULES
+from template_learning.owner_rules import OWNER_RULES, DIAGNOSTIC_PHRASES
 
 
 def shape(parts):
@@ -24,6 +25,40 @@ def shape(parts):
 def context_shape(template):
     return {name: sorted(json.dumps(shape(p['parts']), sort_keys=True) for p in patterns)
             for name, patterns in template['context_patterns'].items()}
+
+
+def literal_specialization(general, narrow):
+    """Prove finite literal-language inclusion around identical remaining fields.
+
+    A fixed KEY observation may use just one already-approved category spelling.
+    Comparing raw literal-part segmentation would miss that specialization. Do
+    not infer new equivalences or broaden formatted/dynamic literal grammars.
+    """
+    def segments(parts):
+        result, pending = [], ['']
+        for part in shape(parts):
+            if part['kind']=='literal' and 'literal_format' not in part:
+                choices=part.get('alternatives',[part['text']])
+                if len(pending)*len(choices)>64:return None
+                pending=[a+b for a,b in product(pending,choices)]
+            else:
+                result.extend((frozenset(pending),part));pending=['']
+        result.append(frozenset(pending))
+        return result
+    def agrees(a,b):
+        if isinstance(a,frozenset) and isinstance(b,frozenset):return b<=a
+        if a==b:return True
+        if not isinstance(a,dict) or not isinstance(b,dict) or a.get('kind')!='slot' or b.get('kind')!='slot':return False
+        # A preserved older definition may predate current explicit wording
+        # guidance. Permit only that declared update, with all remaining field
+        # grammar unchanged; fixed_fields also proves each native capture.
+        ac,bc=dict(a.get('constraints',{})),dict(b.get('constraints',{}))
+        ag,bg=ac.pop('literal_guidance',None),bc.pop('literal_guidance',None)
+        return (ag==list(DIAGNOSTIC_PHRASES) and isinstance(bg,list) and set(bg)<=set(ag)
+                and ac==bc and {k:v for k,v in a.items() if k!='constraints'}=={k:v for k,v in b.items() if k!='constraints'})
+    left,right=segments(general),segments(narrow)
+    return left is not None and right is not None and len(left)==len(right) and all(
+        agrees(a,b) for a,b in zip(left,right))
 
 
 def fixed_fields(general, narrow, general_match, narrow_match):
@@ -50,7 +85,17 @@ def fixed_fields(general, narrow, general_match, narrow_match):
         fixed[part['name']] = value
         replacement.append(dict(kind='literal', text='' if value is None else
                                 part['prefix'] + value + part['suffix']))
-    return fixed if fixed and shape(replacement) == shape(narrow['parts']) else None
+    surviving=[(c['type'],c['value'],c['span']) for c in general_match['captures'] if c['name'] not in fixed]
+    established=[(c['type'],c['value'],c['span']) for c in narrow_match['captures']]
+    return fixed if fixed and surviving==established and literal_specialization(replacement,narrow['parts']) else None
+
+
+def context_specialization(general, narrow):
+    """Every retained wrapper layout must be a declared literal specialization."""
+    g,n=general['context_patterns'],narrow['context_patterns']
+    return g.keys()==n.keys() and all(
+        any(literal_specialization(gp['parts'],np['parts']) for gp in g[name])
+        for name,patterns in n.items() for np in patterns)
 
 
 def retire_fixed_observations(templates, records, *, protected_template_ids=()):
@@ -59,7 +104,7 @@ def retire_fixed_observations(templates, records, *, protected_template_ids=()):
     by_structure = defaultdict(list)
     for t in templates:
         key = (t['source_family'], t['context_kind'], t['construction_id'],
-               tuple(t['parameter_structures']), json.dumps(context_shape(t), sort_keys=True))
+               tuple(t['parameter_structures']))
         by_structure[key].append(t)
     for pool in by_structure.values():
         slot_count = lambda t: sum(p['kind']=='slot' for p in t['parts'])
@@ -75,6 +120,8 @@ def retire_fixed_observations(templates, records, *, protected_template_ids=()):
             options = []
             for general in pool:
                 if general['status'] != 'supported' or slot_count(general) <= slot_count(narrow):
+                    continue
+                if not context_specialization(general,narrow):
                     continue
                 first = RULES.match_record(general, native[0])
                 if first is None:

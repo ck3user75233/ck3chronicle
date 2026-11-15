@@ -115,10 +115,11 @@ coverage a release requirement. The product may be useful and releasable below
 
 ## BAN-009 — Treating 100,000-entry logs as a special test category
 
-CK3 itself stops writing additional timestamped `error.log` entries when its
-100,000-entry producer limit is reached. That fact corrects the false inference
-that ck3chronicle truncated or corrupted such a file; it does not create a
-special ck3chronicle input class or user requirement.
+Owner clarification (2026-10-28): CK3 has a 100,000-message producer cap. It
+formerly stopped logging there; current behavior clears its logs and continues
+without restating startup metadata. A separate time-triggered wipe is unknown.
+This does not create a special ck3chronicle input class or testing requirement;
+predictive/adaptive capture timing is not commissioned.
 
 Do not create or require a 100,000-entry-specific test, fixture, stress case,
 benchmark, performance threshold, acceptance gate, evidence-set member, or work-

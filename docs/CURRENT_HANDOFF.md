@@ -1,5 +1,1564 @@
 # Current handoff
 
+## Alpha cleanup oversight — 13 November 2026
+
+Current plan: [actions, ownership, evidence and next team prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md).
+TREK-21 resumed. Combined wheel CMT-425 was received CMT-430; r2 is blocked by
+its payload/copy-path defect, not missing initial component integration. Natural
+session CMT-460/461 and review trim CMT-464 remain bounded evidence. Next: Owner
+resumes Pipeline TREK-9 for the authorized source checkpoint/synchronization and
+one mechanical dependency map; component interpretation and cleaned wheel/ZIP
+follow. Exact final installed acceptance remains TREK-16. Deferred .codex-tmp
+space reclamation reuses that map after cleanup and requires exact-manifest Owner
+approval before deletion. Earlier dated waiting statements are historical.
+
+
+## Third-party trimming and focused review
+
+Owner directed grouping/removal of optional third-party developer content.
+Windows builder now excludes 90 IDLE files, 22 Turtle-demo files and nine native
+test fixtures. A new review ZIP passes integrity, genuine model evaluation,
+stored reporting and graceful stop. Retained originals unchanged.
+[Focused review](task10/ALPHA_FOCUSED_REVIEW_20261112.md) has 103 first-party
+questions (78 extra helpers, 15 other Learner/parser, 10 application/reporting),
+separate from the 450 required historical archive exclusions and remaining
+platform dependency review. Learner/Pipeline wheel cleanup is still pending.
+
+## Controlling alpha per-file assessment
+
+[Every alpha file](task10/ALPHA_ALL_FILES_RELEVANCE_20261112.md) supersedes the
+provisional-KEEP reports: all 1,612 ZIP files have relevance, rationale, evidence,
+recommendation and owner. 338 relevant, 562 not relevant, 712 explicitly unresolved.
+No blanket platform approval or deletion by trace absence. Learner handoff updated.
+
+## Natural runtime measurement completed — 12 November 2026
+
+Owner's real scheduled-route session captured early playset and one normal exit,
+stored Run **20261112-H6JPSZ**, and produced the matching report. Hashes/stored facts
+verified; 2,776 records and 265 unmatched review occurrences preserved. Finish and
+graceful cleanup succeeded, all audit tasks removed. [Audit evidence](task10/RUNTIME_CAPABILITY_AUDIT_20261112.md).
+Inventory regenerated: 120 process profiles; 87 function/code-entry files,
+7 module-only, 119 unobserved. Uses r2 plus corrected source Scheduler helper;
+not final repaired-package/sign-in/clean-machine acceptance. Residual helper
+disposition remains with component owners; no deletion authorized by absence.
+
+## Real-workflow tracing — 12 November 2026
+
+Owner confirms **CK3 1.20** and supersedes static activity inference with actual
+execution measurement. [Runtime audit](task10/RUNTIME_CAPABILITY_AUDIT_20261112.md)
+records 55 process profiles across genuine learning/evaluation/export/pinning,
+registry, setup, ingestion/dedup, stored reports/query, controls and packaging.
+82 repository files have function/code entry, 7 import-only, 124 unobserved;
+none of these labels alone authorizes deletion. Learner handoff updated.
+Owner agreed to a natural CK3 session; isolated scheduled tracing procedure is
+prepared, no live observations received yet. No cleanup or production activation.
+
+## Alpha payload inventory and Learner handoff — 12 November 2026
+
+[Audit and per-file inventory](task10/ALPHA_PACKAGE_AUDIT_20261112.md) cover all
+1,611 r2 payload files: 1,065 current/support, 450 historical, 96 uncertain.
+Owner assigns learning/model cleanup to Learner; [prepared handoff](task10/LEARNER_ALPHA_PAYLOAD_CLEANUP_PROMPT_20261112.md).
+Pipeline integrates the resulting wheel changes, then L&D rebuilds/verifies.
+Source instructions state CK3 1.20, corrected to the Owner-confirmed version.
+No archive deletion or fixed ZIP.
+
+## Owner-reported distribution defect - 12 November 2026
+
+The r2 package is not ready for fresh-machine distribution: Owner reports a
+Windows copy/path failure and obsolete semantic-projection source. Inspection
+finds 201-character archive paths (295 in the delivered local extraction) and two
+retired projection generators in historical Learner wheel data. Current v74 does
+not import the retired projection runtime. [Diagnosis and repair boundary](task10/V74_WINDOWS_PACKAGE_DEFECT_20261112.md).
+Pipeline TREK-9 receives the wheel-content/layout correction; L&D TREK-10 is
+reopened for outer packaging and actual copy verification. TREK-16 remains open.
+Prior hash/runtime evidence remains valid within scope; no fixed ZIP is claimed.
+No retained release or production data was altered.
+
+
+## Fresh-machine distribution r2 — 11 November 2026
+
+Owner requested the complete ZIP and actual shipping instructions for a fresh
+machine. Current artifact: `.ck3chronicle/retained-releases/windows-v74-20261111-r2/ck3chronicle-v74-win-x64-r2.zip`; 21,542,435 bytes;
+SHA-256 `d573147cbbfbeb031d65a0c499502e6c58ab98df5660085d1c4825892245db2f`. Manual `manual-20261111-v74-r2` adds a plain-text
+START-HERE guide covering fresh installation, setup, startup and first report.
+The package contains 1,611 payloads and 28 manual inputs; no settings, databases
+or test evidence. Application, launchers, runtime, tools, models and notices are
+byte-identical to the received r1 payload, so its genuine runtime evidence carries
+forward. Archive/member/link checks and shipped Verify/setup-help/report-help pass.
+
+This revision changes documentation only. The Owner will install r2 on a fresh
+machine; TREK-16 receives those actual observations. Use its included START-HERE.txt
+and normal Startup.cmd controls there, not the prior machine-specific test helper.
+No fresh-machine success or automatic-start observation is claimed in advance.
+Earlier r1 artifacts, hashes and evidence remain preserved below.
+
+
+## v74 Windows package delivered and locally received — 11 November 2026
+
+L&D TREK-10/11 completes the final folder-local Windows package and manual:
+ZIP SHA-256 `e8f8610270454b3a50984c3f04412032ba6ac58758c9e89c0752174437971104`,
+21,529,931 bytes, 1,610 payloads; manual `manual-20261111-v74-r1` with 27 inputs.
+The exact Pipeline CMT-425 wheel is unchanged. Setup-mode GUI/text selection,
+CMT-393 supported-launcher status recovery and CMT-421 report documentation are
+integrated. Installed genuine reports reconcile 8,854 records / 110,406
+occurrences / 12 present-NULL PARAMs / four native emissions; complete file/mod
+inventories and the 12/44,199 syntax witness pass. Setup/repeat preserves config
+and database bytes. Direct normal wrappers pass stop/restart, surviving services
+and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
+
+Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
+TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
+actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
+or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
+direct wrappers do not establish those observations. The exact ordinary-user
+environment and procedure are prepared, with no tasks/workers started for it.
+Owner was asked to execute the existing scheduled route. No production change,
+activation, publication, synthetic/fault testing or final Owner acceptance.
+
+[Exact continuation and change ledger](task10/LD_V74_PACKAGE_HANDOFF.md). Owning changes are packaging/windows/{Setup.ps1,launcher.py,startup.py}, bounded docs/user/manual updates and new stored-report reference/templates. Prior bytes are retained in .codex-tmp/ld-v74-20261111/before; frozen source/manual, plans and receiving results remain alongside it. Preserve unrelated shared work.
+Earlier dated waiting/next-actor entries below remain history where superseded.
+
+
+## Pipeline final application delivered — 11 November 2026
+
+Owner resumed TREK-9. Refreshed the named producer/receiving records, authenticated
+CMT-419's 66-file source and worked evidence, and received it on TREK-20 **CMT-424**.
+Final combined application delivered to L&D on TREK-9 **CMT-425**, wheel SHA-256
+`f9b89cd4b5974a274dee9c9886d2828287b6097f1e775570a4ec634099a1f2dd`.
+[Technical handoff and prepared upgrade/rollback](task10/PIPELINE_FINAL_APPLICATION_HANDOFF.md).
+
+Artifact root `.codex-tmp/pipeline-final-20261111/`: exact wheel, 724-file frozen
+source ZIP/pins, 717-entry installed inventory and 61-artifact delivery manifest
+SHA-256 `79da92a5e59fc6db97b58d1701e239ce17c635c5af38a99c335ec73f3d541c30`.
+Only reporting and its two CLI functions differ from the early receiving source;
+no component repair was needed. CMT-403/404/405's wheel/source/install remain intact.
+Current application/learner source matches the frozen build. Shared source edits
+from other teams were preserved; this turn adds the technical handoff and these
+bounded status/ledger entries. Prior shared-document bytes are under `before/`.
+
+Installed single/window/defaults/full-file/mod, NULL JSON/text/HTML and commentary
+checks pass on a copy of the three supplied genuine Runs. Public handler reconciles
+8,854 records / 110,406 occurrences, 12 present-NULL PARAMs, 47 absent fields and
+four native emissions; syntax witness 12 vs 44,199 whole-file occurrences passes.
+Four report outputs pass browser desktop/mobile/full-message/full-file checks.
+Logging ownership and diff checks pass. Source/copied database hashes unchanged;
+disposable handler stopped normally and is absent. Worked example:
+`acceptance/window-v74/report.html` and `reports.zip` beneath the artifact root.
+
+Next actor: L&D TREK-10/11/16 receives CMT-425, integrates setup CMT-402 and launcher
+recovery CMT-393, receives Reporting docs CMT-421, and completes the exact Windows
+ZIP/manual and installed-user acceptance. TREK-9 remains open for required L&D
+receipt/concrete receiving defects, with no remaining known implementation work.
+5/6/0 unresolved source paths and unrepresented single-space NULL/blank KEY/generic
+ID remain disclosed; natural complete lifecycle, supported scheduled route and
+external/clean-machine acceptance are not claimed. No synthetic history, replay,
+production change, activation, historical rewrite or publication.
+
+## Advisory launch review — 11 November 2026
+
+Learner v74 has Pipeline receipt CMT-403 and Reporting consumption CMT-414.
+Watcher source/early-playset validation has Pipeline receipt CMT-404; setup mode
+is delivered CMT-402 and launcher recovery reference CMT-393 is ready for L&D.
+Reporting's current file-focused delivery is TREK-20 CMT-419, superseding CMT-415
+source selection; Pipeline notice CMT-420 and manual contribution CMT-421 are recorded.
+
+**Next critical-path action: Pipeline TREK-9 receives CMT-419 and builds the final
+combined application.** L&D TREK-10/11/16 can progress setup, launcher and manual
+work now, then produce and verify the exact Windows ZIP. Latest records contain
+no final combined-wheel receipt or final installed acceptance. Advisory refreshed
+records/handoffs and authenticated the Reporting source ZIP/manifest hashes.
+[Updated Pipeline and L&D prompts](TASK10_LAUNCH_COMPLETION_20261107.md).
+
+## Reporting file-focus correction — 11 November 2026
+
+Owner corrected the single-report orientation to top 5 diagnostics overall,
+top 3 whole mods, top 20 files by occurrence count and top 5 syntax files.
+`report-single` now uses the existing recent-report engine; selected syntax files
+also expose their complete non-syntax inventory. Native review remains alongside
+classified messages with separate counts. Both entry points accept mod names,
+JSON settings and commentary. New single output uses the shared window format;
+legacy exports retain commentary re-rendering.
+
+All three CMT-405 Runs pass fresh public-handler reconciliation (8,854 records,
+110,406 occurrences, 12 present-NULL PARAMs, four native emissions). Genuine
+QXFZGF demonstrates 12 syntax vs 44,199 whole-file occurrences for kuzhu_warlord.
+Recent PFPHD4/five-run outputs reuse genuine retained exports with freshness
+limits disclosed. Ranking checks and browser text/full-file/desktop/mobile checks
+pass. Isolated supplied handler stopped normally; no production activation.
+
+Source, reports and pins: `.codex-tmp/reporting-file-focus-20261111/`.
+Delivered on TREK-20 CMT-419 after checkpoint CMT-418; Pipeline notification
+CMT-420 on TREK-9 and L&D notification CMT-421 on TREK-11.
+See [current delivery](task10/REPORTING_FILE_FOCUS_HANDOFF.md) and
+[tool README](../tools/reporting/README.md). This supersedes CMT-415 source;
+its original pins/evidence remain unchanged. Next: Pipeline TREK-9 receives the
+66-file snapshot and appropriate bounded CLI patch on TREK-20, then L&D merges
+the command/workflow reference and verifies the final installed application.
+TREK-20 remains open for that separate required receipt.
+
+## Configurable latest-five and latest-single reports through PFPHD4 — 11 November 2026
+
+Owner clarified that a crash should be excluded only if marked in the latest
+stored metadata. Fresh public-handler reads confirm no marked crash in the latest
+five: 4HHTEL / FZS6QR / 0FTXAU / LLLQTA / PFPHD4. PFPHD4 was manually captured
+18:48:21 and ingested18:48:31 HKT. Final packages are under
+`.codex-tmp/ranked-five-4HHTEL-PFPHD4-20261111/` and
+`.codex-tmp/ranked-single-PFPHD4-20261111/`, each with HTML/JSON/native appendix/ZIP.
+The standalone supplement covers HRT and EDGY overrides with actual winning paths.
+Rankings reconcile143,312 and3,918 stored occurrences respectively; latest selection,
+unchanged records/playsets, source attribution and browser checks pass.
+[Parameters, JSON templates, verification and earlier draft history](task10/CONFIGURABLE_RANKINGS_HANDOFF.md).
+This completes the report request; no runtime/model/database/mod changes or activation.
+
+## Reporting Task 10F source ready for Pipeline receipt — 11 November 2026
+
+Owner issued TREK-20, including reusable recent-report/mod-addendum tools.
+[Technical delivery](task10/REPORTING_STORED_DATA_HANDOFF.md) and
+[command contribution](task10/REPORTING_STORED_DATA_REFERENCE.md) describe the
+stored-definition `report-single`, source-family/message syntax selectors,
+raw-NULL filtering, complete native evidence and new `report-window` command.
+[Standalone tools and JSON templates](../tools/reporting/README.md) replace the
+copied single-report engines and hardcoded mod defaults.
+
+Consumed Pipeline CMT-405 through its unchanged installed public handler.
+G2Z7O9/QXFZGF/RG18N5 reconcile 8,854 records, 110,406 classified occurrences,
+12 present-NULL PARAMs and four native review emissions. Full-ID and absence
+queries, file/mod counts, retained source evidence and desktop/mobile browser
+checks pass. Single-space NULL/blank KEY remain unrepresented. Exact evidence,
+failed-attempt corrections and source pins are under
+`.codex-tmp/reporting-task10f-20261111/`; primary worked report is
+`window-v74-final/report.html` with mod and native appendices.
+
+Source delivery is TREK-20 **CMT-415**, input receipt **CMT-413**, and named v74
+consumption is TREK-17 **CMT-414**. Pipeline builds the combined application and
+records receipt. L&D integrates the
+command contribution/worked example into its manual and installed acceptance.
+Production/runtime/model/database and original report packages are unchanged;
+no historical ingestion, activation or Git publication. Earlier reports below
+retain their original evidence and scope.
+
+## Fresh latest-five report window through LLLQTA — 11 November 2026
+
+Owner requested a fresh latest-five package after a new ingestion. Public handler
+selection and final verification confirm SW2ZC4 / 4HHTEL / FZS6QR / 0FTXAU /
+`20261110-LLLQTA`, in completed-ingestion order. LLLQTA captured11 Nov07:49:23 HKT,
+ingested07:49:34. The former exclusions/series are not carried into this window:
+SW2ZC4 is now included; MAKCNK, CKWJ8W and K7UCBT drop out. All five captured
+136-member playsets match. Original report packages remain intact.
+
+Artifacts: `.codex-tmp/latest-five-SW2ZC4-LLLQTA-20261111/`: `report.html`,
+`supplement.html`, `review-appendix.html`, three corresponding agent JSON files,
+README and `five-runs-reports.zip`. Same database-only rankings, separate native
+counts, latest-zero review/exclusion rule, syntax selection, four-mod inventory,
+EDGY/underlying source chains and compact native evidence. Full messages and every
+recorded stack/identity remain available.12 high-volume files qualify for latest-
+zero review, including HRT_events (2015/70802/26770/3025/0). Top active file is
+00_features.txt2772. Two syntax files total15 and12, zero in R4/R5.
+
+Native appendix covers70,479 emissions as535 complete deduplicated message bodies;
+66,042 clipboard escaping repeats occur in R3 here, not the latest run. Stored
+counts across runs are5413/93368/33570/7115/5341, separately from native counts.
+Latest four-mod source-associated counts: SGO0, HRT26, AUH1, JBR0. HRT also has1260
+additional explicit-symbol stored occurrences, separately displayed; no error-free
+or resolved assertion is made.697 source paths freshly checked; prior mappings
+for already-reported 4HHTEL/FZS6QR are preserved by actual Run ID, not reused label.
+SW2ZC4 uses the earliest existing post-capture validation of the identical playset,
+with previously unobserved paths freshly checked; 0FTXAU/LLLQTA use fresh validation.
+This avoids assigning newly added EDGY copies to SW2ZC4's older SGO errors when
+earlier validation of that path is available. Exact per-path validation times and
+source evidence origins are exported. For future windows retain
+`source-inventory/report-sources.json` and its
+Run-ID association to preserve the applicable source evidence.
+
+Owner's stored-data clarification is followed in this one-off report: the local
+`analyze_stored.py` and renderer consume stored definitions/parts/values, with no
+model-package reads or fixed-package startup guard. Template body previews derive
+from stored parts; authoritative full definitions are deduplicated in agent JSON.
+Existing syntax selectors run over the stored representation. This is not a
+TREK-20 delivery or production CLI change; that assigned component work remains
+separate. No model activation, historical replay, ingestion or database/mod edits.
+
+Independent checks pass for10,964 genuine stored records, all native bodies and
+emission hashes/ranges, definitions from stored records, rank/zero/source/scope
+selection, byte-identical rebuild and ZIP contents. Browser complete-text, scope,
+links, desktop/mobile layout and screenshot checks pass. Final public reads
+confirm the same latest five and unchanged stored Run/playset/diagnostic exports.
+
+## Advisory correction: stored-data reporting — 11 November 2026
+
+Owner clarified that SQLite's stored templates/definitions and slot values supply
+reporting. Advisory's earlier historical-package/contract acceptance wording is
+withdrawn; ingestion reproducibility is expressly rejected as a requirement.
+`repository.read_diagnostics` already joins stored definitions and returns values
+and provenance. TREK-20 should implement the specialized report over that data.
+
+Rewrote the [Reporting prompt](task10-deliverables/REPORTING_V74_RECEIVING_20261110.md)
+and [current launch index](TASK10_LAUNCH_COMPLETION_20261107.md), with concise,
+positive inputs/deliverables/verification; aligned the other active team prompts.
+CMT-405 supplies the receiving application and genuine Runs now. CMT-403/404
+and CMT-402 remain Pipeline's completed model/Watcher/setup receipts. Product code
+and existing technical evidence are unchanged by this Advisory correction.
+
+## Pipeline v74/early-playset receiving delivered — 10 November 2026
+
+Owner resumed TREK-9. Pipeline received v74 on TREK-17 **CMT-403** and
+Watcher early-source contract on TREK-19 **CMT-404**, separately. The early
+application is delivered to Reporting TREK-20 **CMT-405**; CMT-263 setup API/CLI
+selection and repeat preservation are delivered to L&D on TREK-10 **CMT-402**.
+[Exact application, interfaces, evidence, limits and prepared rollback](task10/PIPELINE_V74_RECEIVING_HANDOFF.md).
+
+Wheel SHA-256 `be8f66e9498a712d1bbe12baa8805d4fce66673f81e20b3e0a23d0be6391892d`;
+artifact root `.codex-tmp/pipeline-v74-20261110`. Installed v74 public-handler
+receiving verifies 8,854 genuine records, 12 present-NULL PARAM witnesses, four
+byte-exact parser-recovery emissions, early ordered playset equality, duplicate
+preservation and ordinary report exports. Existing 4,205 v1 records remain
+readable in an unchanged copied database. Runtime logging ownership passes.
+
+Changes this session: configuration-owner launch-mode validation accepts a
+prepared document; setup exposes and preserves the mode; CLI adds its setup
+option; ingestion authenticates the explicit confined early-source branch;
+package data includes parser v1.9. Existing NULL-support and Watcher control/source
+deliveries authenticated and preserved. Prior bytes are under the artifact root's
+`before/`; immutable resources and all unrelated dirty work remain intact.
+
+Next: Owner issues/resumes Reporting TREK-20 using CMT-405. Its model-aware
+commands/resources are still undelivered; Pipeline cannot receive or claim the
+final combination until that source arrives. L&D can consume CMT-402 now for
+GUI/Scheduler setup integration and CMT-393 launcher recovery. Final application/
+manual, natural complete exit-to-Run and supported installed startup acceptance
+remain distinct outstanding work. No production selection/config/database change,
+runtime activation, publication or historical rewrite. Failed checker attempts
+and unobserved single-space/blank-KEY cases are disclosed in the technical handoff.
+
+## Watcher TREK-19 source ready for Pipeline contract receiving — 10 November 2026
+
+Source delivery is TREK-19 CMT-397; checkpoint CMT-396. Owner issued the
+three-minute early-playset/single-exit continuation. Watcher source removes periodic acquisition and the exposed latest-unfinished merge,
+preserves early process/time/debug evidence, and submits ordinary exit ingestion.
+[Reference and receiving contract](watcher/EARLY_PLAYSET_EXIT_CAPTURE.md).
+Snapshots/captures/Runs are preserved; debug-overlap/merge is deferred, not fixed.
+Owner's overwrite observation supports this simplification, not permanent behavior.
+
+**Integration still open:** TREK-9 CMT-392/394 asks Pipeline to accept the explicit
+early-source provenance. Current validator rejects the earlier timestamp, so
+one genuine disposable exit input creates one Run but stored playset is unavailable.
+Do not install the producer alone or claim early-context acceptance. Direct manual
+paired ingestion and ordinary stop/handler survival pass. CMT-393 supplies L&D
+CMT-332's exact zero-status recovery reference; supported launcher receipt remains
+L&D-owned. CMT-287 control source authenticates unchanged. Natural current-source capture passed at180.228474 seconds with136 members;
+graceful stop during actual play passed, no new natural exit observed. Exact
+source/evidence hashes are in the linked delivery; unobserved cases stay labelled. No production switch/config/model/database or historical Run changes.
+
+Next: Pipeline TREK-9 confirms/implements validator and verifies early context
+through public read_playset, builds coherent application, then L&D receives it
+and verifies installed startup/recovery. No new task or reverse dependency cycle.
+
+## Advisory: v74 consumer prompts prepared — 10 November 2026
+
+Read CMT-382/383 and exact retained pins; updated the
+[launch index and direct team prompts](TASK10_LAUNCH_COMPLETION_20261107.md).
+Next: Pipeline TREK-9 receiving/CMT-263, Watcher TREK-19/18 capture simplification,
+Reporting TREK-20 v74/NULL/lineage consumption; L&D prepares environment then
+receives final wheel/ZIP/manual. Producer model development is delivered; open
+TREK-17 does not prevent receiving. Older-version model restoration gates are
+superseded; truthful reading of already-stored Runs remains a consumer obligation.
+No newer Watcher/setup/final-distribution delivery found in this Trekker refresh.
+Advisory records planning coordination, not Pipeline/Reporting technical receipt.
+No product code, package, runtime, selector or database changed in this review.
+
+## TREK-17 v74 delivered for receiving — 10 November 2026
+
+Protected read-back confirms checkpoint CMT-382 and delivery CMT-383. Isolated
+package registration passed; named Pipeline/Reporting receipts remain pending.
+
+Owner-authorized corrections are implemented and verified. Fresh learning uses only
+the frozen recent 80 logs, with no imported templates. The 970 focused genuine
+contexts pass both pre-build grouped inference and final actual-package capture,
+exact reconstruction and source-reference checks. The same-input comparison has
+4,498,673 complete, 15,271 provisional, zero template no-match,
+and 133 parser-recovery units (8 distinct bodies). Training coverage is not
+independent accuracy; older-version results remain excluded.
+
+Runtime package `af67c265afaa6deda0cce90c`, manifest
+`57542e2457157b7a70db14eefe730d9a9da58c0e275c77255d87113390c52925`.
+Retained learner `697b0a71c9f84e2a95ad65831354cbce84d1acb7335024b73b9ce02c5806239b`, manifest
+`eef3a57f551126f898c1952826149cfea263908fc62e1630840853d3ea6fa29c`.
+[Delivery, exact pins and consumer instructions](LEARNER_V74_DELIVERY_20261110.md).
+Permanent retained artifacts: `C:\Users\nateb\Documents\ck3chronicle\.ck3chronicle\retained-releases\learner-ck3-1.20-v74-af67c265afaa6deda0cce90c`.
+Pipeline technical receipt and Reporting named consumption remain theirs to record
+on TREK-17. No activation, production selection change, DB reset or Run rewrite.
+This supersedes earlier build-in-progress and unbuilt-declaration status below.
+
+## Five-run reporting extension through FZS6QR — 10 November 2026
+
+Owner requested adding the latest ingestion to the existing four-run report.
+Preserved MAKCNK / CKWJ8W / K7UCBT / 4HHTEL and appended `20261110-FZS6QR` as R5,
+captured13:56:51 HKT and ingested13:57:24 today. SW2ZC4 remains excluded. Public
+final verification confirms R5 latest and all five stored Run/playset/diagnostic
+exports unchanged; identical136-member playsets and operational4ac4 package.
+
+Artifacts: `.codex-tmp/five-runs-MAKCNK-FZS6QR-20261110/`: `report.html`,
+`supplement.html`, `review-appendix.html`, matching compact JSONs, README and
+`five-runs-reports.zip`. The same rankings, latest-zero exclusion/review rule,
+syntax selection, four-mod supplement, exact records and separate native counts
+are retained. Eight files now qualify for latest-zero review; two former review
+files return (slander_scheme201 and adventurer_ai_contract1). Two located syntax
+files persist with R5 counts5 and4. HRT_events adds26,770 in R5 (R4 was70,802).
+
+R5 has33,570 stored diagnostic occurrences and66,837 review emissions.66,042 of
+the latter repeat the backslash-escaping message at coa_designer_clipboard(1).
+The appendix prints522 distinct bodies covering70,568 emissions across the five
+runs. Per-run evidence now uses lossless inclusive ordinal ranges, first/last
+headers/spans/hashes and a digest of the complete evidence list, avoiding tens
+of thousands of duplicated metadata rows. Independent verification expands every
+range and authenticates every original emission and complete body against shards.
+
+Fresh676-path source validation found newly added EDGY overrides, including Send
+Gift Options. R1–R4 retain the prior report's source evidence; only R5 uses the new
+validation. Provider sections and native counts are scoped by run, avoiding
+retroactive attribution of old errors to new patches. JSON carries providers and
+validation times by run, and HTML labels source states by applicable run. R5 SGO
+has0 stored/0 native file-related occurrences; prior9/7 counts remain under the
+earlier winning SGO file. HRT R5 attributed27,868; AUH1; JBR61. For future
+extensions, carry forward `source-inventory/report-sources.json` per-run mappings,
+not just the latest `sources.json`, to preserve this source history.
+
+All10,535 genuine stored records,70,568 shard emissions, counts/ranks/scopes,
+source-history mappings, compact evidence, repeat-byte generation and ZIP checks
+pass. Browser checks verify complete messages, scoped identities, links and
+desktop/mobile layout. Original review-list returns also match the prior report.
+No runtime/model/database/mod changes; prior report artifacts remain intact.
+
+## TREK-17 rule-origin audit — 10 November2026
+
+Owner asked whether discarded older evidence caused rules that help or hurt the
+recent Runs. [Recent-only audit](LEARNER_RULE_IMPACT_20261110.md) identifies exactly
+21 working-source declarations, none in held66ed. Current learner files otherwise
+match retained v73. All21 declarations have recent80 support; paired singleton
+inference/body-match checks cover798 contexts /7,686 occurrences, with no existing
+capture type/value/span loss or body-match failure. This is not a full rebuild or
+grouped-template/selection validation. Break-character PARAM was never implemented.
+Generic culture guidance has3 genuine recent cases. V72 cross-version template
+imports remain disabled. Keep established current meanings; full-build effects
+remain to be verified before publication. No historical coverage gate or added logs.
+
+The completed recent LOCATOR scan identifies actual held-package harm:8 contexts /
+25 occurrences in history.cpp and layered_icon.cpp swallow diagnostic suffixes into
+directory LOCATORs. Correct the two boundaries without undoing complete paths with
+spaces or colonless lines. Two CoA emblem-name contexts /152 occurrences remain
+LOCATOR instead of Owner-approved name KEY. Actual66ed captures are in R22–R24 of
+`.codex-tmp/learner-last80-20261110/rule-impact/review.html`. No fixes/build/activation
+were performed during this audit; no source changes beyond the pre-existing21.
+
+## TREK-17 current scope correction — 10 November2026, CMT-379
+
+Owner explicitly discards older-version/historical comparisons from the CK3 1.20
+release assessment. The59 older regression misses are not current failures,
+required fixes or release gates. Do not resume their investigation, restore older
+templates, or add older training logs on their account. This supersedes the
+shutdown continuation and historical-loss conclusions below.
+
+[Reissued recent80 report and recommendation](LEARNER_PRODUCTION_COMPARISON_20261110.md):
+same80 public production4ac4 versus held66ed, review15.02956% to0.00295%, zero
+candidate template no-matches;133 parser-recovery units /8 distinct bodies.
+Recommend recent80 as the release base. Training coverage is not independent
+accuracy. F002 expression PARAM has recent evidence and remains a bounded repair;
+other mixed-scope proposals must be grounded in recent evidence before use.
+The21 declaration edits started during the preceding resume are unbuilt/untested
+and not included in66ed; do not treat them as a delivered model or automatically
+include them without that scope/meaning check. No new build or activation.
+
+## TREK-17 shutdown pause — 10 November, CMT-378
+
+Owner requests shutdown. Resume from [saved findings and exact next steps](LEARNER_SHUTDOWN_HANDOFF_20261110.md).
+Break-character PARAM proposal is withdrawn. Finish the internal no-match trace
+and production comparison before interpreting remaining failures. Verified same80
+production review-unit rate is15.02956%; held candidate offline projection is
+0.00294634%. Recent coverage is substantially better; historical73 losses remain
+separate and material. No new build or activation; no background work continues.
+
+## Four-run reporting extension through 4HHTEL — 10 November 2026
+
+Owner requested adding the latest ingestion to the exact previous three-run
+series. Retained MAKCNK / CKWJ8W / K7UCBT and appended `20261109-4HHTEL` as R4;
+intervening SW2ZC4 is explicitly excluded to keep four runs. R4 captured9 Nov
+23:38:26 HKT, ingested23:39:17; final public checks confirm it remains latest and
+all four stored Run/playset/diagnostic exports are unchanged. Same136-member
+playset/order across four runs; same operational4ac4 model package, no replay.
+
+Artifacts: `.codex-tmp/four-runs-MAKCNK-4HHTEL-20261110/`: `report.html`,
+`supplement.html`, `review-appendix.html`, matching compact agent JSONs, README,
+and `four-runs-reports.zip`. The original three-run report is preserved. All ranks,
+latest-zero review eligibility, per-run counts and mod inventories are recomputed.
+Stored occurrences only enter rankings; native-shard counts remain separate.
+Fresh640-path SourceSearch validation includes EDGY and underlying same-path mod
+names/full paths, current hashes and per-run modification flags.
+
+HRT_events adds70,802 R4 occurrences, total73,083. Four former high-volume files
+now have R4 zero: 00_laamp_triggers186, ep3_story_cycle_adventurer_ai_contract186,
+slander_scheme145, laamp_base_contracts130 (all counts previously in R3); excluded
+from main ranking and preserved for resolution review. The previous three
+review-list files reappear in R4: hometowns_on_actions180, travel_d_baghdad136,
+travel_d_vanga26. Two located syntax files remain: HW_great_projects_georgia
+5 in each R3/R4, HW_event_georgia4 in each R3/R4. No resolved assertion.
+
+Review appendix covers3,731 emissions as514 full deduplicated bodies. Eight R4
+review emissions reference ranked travel_d_kasi.txt and are shown separately.
+Four-mod source-associated stored R4 counts: SGO9, HRT73,775, AUH Plus1, JBR125;
+per-run evolution, EDGY override attribution, complete review messages and
+additional symbol references retain the previous report's separation.
+
+All8,391 genuine stored records, exact shard bodies/counts/hashes, source/scope
+selection, zero rule, byte-identical rebuild and ZIP checks pass. Browser checks
+pass for all three reports including exact complete stored/native text, scoped
+membership, anchors, cross-report links and desktop/mobile layout; screenshot
+review passes. Former review-list return counts independently match the original
+three-run report. No runtime, model, DB or mod mutation. Artifacts remain ignored.
+
+**10 November TREK-17 last80 experiment complete, CMT-377:**
+[Results, actual field dispositions and exact pins](LEARNER_LAST80_EXPERIMENT_20261110.md).
+Held package `66edc23d26ed5f03d40cae4d` uses the identical retained v73 executable;
+no imported templates or inference-source changes. Culture and both bracket
+targets recover; 35 Owner cases and 909 retained-role witnesses pass. Seven of
+21 earlier field groups recover. There are no new no-matches versus fresh50 on
+the compared inputs, but 59 required localization_reader diagnostics still miss
+because other positions are frozen literal, not because LOCATOR recognition is off.
+All complete-to-provisional transitions use the F002 expression PARAM-to-KEY pair;
+recommend preserving that whole expression as PARAM. Remaining bounded repairs
+and the explicit offending-character/token PARAM recommendation are in the report.
+Use this as the next correction base, not a production-ready release. No further
+build, activation, Run rewrite or named consumer receipt is claimed.
+
+**10 November TREK-17 initial last80 scope:** Owner asks whether KEY
+protection remained active and proposes learning from the last80 Runs. The culture
+`retain_key` disposition remains in the retained v73 rules; its fresh50 whole-message
+template was absent. This is distinct from fresh inference of constant identifiers
+as literals in other families. A public `list_runs` read selected80 current Runs,
+20261017-FFJ00F through20261109-4HHTEL, including all frozen50. All80 original logs
+authenticate to public Run hashes; one added Run has three culture emissions with
+xianbei/xiongnu/rouran. Fresh learning uses the exact retained v73 executable and
+rules, no previous model import. Evidence and running build receipts:
+`.codex-tmp/learner-last80-20261110/`. Compare identical historical/recent inputs and
+actual field meanings before recommending selection. No activation or historical
+rewrite; prior fresh50/v72 packages remain unchanged evidence.
+
+**Earlier TREK-17 checkpoint, CMT-376:** [Fresh v73 review and exact pins](LEARNER_V73_FRESH_REVIEW_20261109.md).
+Fresh50 package `d50b88641c6cc0a1679f043a` is built/exported and held, not locked for
+production. Requested artifact/property fixes and 909 role checks pass. Runtime
+coverage misses 64 required older targets; broader historical losses and 21 grouped
+field-change cases are explicit. The Owner asked whether rules combine instead of
+selecting the proposed54 inputs. The genuine trace shows the culture rules combine
+correctly in inference but the complete message template is absent from the fresh50
+model. Current field declarations do not automatically instantiate whole-message
+templates. No extra logs, imported definitions or further build are authorized by
+that question alone. Next: resolve that expectation/input scope and bounded field
+dispositions, then finish the release. No activation or consumer receipt claimed.
+
+## TREK-17 fresh-build correction — latest Owner review, 9 November 2026
+
+The Owner rejects treating old template retention as a new-version requirement.
+The October assignment authorized additive retention only for compatible same-code
+continuation; v72's cross-version preservation was an engineering extension, not
+explicit Owner direction. Its selection recommendation is withdrawn; immutable
+v72 artifacts remain evidence. V73 removes the cross-version import route and
+learns fresh from the frozen recent 50 complete logs, then diagnoses regressions.
+Artifact numbers are KEY identifiers. All retained icon/illustration conflict
+examples have the same three property words, so those become literal. The Owner
+withdraws the supposed blank-location example; no fabricated NULL case is needed.
+Report encoding defects are repaired in the earlier HTML/generators. Symbol-index
+and suffix guidance are recommended future work, not a release dependency.
+
+## TREK-17 v72 delivered for technical receiving — 9 November 2026
+
+[Final v72 delivery](LEARNER_V72_DELIVERY_20261109.md) and
+[current status of every Owner follow-up](LEARNER_OWNER_FOLLOWUPS_20261108.md)
+supersede the earlier Learner pending-build/approval notes below. Runtime package
+`59ef4be331ee823705a879dd`, manifest
+`94ffd439939a291db59911ad204a1effe748984f66ed6a170bf3347cd4a59bea`;
+retained learner `52cc8959a8bf2e24912cb27bec12dc996423876feacbe326ea7a80b2eacf4037`.
+V71 remains unchanged. All agreed field, literal, preservation and present-NULL
+repairs are implemented; no further Owner semantic decision blocks this release.
+Actual-package checks cover 104,545 historical and 42,319 recent contextual records,
+35 Owner cards, 909 preservation witnesses and 73 required boundary contexts.
+No new no-match losses; one recent distinct religion formulation remains provisional
+with its identifier correctly preserved as KEY. Development evidence is not
+independent accuracy. The frozen latest 50 supply discovery; older definitions are
+preserved through the authenticated incremental workflow, not 130-log rediscovery.
+
+Delivery checkpoint **CMT-374** is read back on TREK-17. Pipeline technical receipt
+and Reporting named consumption remain pending there; matcher-v4/error-contract-v2
+NULL compatibility must be received with the package. No production activation,
+historical rewrite, database reset or service restart. Deferred parser/ID/context
+cases and unverified blank-KEY/one-space branches are explicitly documented.
+
+**9 November government/activity source corrections:** [Latest Owner review and genuine evidence](LEARNER_OWNER_FOLLOWUPS_20261108.md#government-key-labels-and-activity-correction--latest-owner-review-9-november). Government is display PARAM plus literal Key: and identifier KEY; whole activity display is PARAM; missing-location default is literal. Four bounded declarations implemented;248 focused genuine inference/matcher checks pass. Key:/key: survey covers5187 distinct contexts/seven emitters: no nonblank multiword counterexample,37 blank Internal Key cases within full-ID descriptions. HTML review now includes comment controls and separate working-source outputs. No new package/build/activation; NULL contract and lost-definition preservation remain outstanding.
+
+## Latest-three stored file ranking, separate shards and four-mod supplement — 9 November 2026
+
+Owner requested the latest three Runs with database-only file rankings, a separate
+zero-occurrence review list, syntax files, review-shard evidence outside ranked
+counts, a deduplicated full shard appendix, and SGO/HRT/AUH Plus/JBR evolution.
+Public HandlerClient exports and final unchanged/latest-three checks confirm
+`20261108-MAKCNK`, `20261108-CKWJ8W`, `20261108-K7UCBT`. Their HKT capture times
+are8 Nov13:53:09, 8 Nov20:56:29, 9 Nov07:51:39; ingestion completed8 Nov13:53:34,
+9 Nov05:50:13, 9 Nov07:52:04. Five ingestions have occurred since the earlier
+7ZSIDW report; these are the latest three. All captured136-member playsets match.
+
+Artifacts: `.codex-tmp/three-runs-MAKCNK-K7UCBT-20261109/`: `report.html`,
+`supplement.html`, `review-appendix.html`, their compact JSON counterparts,
+`README.txt`, and `three-runs-reports.zip` (about557KiB). The one-off deterministic
+builder consumes normal collect/analyze exports and SourceSearch validation.
+No product/runtime/model change, ingestion, database mutation or mod edit.
+
+Ranking uses only the5,123 stored complete/provisional records, weighted by their
+occurrences. Native shard emissions are excluded. Files count each occurrence
+once per distinct full path, with single-file/stack separation. Resolution review
+selects combined or earlier per-run top-20 files with R3 zero, excluding them before
+filling the main ranking. None of the combined top20 qualifies; earlier per-run
+top20 files travel_d_baghdad68, travel_d_vanga52, hometowns_on_actions42 occur only
+in R2 and have zero R3 and zero shard references. HRT_events leads at2,281, all R3.
+Two located syntax files qualify, both HephaestusWorkshop: HW_great_projects_georgia
+5 and HW_event_georgia4, all R3; unlocated syntax411/411/411 remains separate.
+
+All1,962 native review emissions are authenticated and represented by400 complete
+message bodies, printed once each in the appendix, preserving per-run repeats,
+source tags, original emission IDs, shard byte spans and hashes. Exact literal
+native paths outside file:/line: syntax (texture paths, in-path messages, GUI
+path:line) are preserved through the retained augmentation helper.454 paths have
+current source validation; only pseudo-location `effect console command` remains
+unresolved. No native message references a selected top20/syntax/review-list file,
+independently checked against full paths and basenames in every complete body.
+
+Four-mod attributed stored counts R1/R2/R3: Send Gift Options9/9/9, HRT34/34/2499,
+AUH Plus3/1/1, JBR1/2/9. Related overriding providers are separate, correctly named
+EDGY with all earlier same-path mod names/full physical paths. Additional explicit
+symbol matches have separate sections. Relevant native messages are complete in
+the supplement and linked to the full appendix, with separate counts; BOM warnings
+are omitted only from the supplement, preserving the owner's prior instruction.
+
+Independent genuine stored-record/source/scope/count checks, full shard coverage
+and hashes, repeat-byte generation, ZIP byte checks, complete HTML record text and
+section membership, links, desktop/mobile overflow and screenshot inspection pass.
+Public handler final verification confirms these remain the latest three and
+their stored Run/playset/diagnostic exports are unchanged. Generated artifacts
+and acceptance scripts stay outside Git.
+
+**9 November Owner disposition update:** [Current follow-ups and exact review cases](LEARNER_OWNER_FOLLOWUPS_20261108.md#owner-response-to-the-distribution-recap--9-november): D03 agreed; D01 OPTIONAL_KEY wording corrected; D02 reframed as PARAM failure diagnosis with G/T repair proposals. No universal localization symbol/display dual handling: retain specific context exceptions. New general requirement: quoted blanks in an otherwise-matching KEY slot produce present KEY with logical NULL, distinct from OPTIONAL_KEY absence; coordinated contract work is A12. Owner explicitly settles B01/B02: preserve artifact-name PARAM; blank value is logical NULL, with presence/raw spelling preserved. No KEY retyping or remaining artifact interpretation decision. No build/activation.
+
+**9 November NLP comparison complete:** The Owner completed NER on the same frozen 488 genuine bodies. [Results and R01–R10 examples](LEARNER_NLP_EVALUATION_20261109.md#completed-488-body-ner-comparison): zero new scored correct KEY nominations, 506 wrong literal nominations across 264 bodies/five diagnostic words; the tested context/NER combination adds no decisions. All non-NER target predictions are unchanged. Context/POS retains22 useful nominations with zero wrong scored nominations, plus separately unresolved proposals. WordNet supports the culture singleton prototype; NER misses both culture examples. Recommend bounded contextual field corrections through existing inference when implementation resumes, no automatic NER-to-KEY rule and no further general NLP launch gate. This supersedes pending-dependency/execution notes below. No new learner build or activation.
+
+**9 November deeper NLP result:** [488-body comparison and culture singleton prototype](LEARNER_NLP_EVALUATION_20261109.md) demonstrate useful clues. Existing inference leaves either culture example literal alone; an isolated context/WordNet-guided KEY prototype passes the shared matcher on both. Context alone can also nominate that known culture field. POS filtering removes the broad context heuristic's45 observed false nominations while retaining22 useful nominations/204 recent occurrences; this is same-set development, not independent accuracy. NER remains pending NumPy. No model build/activation.
+
+**9 November NLP probe:** [22 genuine-message POS results, WordNet/NER setup and exact contextual-rule scope](LEARNER_NLP_PROBE_20261109.md). NLP is not ruled out. POS clues alone do not separate names from diagnostic wording; WordNet/NER tests remain unexecuted because data download was blocked by network permissions. No learner integration/build.
+
+**9 November context review:** [Release impact, numbered examples and source trace](LEARNER_CONTEXT_RELEASE_ASSESSMENT_20261109.md). The reviewed single-token set covers 0.333% of the frozen15 emissions, all already complete/provisional; this is not an accuracy rate. Existing icon LOCATORs and special_type character IDs were omitted by the review display, not missing from v71. Owner accepts the named KEY cases; initial recognition is separate from retain_key protection. No new build or NLP launch gate. The unapproved130 corpus is not a prerequisite; preserve settled definitions and fix known boundary defects before selection.
+
+**Current Owner follow-up (8 November):** [Consolidated comments, corrections and remaining actions](LEARNER_OWNER_FOLLOWUPS_20261108.md) supersede conflicting conclusions below. No new build now. The raw quote-counterexample argument is withdrawn; existing REASON/PARAM spans are excluded. Culture KEY meaning is settled, but the recorded veto does not itself preserve a generic definition. Historical sample additions and the unbuilt 130-input proposal are not established necessities or approved corpus decisions.
+
+## TREK-17 v71 comparison complete; selection withheld — 8 November 2026
+
+[Final successor decision and receiving pins](LEARNER_SUCCESSOR_OWNER_FIXES_20261108.md):
+immutable package `e142d624997eedfef1eb2055`, manifest
+`b4ef50c867cc0617c177931adaa2a786421120fbb1431ebe6922e7d861d8c21d`.
+The two local literal corrections, whole personal-tenet character and approved
+maximum VALUE pass actual-package checks, as do required culture/path/line/bracket
+cases and separate Malformed/Unexpected wording. VALUE already exists in 18
+operational definitions. Same54 final input inventory is retained.
+
+Complete older85/latest50 comparison nevertheless withholds production selection:
+635,285 older assigned occurrences / 21,641 distinct records become no-match;
+four new `Bink Videos/...` paths split incorrectly; other name/category/identifier
+meaning changes need the bounded corrections listed in the report. Latest50 gains
+19,479 formerly no-match occurrences and 313 parser recoveries, but counts do not
+override these defects. Recommend preserving the prior84 evidence plus recent50
+(130 unique, unbuilt) unless the Owner explicitly accepts the54 corpus losses.
+That corpus decision and recommended object-type literal disposition are concrete
+Owner choices, not a general research gate. Next: resolve corpus, apply listed
+bounded corrections, build a separately pinned successor and verify changed behavior.
+Pipeline and Reporting references are delivered; their own TREK-17 receipts remain
+pending. No activation, historical rewrite or database reset. Dated progress below
+is history, superseded by this completed comparison.
+
+## TREK-17 v71 established-meaning preservation — 8 November 2026
+
+[Current follow-through](LEARNER_SUCCESSOR_OWNER_FIXES_20261108.md): v70 fixes the
+two new category positions in the actual package, but adding the approved maximum
+count guidance invalidated proposal-hash approvals for earlier category meanings.
+The genuine 679-case check found 644 category captures; v70 is also rejected.
+V71 retains those already-approved meanings as narrow diagnostic contexts and
+passes recognition of all 679 exact category boundaries. Same54 normal build is
+active at `.codex-tmp/learner-v71-20261108`; retained learner
+`18416cfa211faed131f5dcc6f9db7c405b07192ba5a8db1fb526c6ec9d62cfe4`.
+CMT-357 records the diagnosis, pins and continuation. Next: actual-package
+semantic checks, complete comparisons and corrected final delivery. No activation.
+
+## TREK-17 v70 correction in progress — 8 November 2026
+
+[Current follow-through](LEARNER_SUCCESSOR_OWNER_FIXES_20261108.md): rejected v69
+package `4b93d909214af9cd96c71d5d` retains a failed-fetch category KEY despite
+complete assignment status. CMT-355 retracts the category-pass claim in CMT-354.
+The genuine fourth category `religion` exposed loss of a declared literal during
+mixed alignment. V70 protects recognized diagnostic literals from field capture;
+all 173 genuine recent family records pass the focused semantic check. The same
+54-input corpus is rebuilding under `.codex-tmp/learner-v70-20261108`, retained
+learner `7e12fab55740c05999cc50f29a12e49a08137984a8d628c8a4b98616333ee647`.
+Next: actual-package capture-span checks, full comparisons, corrected delivery.
+Do not select the rejected package or infer consumer receipt. No activation.
+
+## TREK-17 improvement implementation in progress — 8 November 2026
+
+[Current follow-through](LEARNER_SUCCESSOR_OWNER_FIXES_20261108.md) supersedes the
+pre-implementation stopping point below. The two category literal corrections,
+complete personal-tenet character capture, Owner-approved `max tenets: <VALUE>`,
+and duplicate-event parser envelope are implemented. Genuine focused checks pass.
+A genuine console-origin failure exposed by latest50 prompted a bounded repeated-
+location consistency repair. Final retained learner is `8aca6d486daa8edb378bafc4dc6447c65928806c14e79e5dadf250d172d5bc86`;
+normal build and package comparison are active in `.codex-tmp/learner-recent54-20261108`,
+using the retained v69 registry/executable. A strict latest50 package was rejected
+because required culture/bracket/localization definitions were absent; four whole
+authenticated older files are added through the existing incremental workflow.
+No new runtime package is accepted yet. Intermediate v67/v68 attempts remain
+separate; older reviews, packages and the operational/v64 comparison remain intact.
+No activation or historical rewrite. Next: finish publication/evaluation and
+deliver exact receiving pins; Pipeline and Reporting record their own receipts.
+
+## TREK-17 Owner questions: pre-implementation review — 8 November 2026
+
+[Focused review](LEARNER_OWNER_REVIEW_20261108.md) confirms the two exact local
+literal changes and anticipated effects before implementation, as requested.
+Diagnosis confirms the missing personal-tenet full-ID emitter context; an isolated
+in-memory declaration probe captures all seven genuine recent character references.
+Missing-localization PARAM is an existing whole-display declaration with genuine
+multiword evidence. The latest-15 quote survey finds a mixed underscore/multiword
+field; do not install the proposed universal KEY rule. Duplicate-event Location A/B
+blocks remain parser-unresolved (22 distinct / 104 occurrences in this sample).
+Actual training is 84 complete files; a frozen latest-50 proposal is prepared,
+with only four overlapping inputs. No source/rule/package/corpus/production change.
+Next: Owner review, then approved bounded fixes through the existing workflow and
+genuine verification on the selected corpus; retain older regression evidence.
+
+## TREK-17 operational/v64 decision and selection amendment — 8 November 2026
+
+[Main comparison](LEARNER_V64_OPERATIONAL_COMPARISON_20261108.md) evaluates operational
+4ac4 and repository 2b129 independently against v64 on identical 85 genuine inputs.
+Both baselines agree; no observed assignment losses. V64's semantic decision remains
+negative as-is: twelve finite category/role corrections, ten demonstrated by the
+delivered v66 successor. Two further category KEYs remain in that immutable package;
+the release handoff now qualifies its earlier semantic-acceptance claim and recommends
+local literal corrections before selection. No new package, activation or historical
+rewrite. Exact values/boundaries, grouping, status, gains/losses and distinct evidence
+are retained in the linked report. Pipeline technical receipt and Reporting named
+consumption on TREK-17 must include the amendment; neither is claimed by Learner.
+
+## TREK-17 immutable release delivery — 8 November 2026
+
+Learner delivers package **253f0e2c83778973001a5d7d**, manifest
+**db944f405c5592d03914cef0efb4474ae499222d38ae36e5f03ab2345ac3efb7**.
+[Current handoff](LEARNER_RELEASE_20261108.md) pins the retained v66 executable,
+native source, 84 complete training logs, all five November review inputs,
+meaning changes, genuine comparisons and Pipeline/Reporting receiving steps.
+Required v64 path/line/bracket corrections are retained; culture identifiers stay
+KEY and Malformed/Unexpected remain distinct. The rejected85 travel competition
+is retained as failed evidence; SUXSTE is excluded from final training but fully
+evaluated. No old complete-assignment losses. Thirty-six recovered no-match
+occurrences / thirteen distinct messages and thirty parser-recovery occurrences
+remain in the five-Run review. Pipeline receipt and Reporting TREK-20 consumption
+remain pending on TREK-17. No activation, production selection or historical Run
+rewrite; older entries below retain their original scope.
+
+## Supplemental scope correction and empty-key syntax inventory — 7 November 2026
+
+Owner identified unrelated variants reached through shared diagnostic-group links.
+The three-run report at `.codex-tmp/three-runs-EXI6SX-7ZSIDW-20261107/` is corrected:
+every supplemental group/list now scopes its exact cases to its parent section.
+All complete stored diagnostic text is visible when a group opens; other stack
+files are labelled as context and each path retains its actual winning provider.
+EDGY override attribution is preserved. Two BOM occurrences are omitted from the
+supplement and its totals (12,768 unique remaining occurrences); main file ranking
+is unchanged. Original emitted examples for every supplemental case are included,
+with source-log SHA-256 authentication, byte spans and complete headers/text.
+
+The pasted five persistent-reader blocks match R3 emissions 616–620 after newline
+normalization: 356/24/10/10/10 units = 410. The same line groups recur in all three
+runs. Report syntax rules now include this empty-key/value diagnostic formulation,
+not all persistent-reader or named-key failures. Newly selected units total1,257
+(418/417/422); with the two prior unlocated syntax units the inventory is1,259
+(419/418/422). No file or save-game cause is inferred. The located syntax ranking
+remains kuzhu_warlord.txt4. Both reusable analyzer source copies carry the rule;
+no installed runtime or stored model/classification was changed.
+
+Independent real-record selection/count/source checks, complete-message browser
+checks for every supplemental variant, scoped case membership, original-example
+hashes, byte-identical regeneration and ZIP checks pass. Chromium desktop/mobile
+checks pass; screenshot reviewed. Fresh public handler reads confirm unchanged
+Runs/playsets/diagnostics and the same latest three. `report.html`,
+`supplement.html`, their compact JSONs and `three-runs-reports.zip` are refreshed.
+The older entry below describes the superseded supplemental links and counts.
+
+## Three-run global file ranking and complete requested inventories — 7 November 2026
+
+Owner requested the latest three runs, a true global top-20 file ranking, top-five
+syntax files and exhaustive AUH/JBR plus two named-file inventories. Public reads
+confirm the latest three as EXI6SX, SUXSTE and `20261107-7ZSIDW` (captured 17:18:38,
+ingested 17:19:08 HKT). Artifacts: `.codex-tmp/three-runs-EXI6SX-7ZSIDW-20261107/`;
+`report.html` / `report.json`, `supplement.html` / `supplement.json`, and
+`three-runs-reports.zip`. The one-off deterministic builder and independent
+verifiers are retained in that directory.
+
+All 11,026 classified/native-review cases are considered. A file receives each
+occurrence once per distinct full path, with single-file and stack counts split;
+all groups participate, independent of earlier top-diagnostic seeds. HRT_events.txt
+leads at112,706; mcr_job_effects.txt and mcr_events.txt each13,548, mostly shared
+stacks. Only kuzhu_warlord.txt qualifies for syntax, 4 in R1; two unlocated syntax
+occurrences remain visible. Per-run columns use chronological R1/R2/R3.
+
+The captured 136-member playsets and orders are identical, allowing one fresh
+715-path union source scan with that verified common load order. Current source
+timestamps/hashes and per-run post-capture modification flags are retained.
+Source scan completed, with three paths unresolved in the full inventory; the
+supplement explicitly shows missing current provider for the extra zzz filename.
+
+Supplement: AUH47, EDGY AUH overrides12,198, JBR353, EDGY JBR overrides325,
+house_trad_house_interactions.txt65 (35/30/0), zz_00_lmfmod_relations_custom_loc.txt41
+(40/1/0), separate zzz_house_trad_house_interactions.txt6 (0/6/0), additional
+kuzhu_/jbr_ message references49. Deduplicated full supplement12,770. Exact variants
+are shared in agent JSON while retaining every stored per-run identity/count.
+Independent global ranking, all selections/attributions/counts, exact-message,
+repeat-byte, main/supplement browser and ZIP checks passed. Final public reads
+confirmed still latest three and unchanged stored Runs/playsets/diagnostics.
+
+## Advisory launch continuation — 7 November 2026
+
+Owner retained TREK-17 for release, requested bounded recent-shard improvement,
+and directed simplification to early playset capture and one exit error-log capture.
+[Team deliverables, scope, evidence and coordination](TASK10_LAUNCH_COMPLETION_20261107.md)
+are the current launch continuation; periodic snapshots/concatenation are on hold
+for the next candidate, not switched off in the installed r4e by this planning work.
+Fresh installed public HandlerClient reads at 16:01 HKT confirm all latest five
+Runs use package 4ac4e8ee92346e6d14eacfbf / revision 789219fdbd81c8dab950bc93.
+Evidence: `.codex-tmp/task10-launch-20261107/public-run-lineage.json`.
+Reporting must follow each stored Run's lineage; current selection affects new
+ingestion only. CMT-263 and real scheduled-startup acceptance remain necessary.
+No application/model/runtime alteration, production ingestion or publication.
+
+## SUXSTE main report and exhaustive AUH/JBR supplement — 7 November 2026
+
+Owner requested both reports for the newly ingested logs. Public reads selected
+`20261106-SUXSTE`, captured 7 November 02:42:08 HKT, ingested 02:43:01 HKT.
+Artifacts: `.codex-tmp/run-SUXSTE-auh-jbr-20261107/`; main `report.html`, focused
+`mod-supplement/report.html`, companion agent JSONs and `SUXSTE-reports.zip`.
+Full scan: 4,527 cases / 577 paths, all paths resolved. AUH: 10 occurrences / nine
+groups; EDGY AUH overrides: 1 / 1; JBR: 133 / 10; EDGY JBR overrides: 126 / 7.
+120 shared stack occurrences yield 150 unique provider-associated occurrences.
+Sixteen additional unlocated kuzhu_ references are separately unassigned. All
+listed total 166. Main top diagnostic is empty-scope-type change_variable, 67,949
+occurrences, all located in Holy Roman Triumph Continued. No located syntax file;
+one unlocated Unexpected token: Turbans occurrence remains visible separately.
+Twenty-one snapshots; 100,000 headers from 01:00:08–02:35:37; first-snapshot and
+stored 136-member playsets agree. Five draft patch submissions / 13 targets included.
+Independent provider/file counts, repeat byte equality, main/supplement browsers
+and ZIP checks passed. Final public check confirms still latest, stored records
+unchanged. No supplementary source file has a post-capture modification timestamp.
+
+## Evening EXI6SX exhaustive AUH/JBR report — 7 November 2026
+
+Owner requested the same report for the evening ingestion. Latest public read
+selected `20261106-EXI6SX`, captured 6 November 22:12:52 HKT and ingested
+22:13:16 HKT. Artifacts: `.codex-tmp/run-EXI6SX-auh-jbr-20261107/`, focused
+HTML/JSON under `mod-supplement/`, ZIP `EXI6SX-AUH-JBR-full-detail.zip`.
+Full scan covers 2,814 cases and 466 paths. AUH winning files: 29 occurrences /
+26 groups; EDGY overrides of AUH: 12,196 / 39; JBR: 28 / 2; EDGY overrides of
+JBR: 28 / 2. Sections overlap by 29 occurrences; deduplicated provider inventory
+12,252. Additional unlocated kuzhu_ appendix: 17, provider unassigned. All listed
+12,269. Main top-20/syntax/file consolidation and five-draft/seven-target patch
+template are included. Only one syntax file, kuzhu_warlord.txt, four occurrences,
+current winner EDGY. Source metadata flags several EDGY files modified after
+capture; the reusable supplement now displays exact current modification times.
+Ten assembled snapshots, first-snapshot/stored playset equality confirmed, 136
+members. Captured headers span 19:21:28–19:56:38 and total 30,246.
+Independent provider/file selection/count, byte-identical repeat generation,
+main/supplement browser and ZIP checks passed. Final public reads confirmed still
+latest and unchanged stored evidence. No historical comparison or script review.
+
+## Exhaustive AUH/JBR detail for 8YXA88 — 6 November 2026
+
+Owner requested exhaustive detail for this specific Run. Report and compact
+agent JSON are under `.codex-tmp/run-8YXA88-auh-jbr-20261106/mod-supplement/`;
+shareable ZIP is `8YXA88-AUH-JBR-full-detail.zip` in the parent directory.
+Shared generator scanned all 2,234 cases with fresh source validation of all
+383 recorded paths. AUH Plus has 1,139 occurrences / 60 groups; EDGY overrides
+of AUH files have 2 / 2, separately attributed. JBR has zero file-associated
+diagnostics. An explicit reference-only appendix includes all 17 additional
+unlocated kuzhu_ occurrences with provider unassigned; no additional jbr_ match.
+Total listed occurrences 1,158. Exact messages, keys, full locations, provider
+paths and hashes are retained. Public handler confirmed the stored Run/playset/
+diagnostics unchanged. Independent selection/count, repeat-byte-equality,
+browser (including the zero JBR section) and ZIP checks passed. Evidence and the
+deterministic reference appendix/verification scripts are in the parent folder.
+
+## Deterministic mod attribution corrected — 6 November 2026
+
+Owner clarified that override diagnostics should be retained for completeness and
+attributed to their actual winning provider. The temporary exclusion of override
+diagnostics is superseded. `tools/single_run_report/build_mod_supplement.py` uses
+repeatable `--mod-id` inputs, with separate original-mod and overriding-provider
+sections and totals. Every file row uses that section's winning provider. Full
+stacks remain visible with separate stack counts. Earlier AUH/JBR supplements
+retain their former association presentation and have not been regenerated.
+
+Latest report is `.codex-tmp/latest-run-maamw-20261106/`, Run `20261106-8YXA88`.
+The Men-at-Arms supplement, agent JSON and shareable ZIP were regenerated by the
+shared generator: Men-at-Arms 37 occurrences / four groups; EDGY set compatch
+four occurrences / three groups for cases C859–C862, in its own override section.
+Combined inventory 41 occurrences. All 2,234 cases and each file count were
+independently reconciled; repeat generation produced byte-identical HTML/JSON.
+Browser checks passed. Evidence: `deterministic-selection-verification.json`
+and `mod-supplement/browser-check/browser-verification.json` in that directory.
+
+## Watcher restart with zero-filled status files — 6 November 2026
+
+The existing ordinary PowerShell commands `.codex-tmp/Start-Watcher-Only.ps1`
+and `.codex-tmp/Start-Watcher.ps1` now use the editable
+[r4e restart launcher](../tools/environment/start_r4e_runtime.py). On an
+unreadable Watcher or exit-observer status, it acquires that component's existing
+exclusive OS lock, rechecks the status, and sets aside an empty or all-zero
+record in the restart evidence directory before continuing. A held lock prevents
+removal; other malformed or inaccessible records still block uncertain startup.
+Valid records still supply identity, readiness, progress and graceful stop.
+The handler and installed runtime are unchanged. The cause of the on-disk zeros
+has not been established.
+
+Copies of both actual damaged files from `restart-20261105T175422233553Z`
+passed both lock-held and lock-free checks using installed r4e in disposable
+storage; originals were preserved byte for byte. Results:
+`.codex-tmp/watcher-status-recovery-20261106/verified-7a3yqe3s/results.json`.
+Logging ownership passed. No production stop, relaunch or ingestion performed.
+
+## Fresh single-run and AUH/JBR reports — 2026-11-05, FTNWYC
+
+Owner requested the same report pair for the latest ingestion. Public reads
+selected `20261105-FTNWYC`, captured 10:24:32 HKT and ingested 10:25:04 HKT.
+Final read confirmed still latest and unchanged Run/playset/diagnostics.
+Artifacts: `.codex-tmp/latest-run-mod-focus-20261105-r2/`; shareable ZIP
+`reports-20261105-FTNWYC.zip`. Main report retains the full template and refreshed
+five-draft/six-target patch-submission appendix. The separate `mod-supplement/`
+scans all 2,607 cases and validates all 406 located paths, with no top-20 cutoff:
+AUH Plus 2,057 associated occurrences / 78 groups; JBR 2,948 / 33. Combined 5,005,
+zero overlap. Exact messages, locations and resolved winning providers included.
+The captured log contains 100,000 emission headers, ranging 09:06:05–09:30:32;
+these times are shown separately from capture/ingestion. Browser/count/download,
+full-run selection, shared source-hash and ZIP checks passed. No historical
+comparison, script edits or runtime changes were performed.
+
+## Latest single-run report and two-mod supplement — 2026-11-05
+
+Owner requested the usual template plus a separate complete kuzhu_/jbr_ mod
+inventory. Public reads selected `20261104-QKFJ6B` (capture 5 November 07:38:44
+HKT; ingestion 07:38:54 HKT). A final public read confirmed it was still latest
+and Run/playset/diagnostics were unchanged. Main report and refreshed five-draft,
+eight-target submission template: `.codex-tmp/latest-run-mod-focus-20261105/`.
+Separate HTML/agent JSON: `mod-supplement/`. Shareable six-file ZIP:
+`reports-20261104-QKFJ6B.zip` in the same directory.
+
+Supplement scans all 3,057 classified/native-review cases, with all 465 located
+paths validated against the captured playset. Targets are Workshop 3732584001
+(All Under Heaven Plus, not the separately named DLC) and 3597567808 (Japan Better
+Ritsuryo), plus related kuzhu_/jbr_ file/message/trace references. It preserves
+all 80/32 diagnostic groups and 11,019/953 associated occurrences respectively,
+with no overlap between mod selections. Winning files, stacks, overridden files
+and symbol references have explicit partitions. japanese_admin_governor.txt's
+172 house errors resolve to EDGY set compatch. Current winners shared by the
+main report and full supplement had identical paths/hashes. Browser/count/source
+and ZIP checks passed; evidence is stored beside the reports. Generator:
+`tools/single_run_report/build_mod_supplement.py`, consuming the main export plus
+the full source-validation inventory under `mod-supplement/R1`. No historical
+trend comparison, script review, patching or runtime activation was performed.
+
+## Patch-submission pilot package prepared — 2026-11-05
+
+Owner requested one current single-run report with real draft submissions for a
+patching agent. Latest public-handler read selected `20261104-CFPQRG`, captured
+5 November 06:32:08 HKT, ingested 06:32:41 HKT. The existing installed-runtime
+helper generated the report without changing stored Run/playset/diagnostics.
+Package: `.codex-tmp/patch-pilot-report-20261105/patch-pilot-20261104-CFPQRG.zip`.
+HTML includes an embedded downloadable template; the separate editable JSON has
+five draft submissions and nine real template/KEY targets, source paths, provider
+validation and baseline counts. Patch paths/explanations are intentionally empty
+for the patching agent; no patch is claimed applied. Generator:
+`tools/single_run_report/prepare_patch_pilot.py`. Browser/count/download and ZIP
+checks passed; evidence is under the report directory.
+
+Owner corrected the proposed matcher: template + exact KEY values within the
+union of source/patch relative paths; do not use exact messages, line numbers,
+record digests, PARAM or REASON as matching conditions. Full-file overrides use
+the existing last-load-order winning provider. The result appendix reports target
+counts and other file/mod diagnostics without scripting judgments. This package
+prepares real submissions; implementation of the optional `--patches` evaluator
+and testing returned submissions against a later run remain the next pilot step.
+
+## Single-run report CLI delivered in source — 2026-11-04
+
+Owner requested the template as a CLI command plus user-guide documentation.
+`report-single [RUN_ID|latest]` now produces the usual diagnostics/syntax report,
+source validation, appended file consolidation and optional agent commentary.
+Genuine isolated public-handler verification and browser checks passed; database
+bytes were unchanged. [Implementation, evidence and receiving boundary](SINGLE_RUN_REPORT_CLI_HANDOFF.md).
+This is source delivery, not a live runtime switch. The existing r4e handler
+correctly rejects the differing development application identity; its PowerShell
+report helper remains available. No watcher/ingestion/production settings changed.
+
+## Runtime and current logs confirmed — 2026-11-01 08:55 HKT
+
+Owner's ordinary restart succeeded; fresh checks confirm r4e Watcher and observer
+running with advancing progress, and handler serving public reads. CK3 is closed.
+Owner's ingestion completed as `20261101-MVYDSJ`; current configured error.log
+and debug.log exactly match that protected capture, and public Run/playset reads
+confirm storage with 126 members. No newer different pair is present at the
+configured log root. Evidence:
+`.codex-tmp/watcher-restart-20261101/current-log-confirmed.json`.
+No further restart or ingestion is needed for those bytes.
+
+The direct CLI's unsafe latest-unfinished selection remains a Watcher repair;
+do not use/package it unchanged. Its mixed October29/current capture was isolated
+outside pending before any submission; original October29 snapshots retained.
+The completed Owner ingestion used only the separately protected current pair.
+See [manual command finding](watcher/MANUAL_COMPLETE_CAPTURE.md).
+
+## Owner correction: direct complete-capture CLI — 2026-10-29
+
+The startup-recovery delivery CMT-323/324 is withdrawn and its changes removed.
+Replacement `watch-complete` directly combines current CK3 logs with the latest
+unfinished snapshots, runs the existing finalizer, then calls handler ingestion.
+Only CLI and the saved-directory constructor option change; automatic watcher
+behavior is restored. [Command and Pipeline handoff](watcher/MANUAL_COMPLETE_CAPTURE.md).
+Genuine disposable verification passed; installed r4e and original evidence are
+unchanged. Older interrupted-deployment entries below are historical.
+
+## r4e switch interrupted; Watcher stopped, continuation prepared — 2026-10-28
+
+Owner interrupted the silent switch while it awaited the Watcher stop subprocess.
+Actual old Watcher cleanup and independent exit0 are confirmed at09:19:54/56 HKT;
+old r4d handler/observer remain live, stored Run reads unchanged, r4e not started.
+Original marker/evidence retained. Helper now prints stages/wait progress, saves
+child output directly, bounds polling and records interruption. Actual isolated
+three-worker stops through the repaired runner pass; all test workers exited.
+An observed nullable observer startup record also corrected helper readiness.
+[Exact findings, limitations and continuation](task10/WATCHER_SNAPSHOTS_BUILD_20261028.md).
+
+Next: keep CK3 closed; ordinary Owner PowerShell runs
+`.codex-tmp/Resume-Revised-Watcher.ps1`, which validates the completed Watcher stop
+and skips it. Managed control remains denied. Do not rerun the original switch.
+Pipeline then consumes actual continuation receipt and verifies live reporting.
+The original pipe-wait cause is not established; no production continuation or
+new live snapshot outcome claimed. Application artifact/configuration unchanged.
+
+## Revised Watcher received and r4e switch prepared — 2026-10-28
+
+Owner issued TREK-9 CMT-312. Pipeline received TREK-19 CMT-310's simple-check
+source and built immutable r4e wheel `b40f96a0...21b8ad88`, preserving r4d rollback,
+configuration, production model and repairs. Installed genuine snapshot assembly,
+ordinary ingestion/dedup, manual pairs and idle Watcher/observer/control checks
+pass; all test workers exited. [Exact artifact, evidence and ordinary Owner command](task10/WATCHER_SNAPSHOTS_BUILD_20261028.md).
+
+Production remains r4d. At 08:57 HKT CK3 was absent, Watcher running/idle and
+reporting present; managed control still denied WinError 5. Next: with CK3 closed,
+Owner runs `.codex-tmp/Switch-Revised-Watcher.ps1` from ordinary PowerShell.
+Pipeline then reads actual activation receipt and runs prepared read-only managed
+verification. No further design approval requested; no activation, new live
+snapshot lifecycle, backlog repair, model adoption or final L&D acceptance claimed.
+Do not reuse the completed one-use manual-playset repair activation.
+
+## Watcher periodic snapshots and ordinary final ingestion delivered — 2026-10-28
+
+TREK-19 implements Owner's revised design: full snapshots after three minutes,
+then every five minutes and on exit; first-capture playset; final concatenation
+into one ordinary ingestion input. cmd_watch is wired. Pipeline's earlier new-input
+proposal is withdrawn in TREK-9 CMT-302; no parser/schema change is needed.
+[Design](watcher/IN_SESSION_PRESERVATION_DESIGN.md) and
+[source delivery/evidence](watcher/IN_SESSION_PRESERVATION_HANDOFF.md) record genuine
+static byte-equality, isolated ordinary ingestion/dedup and manual-pair results,
+the actual isolated rename denial/recovery, and unexercised live cases. The prior
+incremental-spool prototype is superseded. Pipeline receipt/fresh artifact, L&D
+bundle/manual and Owner activation remain separate; installed r4d is unchanged.
+No production configuration, retention, model or historical Run changes.
+
+## Watcher in-session preservation prompt prepared — 2026-10-27
+
+Owner requested a new Watcher design/implementation assignment after the BD7XPE /
+F5RW8M report established missing earlier diagnostics and startup mount evidence
+following an in-session `All logs cleared` entry. Automatic threshold-triggered
+clearing remains unverified. [Self-contained new-chat prompt](WATCHER_IN_SESSION_LOG_PRESERVATION_PROMPT.md)
+sets early startup/playset preservation and near-complete session error capture
+as the outcomes, with explicit coverage gaps, current r4d induction, Pipeline
+contract/receiving ownership and protected Trekker enrollment on actual issuance.
+Do not repurpose TREK-18 or guess a new ID. No new record/chat was created, no
+component implementation or production operation performed by this prompt work.
+Existing Runs, retained artifacts, startup/model work and earlier evidence remain.
+
+## Manual paired-log/playset repair active and verified — 2026-10-26 06:03 HKT
+
+Owner executed the prepared activation at 02:42 HKT. Fresh public reporting
+verification confirms r4d identity, OZGZ4E's stored 128 members matching the
+recovered evidence, and unchanged Run identity/counts/lineage, diagnostic records
+and review metadata. Watcher polls advanced 3492→3496; observer iterations also
+advanced with the accepted instances. No active processing or fatal failure;
+22 retry-waiting items remain in Watcher's queue, outside this bounded repair.
+Evidence: `.codex-tmp/manual-playset-fix-20261026/live-managed-verification.json`.
+The standalone report and compact agent JSON now state the verified stored status.
+The prepared/pending entry below is historical. See
+[repair handoff](task10/MANUAL_PLAYSET_REPAIR_20261026.md) for scope and limits.
+
+## Manual paired-log/playset repair prepared — 2026-10-26
+
+Owner requested fixing manual ingestion's omitted debug/playset evidence after
+OZGZ4E reporting exposed `playset_captured=false`. Source fix and explicit,
+control-only completion of missing membership pass genuine public-handler checks
+in disposable storage; installed r4d candidate is prepared, not activated.
+The existing r4c production runtime and OZGZ4E SQL record are unchanged.
+Managed control access returns WinError5; ordinary Owner activation command and
+exact evidence/limits are in [the repair handoff](task10/MANUAL_PLAYSET_REPAIR_20261026.md).
+Standalone OZGZ4E report already has 128-member recovered-debug attribution.
+
+## October26 restart succeeded; helper readiness race repaired — 01:43 HKT
+
+Owner's Start-Watcher-Only.ps1 launched all three workers but falsely failed
+`watcher is not ready` when the live worker was still in its normal starting state.
+Fresh managed checks confirm the exact launched handler38036, observer32272 and
+Watcher15280 alive, intended r4c/config identities, advancing polls42→95 and observer
+bound to both targets; public reporting list_runs succeeds. These PIDs are dated
+evidence only. No relaunch needed. Original failure is preserved alongside
+`restart-20261025T174241893850Z/managed-reconciliation.json` in the repair base.
+
+Repaired helper now waits up to45 seconds for starting→ready/running, both for new
+and existing workers, while retaining identity/instance/exit/failure checks.
+Original helper preserved as start_r4c_and_ingest-before-readiness-fix-20261026.py.
+Syntax and repaired helper evaluation against the three actual ready workers pass;
+starting retry branch code-reviewed, no forced restart/fault injection. No installed
+application/config/model changes. Runtime is ordinary Owner-launched outside Codex's
+managed job. Actual Codex/console closure observation and sign-in registration
+remain distinct; no such new test is claimed.
+
+## October26 reset: independent local restart prepared
+
+Owner requested restarting with the ordinary Windows launch route independent of
+Codex. Fresh observation at00:50 HKT: handler absent, previous Watcher/observer
+creation-bound processes stale; CK3 currently active. Accepted r4c runtime/config
+still match. Prepared `.codex-tmp/Start-Watcher-Only.ps1`, using the existing helper's
+new --watch-only option. It retains Owner account/job checks, matching-instance
+reuse, independent hidden workers and bounded readiness/progress verification.
+No explicit manual ingest is submitted; Watcher's existing startup handling and
+capture-on-exit behavior remain. The owning Watcher supports attachment to an
+already running game. Previous helper preserved in the evidence directory.
+Syntax/config checks passed; execution awaits ordinary Windows PowerShell because
+the managed client remains in a restrictive job. No automatic reboot/sign-in
+registration or new model is implied. Evidence:
+`.codex-tmp/pipeline-handler-access-20261020/restart-observation-20261025T165008Z.json`.
+
+## R4c restarted and current log stored — 2026-10-22 13:43 HKT
+
+Owner executed Start-Watcher.ps1 successfully after the reset. Handler, independent
+observer and Watcher are running again; public managed verification confirms the
+same newly launched instances and advancing Watcher polls (PID68304 is dated
+evidence, not a reusable control identity). Explicit current-log ingestion completed
+at13:42:27 HKT as Run20261022-ZBBO3X, no warnings. Managed reporting get_run confirms
+the stored Run/hash through the same intended r4c handler/runtime/config.
+Evidence: `.codex-tmp/pipeline-handler-access-20261020/restart-20261022T054200977374Z/`
+contains completed.json, ingest-result.json and managed-confirmation.json.
+No further ingestion is needed for this input. Automatic sign-in registration
+remains separate; the earlier pending restart entry below is historical.
+
+## After workstation reset — 2026-10-22
+
+Owner requested restart plus ingestion of the current CK3 error.log. Fresh public
+observation: handler absent, Watcher/observer stale after reset. Earlier running
+states below are dated evidence. R4c runtime/config fingerprint still matches the
+accepted deployment. Prepared `.codex-tmp/Start-Watcher.ps1` starts/reuses the same
+three independently launched workers from ordinary Owner PowerShell, verifies
+identities/readiness, Watcher progress and observer attachment, then submits the
+current error.log to public ingestion for protection/validation/deduplication.
+No cutover replay, configuration changes or manual pre-deduplication. Syntax/import
+checks pass; execution awaits ordinary Owner context because this managed context
+has a restrictive job/account. Evidence and helper under
+`.codex-tmp/pipeline-handler-access-20261020/`: restart-preflight-20261022.json and
+start_r4c_and_ingest.py. Actual output will be in a fresh restart-UTC directory.
+
+October21's automatic capture DID complete: Run20261021-5KHML0 at19:45:43 HKT,
+verified via public list_runs and matching Watcher COMPLETED outcome. Exact prior
+evidence watcher-confirmation-20261021T114608Z.json; no manual ingest was needed
+for that log. This does not establish the October22 current-log outcome.
+
+## R4c activated; managed reporting restored — 2026-10-21 17:39 HKT
+
+Owner completed activation. All three retired workers exited; backup retained;
+r4c handler, observer and Watcher started with unchanged production DB/model.
+Installation: `.ck3chronicle/installations/watcher-runtime-r4c-access-20261021`.
+Evidence under `.codex-tmp/pipeline-handler-access-20261020/`:
+`activation-20261021T093843567262Z/activation.json` and `live-r4c-acceptance.json`.
+Owner control and managed reporting each passed21 public reads with identical
+results, same handler instance326ba40dd59048158b18bddfe1f5397d and runtime/config.
+Fresh Watcher/observer public observations are present. Reporting collect.py now
+selects r4c and access=reporting; original preserved as collect-before-r4c.py.
+Report regeneration and console-closure survival are not claimed. Do not replay
+activation helpers. Scheduled-route/final-release acceptance remains separate.
+
+Owner requested missed/current-log ingestion and rejected redundant pre-ingestion
+comparisons. Prepared `.codex-tmp/Ingest-Current-Log.ps1` submits current error.log
+through existing Owner control HandlerClient; ingestion owns validation, protection
+and deduplication. Native check refuses an active CK3 session. Helper syntax/imports
+pass; actual ingest awaits ordinary Owner execution since managed reporting is
+intentionally read-only. No historical replay or claim that reporting denial lost
+captures. Earlier partial-maintenance states below are history.
+
+## Replacement defect repaired in r4c — 2026-10-21
+
+Owner directed Pipeline to fix the replacement itself. Fresh r4c wheel
+`0c0afe6c8e4a459545345b70da088ce67fd71aafd44d4934339dd1161e144f8b`
+supersedes r4b for activation: bounded status publication retries plus per-instance
+kernel cleanup acknowledgement, still requiring actual process exit0. Only
+watcher_control.py changes from r4b; unchanged handler access and retained pins.
+Installed genuine18 reads, new Watcher/observer graceful controls, shared-handler
+survival/accepted result, independent exit collection, all child exit0 and unchanged
+DB pass. No injected failures; persistent access-denial path remains code-reviewed.
+See repair handoff/runtime contract. Old Watcher remains stopped after confirmed
+exit; old handler/observer remain the partial-maintenance route. Corrected r4c
+ordinary Owner continuation is prepared: `.codex-tmp/Resume-Handler-Activation.ps1`
+now selects `activate_r4c.py` and fresh `watcher-runtime-r4c-access-20261021`.
+New installed interpreter artifact/model verification passes. No new activation
+is claimed; the original partial-attempt and continuation guards remain intact.
+
+## Partial r4b activation — Watcher stopped, continuation prepared (2026-10-21)
+
+The later Owner attempt `activation-20261021T075327075080Z` began maintenance.
+Old Watcher accepted graceful stop, completed cleanup and actually exited0, but
+its final status-file replacement failed with WinError5, leaving `state=stopping`.
+The public stop envelope correctly retained request_accepted/exit_confirmed/exit0
+while reporting `state=failed`; Pipeline halted before stopping handler/observer.
+Independent observer recorded the same bound Watcher exit0. Watcher is currently
+stopped; existing r3 handler/observer remain present. No new worker or activation
+receipt exists. Latest capture completed as Run `20261021-J619R6`.
+
+Do not replay `Activate-Handler.ps1` or clear its maintenance marker. Use prepared
+`.codex-tmp/Resume-Handler-Activation.ps1` in ordinary Owner PowerShell under the
+existing activation approval. It authenticates exact original stop evidence,
+rechecks old Watcher absence and same live handler/observer, verifies both cleanup
+and observer exit journals plus the actual stored Run, then finishes maintenance,
+quiescent backup and new runtime launch. Syntax checked; execution pending. No
+force kill, fabricated stop outcome or database restore. Original failed API
+result stays preserved; Watcher-owned final-status publication/control defect
+remains separate receiving work. Repair reference details the evidence.
+
+## Pipeline reporting-access repair — 2026-10-20
+
+Live r3 remains unchanged. Its Owner-created pipe denies request writes by the
+separate managed reporting account; actual `CreateFile` WinError 5, both medium
+unelevated tokens and the ACL are in
+[the Pipeline repair handoff](task10/HANDLER_REPORTING_ACCESS_20261020.md).
+Yesterday's same-account checks did not cover this boundary. Intermediate r4b
+(`e1bdaf2a…05543d2`) supplies accurate denial diagnostics and an opt-in explicit-user
+reporting endpoint in the same handler. Initial r4a normal verification exposed a
+listener completion race; that failed candidate/evidence are retained, and repaired
+source and installed r4b passed all 18 genuine read comparisons. R4b is delivered on TREK-9 CMT-277 for receipt, not live or final launch. Cross-account Owner/managed
+acceptance subsequently passed; production maintenance remains a separate next action.
+Fresh ordinary Owner-shell baseline now passed all 21 public reads against live
+r3, same intended runtime/config and handler instance before/after; evidence
+`reads-owner-control-20261020T134405381574Z.json` in the repair artifact directory.
+At23:43 HKT, `.codex-tmp/Test-Reporting-Access.ps1` completed the isolated
+Owner-host/managed-client check: nine matching genuine reads per account, same
+handler/process/worker identity, graceful actual exit0, unchanged copied database.
+Evidence `cross-account-20261020T154309890338Z/result.json` is in the repair directory.
+This does not activate the repair or alter the live installation.
+Fresh dormant `watcher-runtime-r4b-access-20261020` is prepared: all627 application
+members/1480 runtime files authenticate, all15 production model4ac4 files match,
+live config preserved except the dormant candidate's exact proposed reporting SID.
+Preparation receipt `activation-preparation.json` records hashes and limits.
+Owner now explicitly authorized activation ("Yes please activate it").
+`.codex-tmp/Activate-Handler.ps1` is prepared for ordinary Owner PowerShell;
+syntax and new-interpreter artifact/model verification pass. Actual execution
+is pending because managed context cannot control the Owner route or supply its
+persistent launch boundary. Live r3 remains unchanged until the helper executes.
+First Owner execution on October21 stopped before maintenance: CIM CK3 lookup
+timed out20s, no marker or children. The helper now uses Watcher's native public
+process API (actual0.094s absence observation) and avoids CIM in remaining inventory.
+Previous helper/failure evidence preserved; same absolute activation command may
+be retried under existing approval. No live process/configuration was changed.
+Do not claim the five-capture report is refreshed. Original activation history follows.
+
+## New Watcher locally activated — 2026-10-20 01:27 HKT
+
+Owner recovery command succeeded. New handler22244, observer49108 and Watcher52616
+run from `.ck3chronicle/installations/watcher-runtime-r3-20261019/runtime/python.exe`
+using its `settings/paths.toml`; same production DB/model4ac4 and retention retained.
+All four old rollback processes exited; new quiescent backup authenticated. Receipt:
+`.codex-tmp/watcher-cutover-recovery-20261020/activation.json`. Advisory independently
+verified all three creation-bound live images, present Watcher/observer status and
+advancing polling. Owner-session get_run confirms last genuine RunNFWNV1/hash;
+handler and Watcher logs record actual activity. [Exact evidence/limits](task10/WATCHER_LOCAL_CUTOVER_20261019.md#successful-recovery-activation--2026-10-20-0127-hkt).
+Owner closed PowerShell; at01:30:11 HKT Advisory confirmed the same creation-bound
+handler/observer/Watcher remain alive, unchanged instances, Watcher polls166→420
+and advancing observer progress. Evidence: recovery-root
+`advisory-after-powershell-close.json`. Local replacement and normal PowerShell
+closure survival verified. Next genuine CK3 lifecycle remains prospective.
+No scheduled sign-in/recovery or new game lifecycle proof yet. Existing22 old
+pending-capture input errors remain retry-waiting; no fatal worker failure. Do not
+replay either spent cutover helper. Earlier stopped/restored-only states are history.
+
+## Local activation rolled back; old route running again — 2026-10-20 01:21 HKT
+
+Owner activation started new handler55408 but Advisory helper incorrectly compared
+raw TOML file SHA with Pipeline's parsed-config SHA and rejected the correct runtime.
+Actual loaded runtime identity matches an independent staged identity calculation.
+Failure receipt `execution-20261019T172108Z/failure.json` confirms normal new-handler
+shutdown/exit0 and old-route restoration: launcher32532, Watcher52104, handler50932
+(launcher36992). Fresh process paths/start times and advancing absent heartbeat agree.
+No new Watcher/observer was launched; no DB restore. Old startup performed ordinary
+pending checks and recorded existing-Run duplicate outcomes, including NFWNV1.
+Do not replay spent cutover/activation markers. Corrected fresh recovery helper is
+ready at `.codex-tmp/watcher-cutover-recovery-20261020/cutover.py --execute` in
+ordinary Owner PowerShell, using the same staged interpreter. It binds refreshed
+rollback process identities and checks the restored handler's actual terminal
+duplicate result, then uses the full owning runtime_identity contract. Syntax,
+artifact/model checks and exact comparison to actual new-handler receipt pass;
+Owner-session execution remains pending. [Command and evidence](task10/WATCHER_LOCAL_CUTOVER_20261019.md#october-20-0121-activation-rolled-back--runtime-identity-comparison-corrected).
+Earlier no-operational-Watcher status below is superseded.
+
+## Local cutover: old runtime stopped, Owner-session activation pending — 2026-10-20
+
+Owner's 01:17 HKT attempt got WinError5 from the old handler public pipe; the
+same completed Run result is accessible in the agent context. No data mismatch
+was found. Advisory separated stop/backup from launch without changing permissions.
+At **01:19:22 HKT**, authorized exact old Watcher stop and public handler shutdown
+completed; all four old process exits confirmed. Quiescent DB/config backup hashes
+verified, watch evidence retained. **No operational Watcher/handler now runs on
+this route; replacement activation is pending.** Keep CK3 closed.
+[Current command and receipt](task10/WATCHER_LOCAL_CUTOVER_20261019.md#october-20-account-access-correction-and-completed-stopbackup)
+uses `cutover.py --activate-prepared` in ordinary Owner PowerShell. Do not replay
+`--execute` or the completed stop phase. Receipt is
+`.codex-tmp/watcher-cutover-20261019/old-stop-and-backup.json` (execution171916Z);
+activation-started/activation receipts absent at handoff. Product pins unchanged.
+After success and normal PowerShell closure, verify actual same workers/progress.
+Earlier statements that the old runtime is still running are superseded history.
+
+## Local cutover second guard correction — 2026-10-20
+
+Owner's 01:14 HKT retry found both helper and ordinary child in a job with flags
+0x1800. Advisory's remaining `in_job=false` requirement was still too strict;
+no cutover began. The helper now consistently accepts no job or exactly these
+observed permission-only immediate limits, while rejecting agent 0x2800 and
+unknown limits. No Windows job/permission settings or product payloads changed.
+Real saved Owner identities pass; actual agent preflight still safely refuses.
+New read-only readiness mode passes all staged artifact/model/config, old exact
+process, genuine completed Run/capture and backup-space observations. Old runtime
+remains active. [Evidence and next command](task10/WATCHER_LOCAL_CUTOVER_20261019.md#october-20-second-correction--job-free-is-not-the-persistence-requirement).
+Owner may retry once with CK3 closed, then close PowerShell after ACTIVATED;
+Advisory must verify same workers/progress afterward. Ancestor-job limits remain
+unknown; activation is not proof of console/sign-in persistence. The earlier
+no-job criterion below is superseded, not a product acceptance requirement.
+
+## Local cutover helper corrected after Owner attempt — 2026-10-20
+
+Owner's 01:09 HKT invocation stopped before mutation because Advisory's helper
+incorrectly rejected all Windows job membership. Its actual flags are `0x1800`,
+permitting ordinary child independence, unlike the agent's restrictive `0x2800`.
+The corrected helper observes an identity-only ordinary child and requires no job
+membership before any stop; actual new workers retain the same strict check.
+No job/permission settings change. Syntax passes and actual agent preflight still
+refuses safely. Old Watcher/handler remain live; no cutover-started/activation
+receipt exists. The same Owner command can now be retried once with CK3 closed.
+[Exact diagnosis, preserved original and evidence](task10/WATCHER_LOCAL_CUTOVER_20261019.md#october-20-correction--overly-broad-helper-job-check).
+No application/model changes or production activation performed; Owner-context
+observation remains pending. This corrects the overly broad job diagnosis below.
+
+## Local cutover waiting for ordinary Windows execution — 2026-10-20
+
+Owner finished CK3; old Watcher captured and processed it as 20261019-NFWNV1 at
+00:22:05 HKT. Matching old installed public result confirms Run/hash. Old runtime
+is still running; no switch performed. Staged new-runtime probe shows this agent's
+kill-on-close job (0x2800); guarded cutover preflight refuses it before mutation.
+One ordinary PowerShell command is ready in the
+[cutover record](task10/WATCHER_LOCAL_CUTOVER_20261019.md#october-20-continuation--game-complete-ordinary-session-launch-required).
+It performs fresh checks, controlled old shutdown, quiescent backup, new independent
+process launch and health verification, with bounded failure/rollback handling.
+After execution read `.codex-tmp/watcher-cutover-20261019/activation.json` or the
+latest execution failure receipt; never replay a begun cutover blindly. Existing
+Owner authorization persists. No new Scheduler registration/model adoption implied.
+
+## L&D startup continuation — C13-r3, 2026-10-19
+
+Owner issued startup implementation; TREK-10/11/16 are in progress for this new
+scope. Delivered intermediate C13-r3 ZIP d742ab13..., 1,516 files, combined runtime
+r3 b9065707 and exact 19-input r6 manual. Source/member/manual/link checks pass.
+Installed ordinary wrappers, progress, graceful stops, handler/observer survival,
+genuine stored reads and both observer exits pass; all disposable workers stopped.
+Three task XML definitions validate through Windows COM. Actual registration fails
+0x80070003 in the sandbox; scheduled/session/job independence and controls remain
+unverified. Pipeline setup-mode input is specifically requested on TREK-9 CMT-263;
+L&D received its intermediate wheel CMT-265 and Watcher usage CMT-266.
+Reviewed TREK-17 input, actual managed route/GUI/clean-machine and genuine final
+lifecycle acceptance remain open. C11/C12 and separate local-cutover work preserved.
+No production, dependency download or Git action. Exact current pins, source,
+verification matrix and bounded ordinary-session procedure: [startup handoff](task10/WINDOWS_STARTUP_HANDOFF.md).
+
+## Owner-authorized local Watcher replacement staged — 2026-10-19
+
+Owner requested deploying the new Watcher on this box. Fresh received r3 is staged
+under `.ck3chronicle/installations/watcher-runtime-r3-20261019`, with authenticated
+626 application/resource members and a separate config preserving current database,
+paths, retention and model 4ac4e8ee (15 model members unchanged; new classifier load
+passed). [Cutover preparation and rollback](task10/WATCHER_LOCAL_CUTOVER_20261019.md).
+CK3 PID 46920 is running, tracked by old Watcher 35608 with advancing heartbeat.
+No cutover, worker start/stop, active config change or production database access
+performed. Wait for natural exit/capture/processing and establish independent
+launch availability before stopping old operation. Current request authorizes the
+local switch; no repeated generic approval is needed. Historical no-activation
+scope below remains history for earlier implementation tasks.
+
+## Pipeline combined runtime ready for receiving — 2026-10-19
+
+TREK-9 now has authenticated combined intermediate r3, wheel SHA-256
+`b90657074fec7f487a138000eaf55b3a454e3c65ae601abbb57dcd14a873b7f6`.
+Watcher source r2 CMT-256 was received CMT-257 after its config-binding repair;
+Pipeline CLI changes preserve the exact delivered cmd_watch. External handler
+hosting prevents client autostart from defeating independent composition. All 626
+source/wheel/installed payloads match, 453 retained resources unchanged; installed
+normal controls, actual worker identity, genuine accepted-work survival and both
+observer exit records pass. All three launchers exited 0. Source/installed evidence
+and exact reference: [runtime handoff](task10/WATCHER_RUNTIME_HANDOFF.md).
+
+Delivered TREK-9 CMT-258; Watcher received the actual combination CMT-259 with
+no source/API/integration defect. Current component handover is complete.
+Pipeline retains the ordinary-console proof outside the shared developer job
+(bounded procedure supplied); later L&D owns sign-in/recovery/bundle/environment.
+Final wheel still needs reviewed TREK-17 input and L&D's exact final-artifact receipt.
+R2 foundations, earlier failed verification records, C12 and production are preserved.
+
+## Watcher runtime source r2 delivered — 2026-10-19
+
+TREK-18 **CMT-256** delivers exact diagnostics/control source and
+[technical reference](task10/WATCHER_DIAGNOSTICS_HANDOFF.md). Pipeline's early
+foundation received on TREK-9 CMT-248; callable agreement CMT-250. Pipeline CMT-252
+review prompted explicit config-fingerprint mismatch refusal; capture-phase
+snapshots remain deliberately armed with unknown-cause labels, accepted CMT-255.
+Ordinary isolated source checks pass; earlier real failures and recovered transient
+status-write errors are preserved. No injected faults or production operations.
+Pipeline received source in **CMT-257**, built intermediate combined r3 wheel
+`b9065707...` and supplied installed normal verification/explicit composition.
+Watcher authenticated all 626 payload members and consumed installed results
+(TREK-9 delivery **CMT-258**, named Watcher receipt **CMT-259**);
+no integration defect remains identified. Independent ordinary-console/job lifetime
+still needs the bounded observation in Pipeline's reference; no shared-host proof
+is implied. L&D's later startup/manual receipt is not a source
+delivery gate. Frozen r1/r2 and verification are under
+`.codex-tmp/watcher-diagnostics-20261019/`; only cmd_watch was edited by Watcher in CLI.
+
+## Sequencing correction — L&D startup is not started
+
+Owner clarified after the October 19 continuation prompts that only Pipeline
+and Watcher are engaged in this stage. Advisory's instruction to issue all three
+now was incorrect. [Corrected continuation instructions](task10-deliverables/WATCHER_CONTINUATION_COORDINATION.md)
+and launch plan restore Pipeline/Watcher runtime delivery first, L&D startup
+issuance afterward. Pipeline owns explicit diagnostic launch/composition now;
+Watcher owns diagnostics/control. Their component work does not wait for L&D.
+L&D's saved prompt is for the later stage; its eventual receipt is separate from
+the runtime handover. No tracker change, dispatch or implementation in this correction.
+
+## Concrete Watcher-team continuations prepared — 2026-10-19
+
+Owner reports teams have stopped at cross-team requests. Advisory refreshed
+TREK-9/10/18/17/16 and later comments through CMT-247. Use the
+[three continuation prompts](task10-deliverables/WATCHER_CONTINUATION_COORDINATION.md).
+Pipeline CMT-244 already supplies the early APIs; Watcher should consume them and
+implement TREK-18 while L&D resumes TREK-10's Windows launch design/integration.
+Pipeline continues owning wiring/composition and produces intermediate wheels
+without waiting for final model approval. Final acceptance still requires TREK-17.
+
+The launch plan's unsupported multiple-receiver instructions are corrected:
+retain existing single receiver tags, record secondary consumption by named comment.
+This review changes Advisory documents only; no tracker write, dispatch, component
+implementation or runtime action. Producers update their own stale handoff summaries
+on resumption; historical intake/comments are preserved.
+
+## Pipeline early runtime delivery — TREK-9, 2026-10-19
+
+Owner resumed TREK-9. [Shared interface revision 1 / foundation r2](task10/WATCHER_RUNTIME_HANDOFF.md)
+delivers bounded non-starting handler inspection, actual worker identity, bounded
+instance-bound stop, synchronous handler-serve and shared fault/snapshot APIs.
+Exact intermediate wheel `eb7e1cc7...` has 624 source/wheel/installed matches;
+453 retained resource members are unchanged. Installed private Python paths,
+genuine stored reads after caller exit, worker-confirmed stop, synchronous host
+exit 0 and ordinary fault-file rotation pass. Logging ownership check passes.
+Production and retained releases remain untouched; no fault triggers were injected.
+
+TREK-18 now exists; CMT-240/242 intake and CMT-243 Pipeline reply are consumed.
+Earlier absence statements below are history. Watcher owns only cmd_watch edits
+within shared CLI; Pipeline owns other CLI wiring and runtime_logging.py.
+Next: Watcher receives the early APIs on TREK-9 and confirms owning control/observer
+callables; L&D resumes TREK-10 for independent Windows lifetime agreement. Actual
+test handler had kill-on-close job flags, so ordinary caller exit is not proof of
+console/task independence. No breakaway or extra task was introduced. TREK-9 stays
+open for these interfaces, Watcher source receipt, reviewed TREK-17 input and the
+final wheel/consumer receipt. This intermediate wheel is not the final launch artifact.
+
+## Watcher diagnostics issued — TREK-18, 2026-10-19
+
+Owner issued the new diagnostics/graceful-stop assignment. Enrolled TREK-18 after
+protected search; completed operational/source audit and
+[concrete interface requests](task10/WATCHER_DIAGNOSTICS_HANDOFF.md).
+Pipeline early contract is absent; resume TREK-9 (CMT-240) and L&D TREK-10
+(CMT-241) for required interface agreement. No dependent code/build or diagnostic
+delivery is claimed. Watcher resumes implementation after receiving that contract.
+Latest local operational restart receipt is October 17, retained R3; C12/r5 is
+still receiving history. Public current-source probe is unsupported by old R3.
+No production changes, injected failures, sibling dispatch or completed-work reopening.
+Tracker's single-receiver-tag limit is documented; both named receipts remain required.
+
+## Watcher launch plan supersedes deferral — 2026-10-19
+
+Owner requires startup/persistence before launch. Use
+[the consolidated plan](WATCHER_LAUNCH_READINESS_PLAN.md),
+[Pipeline continuation](PIPELINE_WATCHER_LAUNCH_PROMPT.md),
+[Watcher diagnostics/control](WATCHER_DIAGNOSTICS_NEXT_RC_PROMPT.md) and
+[L&D startup implementation](LD_WATCHER_STARTUP_IMPLEMENTATION_PROMPT.md).
+Pipeline delivers shared runtime foundations; Watcher delivers diagnostics and
+graceful stop; L&D integrates scheduled sign-in, bundle/manual and TREK-16 receiving.
+No earlier production release is needed. TREK-17 remains the parallel CK3 1.20
+semantic/release dependency; its latest comments supersede older delivery summaries.
+
+Prompts are ready for Owner issuance. Tracker read only: no new records, dispatch
+or runtime change. Existing producer records resume on issuance; the new Watcher
+implementation gets its own actual ID. The plan specifies delivery/receipt owners,
+partial-interface sequencing and final evidence. Historical sections below retain
+their dates; their post-production startup/diagnostics gate is superseded.
+
+## Task 10 local-folder correction — 2026-10-14
+
+Owner requires application, settings, saved Runs and journals inside the extracted
+folder. C12 with manual r5 delivers this and Open Logs; genuine local setup and
+final payload/manual checks pass. Application/model/dependency bytes unchanged.
+[Current receiving](TASK10_HANDOFF.md) records exact delivery and remaining C12
+external GUI/log-folder checks, C11 shutdown journals and clean-machine condition.
+C11 external installation remains received; Task 10 is not yet Owner-accepted.
+Earlier current pointers below are historical where superseded. Deferred work
+and production/publication boundaries remain unchanged.
+
+## Future Watcher diagnostics and sign-in startup — 2026-10-13
+
+Historical timing below is superseded by the October 19 prelaunch direction above.
+
+The Owner requested a saved [diagnostics implementation prompt](WATCHER_DIAGNOSTICS_NEXT_RC_PROMPT.md)
+for the **next candidate after the current candidate reaches production**.
+It covers independent exit observation, Python fault/exception output, bounded
+thread snapshots and an opt-in Windows dump workflow. Implementation is deferred;
+this adds no current Task 10 acceptance requirement or production change.
+
+The Owner selected **startup when the user signs in**. The accompanying
+[Windows startup assessment](WATCHER_WINDOWS_STARTUP_ASSESSMENT.md) recommends a
+per-user scheduled task, identifies background stop and shared-handler lifetime
+work, and distinguishes job membership from proven termination cause. Startup
+implementation/registration is not performed or dispatched by this assessment.
+No Trekker enrollment was created. Continue the current candidate's existing
+acceptance/cutover first, then issue the saved future assignment.
+
 ## Current Task 10 continuation — C11 / r4, 2026-10-12
 
 Owner removed additional Python/ripgrep upstream verification/downloads; existing

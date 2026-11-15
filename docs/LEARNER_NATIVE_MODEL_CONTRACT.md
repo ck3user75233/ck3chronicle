@@ -1,5 +1,41 @@
 # Native outer-diagnostic model contract
 
+## Fresh release learning — latest Owner clarification, 2026-11-09
+
+New release v73 learns fresh from its explicit genuine input inventory. It imports
+no previous template definitions. The cross-version preservation route added in
+v72 was an engineering extension beyond the same-implementation additive authority;
+it is removed from current source. Existing same-version incremental semantics
+below do not authorize importing templates into a changed-code release. Compare
+the fresh candidate with established evidence, diagnose losses and disclose corpus
+limits; do not suppress regressions by carrying old definitions into the model.
+
+## Present blank fields — 2026-11-09, v72 successor
+
+Owner direction: an established quoted KEY or PARAM may be present with a logical
+NULL value when its native interior is empty or exactly one space. This preserves
+the established type; it does not discover a KEY from empty quotes. An all-blank
+Internal Key label in the reviewed house context remains literal within the opaque
+HOUSE_FULL_ID. Earlier v71 and operational packages are unchanged.
+
+Matcher API **ck3-native-matcher-v4** adds optional `raw_value` to a present NULL
+capture. The capture retains its true `span`, including a zero-width span for the
+empty interior. Its definition declares `constraints.blank_value: "null"`, with
+literal single-quote boundaries, nonoptional KEY/PARAM and empty prefix/suffix.
+Nonblank captures retain string `value` without raw_value. Optional absence retains
+NULL value, no span, `present: false` and no raw_value. Shared matching keeps raw
+text internally for exact boundary/selection checks; the public result exposes the
+logical NULL and its raw spelling separately.
+
+The accompanying application binder validates raw bytes, and error-contract-v2
+retains raw_value for rendering and identity. Old matcher-v3 packages still produce
+error-contract-v1 definitions; v1 remains readable. This is a new immutable candidate
+interface, not permission to activate it or rewrite old Runs. See the
+[current status, genuine checks and receiving obligations](LEARNER_OWNER_FOLLOWUPS_20261108.md#v72-continuation-authorized--9-november-latest-owner-instruction).
+The genuine empty PARAM branch passes binding/rendering; the bounded evidence has
+no genuine single-space or established blank-KEY witness. Those branches are not
+claimed empirically verified.
+
 ## Formatted literal equivalence — 2026-10-04, v57 candidate
 
 An experimental literal part may declare `literal_format` and `format_pattern`

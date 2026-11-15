@@ -29,7 +29,7 @@ def evaluate(log, bundle):
         raise ValueError('published model evaluation requires its runtime package')
     if model['algorithm'].get('learner_identity') != context.manifest['learner_identity']:
         raise ValueError('candidate learner differs from selected distribution')
-    parser = load_parser(reference_from_manifest(Path(__file__).parent / 'parsers/v1_8/manifest.json'))
+    parser = load_parser(reference_from_manifest(Path(__file__).parent / 'parsers/v1_9/manifest.json'))
     if any(model['parser'][k] != parser.reference.to_dict()[k] for k in ('sha256','version')):
         raise ValueError('candidate parser differs from selected distribution')
     digest = sha256_file(log)

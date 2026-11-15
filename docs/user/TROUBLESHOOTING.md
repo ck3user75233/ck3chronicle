@@ -1,8 +1,22 @@
 # Troubleshooting
 
+For background startup, begin with `Startup.cmd status` and the
+[startup guide](WINDOWS_STARTUP.md). Scheduler Running is not proof of progress.
+After an intentional stop, use Start explicitly; enabling sign-in does not undo
+the stop. On registration denial preserve the exact OS error and partial state;
+do not elevate or create duplicate tasks. Recovery is bounded to two retries.
+
 Start with the command's findings, exit code and selected configuration. Keep
 the exact database path returned by setup. The checks below help distinguish
 configuration problems from incomplete evidence or valid empty results.
+
+## Find the journals
+
+Double-click **Open-Logs.cmd** in your extracted application folder. Explorer
+opens the runtime folder; `watch` holds Watcher lifecycle events and `logging`
+holds command journals and per-database handler journals. Include both folders
+when reporting a shutdown problem. For separate settings use
+`.\Open-Logs.cmd --config 'FULL PATH'`; `--no-open` prints the paths.
 
 ## Setup and launch
 
@@ -10,7 +24,7 @@ configuration problems from incomplete evidence or valid empty results.
 |---|---|
 | Doctor exits 2 after setup | Read each finding. Read-only write-access checks normally remain unverified; errors about required paths or models need their stated correction. |
 | A CK3 folder needs attention | Check its full path and purpose. Game and logs directories must exist; optional mod/crash locations can produce warnings. Recheck edited paths before saving. |
-| A command uses different settings | Pass the same `--config PATH` before the application subcommand. Omission selects `%LOCALAPPDATA%\ck3chronicle\paths.toml`. |
+| A command uses different settings | Pass the same `--config PATH` before the application subcommand. Bundle-launcher omission selects `<bundle>/settings/paths.toml`. |
 | Setup reports an active runtime | Stop that setup's watcher with Ctrl+C, wait, then use `runtime-stop`. Reports and ingest can start the handler again. |
 | The watcher is quiet | It normally waits quietly for the configured CK3 process. Inspect its heartbeat and execution log; start CK3 in the usual way. |
 | Ctrl+C fails to return | Keep the logs and avoid changing that runtime's settings. Seek help with the command, configuration path and relevant events. |

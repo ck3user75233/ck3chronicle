@@ -10,8 +10,8 @@ different effects. All path operands resolve from the invocation directory.
 Explicit output/log/state roots keep operations independent of runtime settings.
 
 ```powershell
-$package = '2b12932103f3a3111a4e1880'
-$release = '2ec4b671428a75de65c0ccd614b3bf15e04fdb83444689821d71864c2caaf485'
+$package = 'af67c265afaa6deda0cce90c'
+$release = '697b0a71c9f84e2a95ad65831354cbce84d1acb7335024b73b9ce02c5806239b'
 $logs = 'D:\LearnerWork\journals'
 $candidate = 'D:\LearnerWork\candidates\<returned candidate directory>'
 $inputLog = 'D:\ProtectedInputs\error.log'
@@ -67,7 +67,7 @@ installation's interpreter. In the Windows bundle, use the private interpreter:
 ```powershell
 # Run in your extracted bundle folder. These are user-chosen example paths.
 $python = (Resolve-Path '.\runtime\python.exe').Path
-$learner = '2ec4b671428a75de65c0ccd614b3bf15e04fdb83444689821d71864c2caaf485'
+$learner = '697b0a71c9f84e2a95ad65831354cbce84d1acb7335024b73b9ce02c5806239b'
 & $python -I -B -m template_learning.learner_loader list --log-dir 'D:\CK3Work\journals'
 ```
 

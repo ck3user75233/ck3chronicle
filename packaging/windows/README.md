@@ -1,5 +1,11 @@
 # Windows outer distribution
 
+Managed startup source is `startup.py` with the JSON-only `scheduler.ps1` adapter.
+Ship both through authenticated `gui_files` inputs. `Startup.cmd` invokes the
+private interpreter synchronously; scheduled actions use pythonw and capture child
+output through the application's runtime_logging owner. Design, exact task XML,
+installed evidence and access limits: [startup handoff](../../docs/task10/WINDOWS_STARTUP_HANDOFF.md).
+
 Owner: Launch & Distribution, Task 10B / TREK-10. Pipeline supplies the wheel;
 this directory never rebuilds it or writes application configuration itself.
 
@@ -7,11 +13,18 @@ this directory never rebuilds it or writes application configuration itself.
 offline with the development Python. The plan pins every runtime file, wheel,
 tool, launcher, document and notice with SHA-256. It installs wheel payloads using
 the purelib/data scheme, verifies RECORD, records all installed member hashes,
-generates seven CMD entry points, inventories the completed folder and writes a ZIP
+generates nine CMD entry points, inventories the completed folder and writes a ZIP
 and separate receipt. Existing candidate folders/archives are never replaced.
 
 The current recipe targets Windows x64 CPython 3.12. Runtime input is an explicit
 clean runtime inventory (no site-packages, developer tools or user settings).
+
+Owner-directed alpha trimming (12 November): assembly excludes CPython's IDLE
+editor, Turtle demonstration application and nine named native test fixtures.
+The exact exclusion lists live in build.py; excluded input hashes are recorded
+in the output manifest. Existing retained ZIPs and runtime inputs remain intact.
+This does not exclude ordinary stdlib modules merely because they were unobserved;
+their dependency questions are separate from the first-party code review.
 `python312._pth` restricts imports for launchers and application-spawned children.
 The shipped runtime supplies stdlib/native DLLs; chardet is installed from its
 received cp312 wheel. No user pip, Python, Git or download step is required.
@@ -23,8 +36,8 @@ and included notices. Additional upstream verification, comparison downloads and
 remote binary correspondence are outside Task 10. The retained acquisition script
 and older acquisition instructions are historical; do not run them for this work.
 Continue local bundle inventory/hashes and installed-product receiving. These
-identify the actual delivery and its operation. Current assembly uses the received
-0.0.3 wheel and the complete corrected r4 manual; exact pins are in the handoff.
+identify the actual delivery and its operation. Assembly uses the received
+0.0.3 wheel and the complete corrected manual; exact pins are in the handoff.
 
 `Setup.cmd` opens the Windows Forms wizard through the bundled `pythonw.exe`.
 `Setup.ps1` owns presentation; `setup_gui_backend.py` passes JSON requests to
@@ -48,3 +61,10 @@ For a documentation freeze, refresh the issued Docs record, agree exact content,
 pin every document hash in a new plan, then build a new labelled archive. Keep
 earlier candidates and receipts. Verify the completed archive again; never edit
 an already delivered bundle or compete for Docs' source files.
+
+Owner correction, 2026-10-14: application, settings and data stay within the
+extracted folder. Bundle launchers supply settings/paths.toml and first-use data/
+through existing application APIs. Verify permits generated state only in these
+two reserved trees. Open-Logs.cmd and setup expose configured journal locations.
+Place-And-Verify.ps1 now operates in place, with receipts under data/acceptance;
+it has no copy destination. Old received test kits retain their historical bytes.

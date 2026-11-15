@@ -1,5 +1,28 @@
 # Approved Error Contract specification
 
+## Owner-directed present NULL values — 2026-11-09
+
+The Owner distinguishes a present blank slot from an absent optional slot. For an
+established single-quoted KEY/PARAM field whose definition declares blank semantics,
+an empty or exactly one-space interior may have logical NULL. Preserve the slot's
+type and exact native spelling; do not convert artifact display names from PARAM
+to KEY. Do not create a field where the established formulation is wholly literal.
+
+The v72 receiving implementation introduces **error-contract-v2**, paired with
+matcher-v4. Present NULL bindings carry `raw_value` (empty string or one space),
+`present: true` and their actual source span. Nonblank bindings are unchanged.
+Absent optional bindings remain NULL with `present: false` and no raw_value/span.
+The renderer uses raw_value; identity retains it so distinct native spellings do
+not lose reconstruction fidelity. The definition's constraint authorizes this state.
+
+The reader supports v1 and v2. Materializing an old matcher-v3 package still yields
+v1 definitions and unchanged identity data. No database schema reset, historical
+rewrite or automatic migration is required. The application binder, preparation,
+renderer and Reporting query/NULL presentation changes must accompany the new
+candidate package; installing its model into the old application alone is not a
+verified receiving combination. Pipeline records technical receipt and Reporting
+records named consumption on TREK-17. [Current evidence and limits](LEARNER_OWNER_FOLLOWUPS_20261108.md#receiving-interface-available-before-final-packaging).
+
 ## Stored rendering provenance interface — 2026-10-04
 
 `pipeline.contracts.render_segments(definition, values)` exposes the same stored

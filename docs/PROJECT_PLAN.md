@@ -1,5 +1,119 @@
 # Named capability-milestone plan
 
+## Alpha cleanup oversight — 13 November 2026
+
+Current plan: [actions, ownership, evidence and next team prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md).
+TREK-21 resumed. Combined wheel CMT-425 was received CMT-430; r2 is blocked by
+its payload/copy-path defect, not missing initial component integration. Natural
+session CMT-460/461 and review trim CMT-464 remain bounded evidence. Next: Owner
+resumes Pipeline TREK-9 for the authorized source checkpoint/synchronization and
+one mechanical dependency map; component interpretation and cleaned wheel/ZIP
+follow. Exact final installed acceptance remains TREK-16. Deferred .codex-tmp
+space reclamation reuses that map after cleanup and requires exact-manifest Owner
+approval before deletion. Earlier dated waiting statements are historical.
+
+
+## Fresh-machine distribution r2 — 11 November 2026
+
+Owner requested the complete ZIP and actual shipping instructions for a fresh
+machine. Current artifact: `.ck3chronicle/retained-releases/windows-v74-20261111-r2/ck3chronicle-v74-win-x64-r2.zip`; 21,542,435 bytes;
+SHA-256 `d573147cbbfbeb031d65a0c499502e6c58ab98df5660085d1c4825892245db2f`. Manual `manual-20261111-v74-r2` adds a plain-text
+START-HERE guide covering fresh installation, setup, startup and first report.
+The package contains 1,611 payloads and 28 manual inputs; no settings, databases
+or test evidence. Application, launchers, runtime, tools, models and notices are
+byte-identical to the received r1 payload, so its genuine runtime evidence carries
+forward. Archive/member/link checks and shipped Verify/setup-help/report-help pass.
+
+This revision changes documentation only. The Owner will install r2 on a fresh
+machine; TREK-16 receives those actual observations. Use its included START-HERE.txt
+and normal Startup.cmd controls there, not the prior machine-specific test helper.
+No fresh-machine success or automatic-start observation is claimed in advance.
+Earlier r1 artifacts, hashes and evidence remain preserved below.
+
+
+## v74 Windows package delivered and locally received — 11 November 2026
+
+L&D TREK-10/11 completes the final folder-local Windows package and manual:
+ZIP SHA-256 `e8f8610270454b3a50984c3f04412032ba6ac58758c9e89c0752174437971104`,
+21,529,931 bytes, 1,610 payloads; manual `manual-20261111-v74-r1` with 27 inputs.
+The exact Pipeline CMT-425 wheel is unchanged. Setup-mode GUI/text selection,
+CMT-393 supported-launcher status recovery and CMT-421 report documentation are
+integrated. Installed genuine reports reconcile 8,854 records / 110,406
+occurrences / 12 present-NULL PARAMs / four native emissions; complete file/mod
+inventories and the 12/44,199 syntax witness pass. Setup/repeat preserves config
+and database bytes. Direct normal wrappers pass stop/restart, surviving services
+and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
+
+Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
+TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
+actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
+or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
+direct wrappers do not establish those observations. The exact ordinary-user
+environment and procedure are prepared, with no tasks/workers started for it.
+Owner was asked to execute the existing scheduled route. No production change,
+activation, publication, synthetic/fault testing or final Owner acceptance.
+
+[Current package and remaining acceptance](task10/LD_V74_PACKAGE_HANDOFF.md).
+Earlier dated waiting/next-actor entries below remain history where superseded.
+
+
+## Stored-data reporting continuation — 2026-11-11
+
+Reports consume the definitions, template structure and slot values stored in
+SQLite through the public handler. Use the corrected
+[Reporting assignment and launch sequence](TASK10_LAUNCH_COMPLETION_20261107.md).
+Pipeline's receiving application and genuine v74 Runs are available on CMT-405;
+Reporting delivers the remaining report/query source for final application packaging.
+
+## v74 development delivered; receiving next — 2026-11-10
+
+TREK-17 CMT-383 delivers v74 af67c265afaa6deda0cce90c. Use the
+[updated dispatch/prompts](TASK10_LAUNCH_COMPLETION_20261107.md#current-dispatch-and-v74-receiving--10-november-2026):
+Pipeline receives the actual matcher-v4/error-contract-v2 application combination,
+Watcher delivers early-playset/exit capture, Reporting consumes stored diagnostics,
+then L&D receives one final package/manual and actual Windows startup evidence.
+No further model study or older-version restoration gate; recent-only scope applies.
+Production activation and final acceptance are not implied by model delivery.
+
+## Launch completion direction — 2026-11-07
+
+Use [the current team deliverables and sequence](TASK10_LAUNCH_COMPLETION_20261107.md).
+Owner retains TREK-17's reviewed CK3 1.20 refresh as a release prerequisite and
+requests a bounded recent-shard review. Put periodic snapshots/concatenation on
+hold; Watcher should preserve the playset early and capture error.log once at exit,
+retaining health/stop/startup work. Reporting reads stored definitions and values.
+Pipeline setup CMT-263 and L&D real scheduled-route acceptance proceed alongside
+model/capture work. This supersedes conflicting snapshot/research directions below;
+implementation continuations are prepared, with no live switch or publication.
+
+## Prelaunch Watcher reliability — Owner direction 2026-10-19
+
+Reliable Watcher sign-in startup, persistence, diagnostics and graceful background
+control must reach the final candidate **before launch/Task 10 acceptance**.
+The earlier “current candidate production first” prerequisite is superseded.
+Follow [the launch sequence and Trekker handoffs](WATCHER_LAUNCH_READINESS_PLAN.md):
+Pipeline foundations on TREK-9 and a new issued Watcher implementation, then L&D
+startup/bundle/manual on TREK-10/11 and integrated acceptance on TREK-16.
+Use the linked concrete team prompts; early interface planning can overlap.
+
+TREK-17's reviewed CK3 1.20 refresh remains a parallel final-bundle prerequisite;
+later experimental builds are not approved replacements. C12/r5 is received local
+history, not delivery of these additions. Existing external/clean-machine/stop
+evidence limits remain visible in TASK10_HANDOFF. This is a planning update,
+not implementation dispatch, tracker enrollment, production activation or publication.
+
+## Task 10 local-folder correction — 2026-10-14
+
+Owner requires application, settings, saved Runs and journals inside the extracted
+folder. C12 with manual r5 delivers this and Open Logs; genuine local setup and
+final payload/manual checks pass. Application/model/dependency bytes unchanged.
+[Current receiving](TASK10_HANDOFF.md) records exact delivery and remaining C12
+external GUI/log-folder checks, C11 shutdown journals and clean-machine condition.
+C11 external installation remains received; Task 10 is not yet Owner-accepted.
+Earlier current pointers below are historical where superseded. Deferred work
+and production/publication boundaries remain unchanged.
+
 ## Current Task 10 continuation — C11 / r4, 2026-10-12
 
 Owner removed additional Python/ripgrep upstream verification/downloads; existing

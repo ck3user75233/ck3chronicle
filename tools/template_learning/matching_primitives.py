@@ -110,7 +110,7 @@ def path_piece_ranges(pieces):
             kind, text = pieces[j]
             if kind != "token":
                 break
-            if text == "/":
+            if text in {"/", "\\"}:
                 separators += 1
                 previous_segment = False
             elif not punctuation_piece(kind, text) or text in {".", ".."}:
@@ -129,30 +129,30 @@ def path_piece_ranges(pieces):
 
 def filename_shape(text):
     """Dotted filename shape; needs suffix evidence or explicit file context."""
-    return re.fullmatch(r"[^/\s:]+\.[A-Za-z][A-Za-z0-9_-]*", text) is not None
+    return re.fullmatch(r"[^/\s:]*\.[A-Za-z][A-Za-z0-9_-]*", text) is not None
 
 
 def filename_sequence(pieces):
     return bool(pieces) and pieces[-1][0] == "token" and filename_shape(pieces[-1][1]) and all(
         kind == "gap" and text and not text.strip(" ")
-        or kind == "token" and (not punctuation_piece(kind, text) or text in {"/", ".", ".."})
+        or kind == "token" and (not punctuation_piece(kind, text) or text in {"/", "\\", ".", ".."})
         for kind, text in pieces)
 
 
-def filename_field_end(pieces, start):
+def filename_field_end(pieces, start, *, minimum_end=0, stop=None):
     """First complete filename in an explicitly introduced file field.
 
     Spaces may occur inside a filename. Delimiters, line breaks and labels
     terminate this scan; it never consumes the remainder of a diagnostic line.
     """
-    for end in range(start, len(pieces)):
+    for end in range(start, len(pieces) if stop is None else stop):
         kind, text = pieces[end]
         if kind == "gap":
             if text.strip(" "):
                 return None
-        elif punctuation_piece(kind, text) and text not in {"/", ".", ".."}:
+        elif punctuation_piece(kind, text) and text not in {"/", "\\", ".", ".."}:
             return None
-        elif filename_shape(text) and not (end + 1 < len(pieces) and pieces[end + 1] == ("token", "/")):
+        elif end + 1 >= minimum_end and filename_shape(text) and not (end + 1 < len(pieces) and pieces[end + 1] in (("token", "/"), ("token", "\\"))):
             return end + 1
     return None
 
@@ -183,7 +183,7 @@ def _matching_plan(material):
     if any(p["kind"] == "slot" and p["type"] not in SLOT_TYPES for p in result):
         raise MatcherDeclarationError("unsupported slot type")
     allowed = {"parser_boundaries", "literal_punctuation", "literal_guidance", "single_token", "key_joiners",
-               "location_value", "numeric_text", "line_reference", "balanced_pairs", "declared_field", "full_id", "parameter_structure"}
+               "location_value", "numeric_text", "line_reference", "balanced_pairs", "declared_field", "full_id", "parameter_structure", "blank_value"}
     if any(set(p["constraints"]) - allowed for p in result if p["kind"] == "slot"):
         raise MatcherDeclarationError("unsupported slot constraint")
     return result
@@ -270,26 +270,129 @@ class Rules:
         self.path_value_cue = re.compile(cues['path_value_context_pattern'])
         self.file_value_cue = re.compile(cues['filename_context_pattern'],flags)
         self.filename_suffixes = frozenset(cues['filename_suffixes'])
+        self.line_reference_cue = re.compile(cues['line_reference_pattern'], flags)
+        self.game_directory_prefixes = frozenset(p.casefold() for p in cues['game_directory_prefixes'])
+        self.game_directory_tree = {}
+        for path in cues['game_directory_paths']:
+            branch = self.game_directory_tree
+            for component in path.replace('\\', '/').strip('/').split('/'):
+                branch = branch.setdefault(component.casefold(), {})
+        self.diagnostic_phrases = tuple(declarations['diagnostic_phrase_literals']['phrases'])
 
+    def directory_prefix_length(self, text):
+        """Longest complete crawled hierarchy prefix, preserving native offsets."""
+        normalized = text.replace('\\', '/')
+        if '/' not in normalized:
+            return 0
+        offset = len(normalized) - len(normalized.lstrip('/'))
+        branch = self.game_directory_tree
+        matched = 0
+        for component in normalized[offset:].split('/'):
+            child = branch.get(component.casefold())
+            if child is None:
+                break
+            offset += len(component)
+            matched = offset
+            branch = child
+            offset += 1
+        return matched
+
+    def known_directory_path(self, pieces):
+        """Slash-connected paths may be relative; bare directory words do not qualify."""
+        return bool(self.directory_prefix_length(''.join(value for _, value in pieces)))
+
+    @lru_cache(maxsize=16384)
+    def diagnostic_piece_ranges(self, pieces):
+        offsets, cursor = {0: 0}, 0
+        for i, (_, text) in enumerate(pieces, 1):
+            cursor += len(text)
+            offsets[cursor] = i
+        return tuple((offsets[a], offsets[b]) for a, b in guided_ranges(pieces, self.diagnostic_phrases))
+
+    def unquoted_directory_end(self, pieces, start):
+        """Bound the emitted value before diagnostic wording, labels or delimiters."""
+        phrase_starts = {a for a, _ in self.diagnostic_piece_ranges(tuple(pieces))}
+        end = start
+        while end < len(pieces):
+            if end in phrase_starts:
+                break
+            kind, text = pieces[end]
+            if kind == 'gap':
+                if '\r' in text or '\n' in text:
+                    break
+                following = ''.join(v for _, v in pieces[end + 1:end + 8])
+                if re.match(r'(?i)(?:line|lines)[ \t]*:?[ \t]+[0-9]', following):
+                    break
+            elif text in {"'", '"', ':', ',', ';', '(', ')', '[', ']', '{', '}'}:
+                break
+            end += 1
+        while end > start and pieces[end - 1][0] == 'gap':
+            end -= 1
+        return end
+
+    @lru_cache(maxsize=16384)
+    def quoted_path_ranges(self, pieces):
+        """Recognized path ownership never includes protected diagnostic wording."""
+        result = {}
+        phrase_starts = {a for a, _ in self.diagnostic_piece_ranges(tuple(pieces))}
+        for quote in ("'", '"'):
+            ranges, _ = quoted_piece_ranges(pieces, quote, allow_punctuated_close=True)
+            for start, stop in ranges:
+                end = min((a for a in phrase_starts if start < a < stop - 1), default=stop - 1)
+                while end > start + 1 and pieces[end - 1][0] == 'gap':
+                    end -= 1
+                interior = pieces[start + 1:end]
+                if not interior:
+                    continue
+                known = self.known_directory_path(interior)
+                structural = filename_sequence(interior) and any(
+                    piece in (("token", "/"), ("token", "\\")) for piece in interior)
+                if known or structural:
+                    result[start + 1] = end
+        return result
 
     @lru_cache(maxsize=16384)
     def location_piece_ranges(self, pieces):
         """Find paths, bare filenames and separate line fields in original pieces."""
         paths = dict(path_piece_ranges(pieces))
+        quoted_paths = self.quoted_path_ranges(pieces)
         result, before, i = ([], '', 0)
         while i < len(pieces):
+            if i in quoted_paths:
+                end = quoted_paths[i]
+                result.append((i, end))
+                before += ''.join(t for _, t in pieces[i:end])
+                i = end
+                continue
             end = paths.get(i, i + 1)
             kind, text = pieces[i]
             is_path = i in paths
             ordinary = kind == 'token' and (not punctuation_piece(kind, text))
-            file_end = filename_field_end(pieces, i) if ordinary and self.file_value_cue.search(before) else None
+            known_path = is_path and self.known_directory_path(pieces[i:end])
+            field_limit = self.unquoted_directory_end(pieces, i) if (known_path or ordinary and self.file_value_cue.search(before)) else end
+            prefix_chars = self.directory_prefix_length(''.join(v for _, v in pieces[i:field_limit])) if known_path else 0
+            minimum_end, cursor = i, 0
+            while minimum_end < field_limit and cursor < prefix_chars:
+                cursor += len(pieces[minimum_end][1])
+                minimum_end += 1
+            file_end = filename_field_end(pieces, i, minimum_end=minimum_end, stop=field_limit) if (ordinary and self.file_value_cue.search(before) or known_path) else None
             if file_end is not None:
                 end = file_end
+            elif known_path:
+                end = field_limit
             final = pieces[end - 1][1]
             filename = filename_sequence(pieces[i:end])
             line_index = line_after_filename(pieces, end) if filename else None
             known_suffix = filename and any((final.casefold().endswith(ext) for ext in self.filename_suffixes))
-            recognized = file_end is not None or known_suffix or line_index is not None or (is_path and (self.location_cue.search(before) or self.path_value_cue.search(before) or filename)) or (not is_path and ordinary and self.location_cue.search(before))
+            source_line = (ordinary and re.fullmatch(LINE_REFERENCE, text) is not None
+                           and self.line_reference_cue.search(before) is not None)
+            # A labelled multiword origin with no recognized filename/path
+            # (genuine example: "effect console command") must not turn only
+            # its first word into a LOCATOR. Preserve it for ordinary inference.
+            partial_file_word = (ordinary and self.file_value_cue.search(before)
+                                 and not is_path and file_end is None
+                                 and field_limit > end)
+            recognized = known_path or source_line or file_end is not None or known_suffix or line_index is not None or (is_path and (self.location_cue.search(before) or self.path_value_cue.search(before) or filename)) or (not is_path and ordinary and self.location_cue.search(before) and not partial_file_word)
             # Section markers can introduce the explicit unavailable value.
             # Do not capture the nested "file" label in Script location: file:.
             if (ordinary and text == 'Unknown'
@@ -395,6 +498,10 @@ class Rules:
                     ends = key_capture_ends(pieces, tuple(c['key_joiners'])).get(a, ())
                 else:
                     ends = boundaries[bisect_right(boundaries, a):]
+                if c.get('blank_value') == 'null':
+                    # Quoted slot is present even with an empty or one-space interior.
+                    ends = tuple(sorted(set(ends) | {a + len(raw) for raw in ('', ' ')
+                        if text.startswith(raw, a) and a + len(raw) in boundary_set}))
                 forbidden = guides[tuple(c.get('literal_guidance', ()))]
                 if c.get('literal_punctuation'):
                     forbidden = (*forbidden, *punctuation)
@@ -571,7 +678,23 @@ class Rules:
         if template['construction_id'] != (construction['id'] if construction else None):
             return False
         structures = [v[1] for _, v in sorted(self.parameter_piece_ranges(record.pieces, record.source_family).items())]
-        return template['parameter_structures'] == structures
+        return self.compatible_structures(template, structures)
+
+    @staticmethod
+    def compatible_structures(template, actual):
+        """A blank declared quote can lack its nonempty recognition signature.
+
+        Full matching still requires that exact field to be blank; a nonblank
+        value without the declaration's boundary match cannot pass this gate.
+        """
+        nullable={p['constraints']['parameter_structure']['definition'] for p in template['parts']
+                  if p.get('kind')=='slot' and p['constraints'].get('blank_value')=='null'
+                  and p['constraints'].get('parameter_structure')}
+        cursor=0
+        for expected in template['parameter_structures']:
+            if cursor<len(actual) and actual[cursor]==expected:cursor+=1
+            elif expected not in nullable:return False
+        return cursor==len(actual)
 
     def match_record(self, template, record, *, capture_ambiguities=None):
         if not self.applies_to_record(template, record):
@@ -601,7 +724,7 @@ class Rules:
                     if pattern['status'] == 'unresolved':
                         continue
                     structures = [v[1] for _, v in sorted(self.parameter_piece_ranges(tuple(map(tuple, context[name]['pieces'])), record.source_family).items())]
-                    if pattern['parameter_structures'] != structures:
+                    if not self.compatible_structures(pattern, structures):
                         continue
                     result = self.analyze_match_pattern(pattern['parts'], context[name]['text'], pieces=context[name]['pieces'], witness_limit=None)
                     if result['count']:

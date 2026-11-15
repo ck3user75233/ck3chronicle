@@ -1,3 +1,90 @@
+## Fresh-machine distribution r2 — 11 November 2026
+
+Owner requested the complete ZIP and actual shipping instructions for a fresh
+machine. Current artifact: `.ck3chronicle/retained-releases/windows-v74-20261111-r2/ck3chronicle-v74-win-x64-r2.zip`; 21,542,435 bytes;
+SHA-256 `d573147cbbfbeb031d65a0c499502e6c58ab98df5660085d1c4825892245db2f`. Manual `manual-20261111-v74-r2` adds a plain-text
+START-HERE guide covering fresh installation, setup, startup and first report.
+The package contains 1,611 payloads and 28 manual inputs; no settings, databases
+or test evidence. Application, launchers, runtime, tools, models and notices are
+byte-identical to the received r1 payload, so its genuine runtime evidence carries
+forward. Archive/member/link checks and shipped Verify/setup-help/report-help pass.
+
+This revision changes documentation only. The Owner will install r2 on a fresh
+machine; TREK-16 receives those actual observations. Use its included START-HERE.txt
+and normal Startup.cmd controls there, not the prior machine-specific test helper.
+No fresh-machine success or automatic-start observation is claimed in advance.
+Earlier r1 artifacts, hashes and evidence remain preserved below.
+
+## v74 Windows package delivered and locally received — 11 November 2026
+
+L&D TREK-10/11 completes the final folder-local Windows package and manual:
+ZIP SHA-256 `e8f8610270454b3a50984c3f04412032ba6ac58758c9e89c0752174437971104`,
+21,529,931 bytes, 1,610 payloads; manual `manual-20261111-v74-r1` with 27 inputs.
+The exact Pipeline CMT-425 wheel is unchanged. Setup-mode GUI/text selection,
+CMT-393 supported-launcher status recovery and CMT-421 report documentation are
+integrated. Installed genuine reports reconcile 8,854 records / 110,406
+occurrences / 12 present-NULL PARAMs / four native emissions; complete file/mod
+inventories and the 12/44,199 syntax witness pass. Setup/repeat preserves config
+and database bytes. Direct normal wrappers pass stop/restart, surviving services
+and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
+
+Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
+TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
+actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
+or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
+direct wrappers do not establish those observations. The exact ordinary-user
+environment and procedure are prepared, with no tasks/workers started for it.
+Owner was asked to execute the existing scheduled route. No production change,
+activation, publication, synthetic/fault testing or final Owner acceptance.
+
+[Current distribution handoff](LD_V74_PACKAGE_HANDOFF.md).
+Earlier dated waiting/next-actor entries below remain history where superseded.
+
+## L&D startup continuation — C13-r3, 2026-10-19
+
+Owner issued startup implementation; TREK-10/11/16 are in progress for this new
+scope. Delivered intermediate C13-r3 ZIP d742ab13..., 1,516 files, combined runtime
+r3 b9065707 and exact 19-input r6 manual. Source/member/manual/link checks pass.
+Installed ordinary wrappers, progress, graceful stops, handler/observer survival,
+genuine stored reads and both observer exits pass; all disposable workers stopped.
+Three task XML definitions validate through Windows COM. Actual registration fails
+0x80070003 in the sandbox; scheduled/session/job independence and controls remain
+unverified. Pipeline setup-mode input is specifically requested on TREK-9 CMT-263;
+L&D received its intermediate wheel CMT-265 and Watcher usage CMT-266.
+Reviewed TREK-17 input, actual managed route/GUI/clean-machine and genuine final
+lifecycle acceptance remain open. C11/C12 and separate local-cutover work preserved.
+No production, dependency download or Git action. Exact current pins, source,
+verification matrix and bounded ordinary-session procedure: [startup handoff](WINDOWS_STARTUP_HANDOFF.md).
+
+---
+
+# External C11 placement received — 2026-10-14
+
+Owner-run receipts establish successful C11 placement and bounded installed checks
+on the other Windows machine. Exact manifest, model and application fingerprint
+match; runtime/imports/resources and handler use the external bundle and isolated
+test config. [Receiving and preserved input](../TASK10_HANDOFF.md#owner-run-external-installation-received--2026-10-14).
+Owner confirms some development tools were already installed, so clean-machine
+acceptance remains unverified. Foreground Ctrl+C produced a batch termination
+prompt and exit 255; later explicit handler stop returned 0. Existing journals
+and command evidence are requested for diagnosis before claiming graceful stopping.
+These remaining observations stay on TREK-16; no established bundle/code defect
+or rebuild requirement is inferred. TREK-10 producer scope remains completed.
+
+# Owner transfer prepared — 2026-10-13
+
+Owner chose a clean Windows machine or VM. C11 and manual r4 remain the exact
+received product; no rebuild or repeated runtime checks. The
+[single transfer ZIP](../../.codex-tmp/task10c/resume-20261013/ck3chronicle-C11-clean-windows-test-kit.zip)
+packages the unchanged prepared transfer directory and helpers. SHA-256
+`267f3563c3af3d1fbc2747b4e2486ad3be6d419b9a852a45f211add912ac47c7`;
+20,941,002 bytes. All 1,512 transfer members authenticate against their existing
+source bytes; original C11/archive/manual pins below also authenticate.
+See [Owner steps and remaining closure](../TASK10_HANDOFF.md#owner-test-handoff--2026-10-13).
+TREK-10 stays completed; actual external/clean-Windows/console observations remain
+TREK-16. Existing separate CMT-193 delivery and CMT-194 receipt are not replayed.
+
 # Current distribution: C11 assembled and locally received — 2026-10-12
 
 Owner direction **2026-10-12** removes additional upstream Python/ripgrep

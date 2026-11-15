@@ -1,0 +1,140 @@
+{
+  "scope": {},
+  "refinement": {
+    "selectors": [
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "Unexpected token: =,"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "Malformed token: {,"
+        }
+      },
+      {
+        "source_families": [
+          "jomini_script_system.cpp"
+        ],
+        "message": {
+          "contains": "Trigger is simple assign, but used a symbol other than '=' in the middle"
+        }
+      },
+      {
+        "source_families": [
+          "localization_reader.cpp"
+        ],
+        "message": {
+          "contains": "Unexpected localization token 's'"
+        }
+      },
+      {
+        "source_families": [
+          "localization_reader.cpp"
+        ],
+        "message": {
+          "contains": "Unexpected localization token ','"
+        }
+      },
+      {
+        "source_families": [
+          "localization_reader.cpp"
+        ],
+        "message": {
+          "contains": "Missing quoted string value for key"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_data_localize.cpp"
+        ],
+        "message": {
+          "contains": "Unterminated '$'"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_data_localize.cpp"
+        ],
+        "message": {
+          "contains": "is missing required quote-escaping"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_data_statementparser.cpp"
+        ],
+        "message": {
+          "contains": "Unexpected characters found at end of Statement"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "Unexpected token:"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "Unexpected equals token:"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "Failed to read key reference: : ,"
+        }
+      },
+      {
+        "source_families": [
+          "lexer.cpp"
+        ],
+        "message": {
+          "contains": "expected { after"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "expected { after"
+        }
+      },
+      {
+        "source_families": [
+          "lexer.cpp"
+        ],
+        "message": {
+          "contains": "Backslash followed by neither quote nor backslash"
+        }
+      },
+      {
+        "source_families": [
+          "pdx_persistent_reader.cpp"
+        ],
+        "message": {
+          "contains": "Invalid date string due to:"
+        }
+      }
+    ]
+  },
+  "analytics": {
+    "history": false,
+    "include_absent": false
+  },
+  "purpose": "Explicit source-family and stored-message syntax conditions."
+}

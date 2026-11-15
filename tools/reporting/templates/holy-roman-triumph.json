@@ -1,0 +1,11 @@
+{
+  "latest": 1,
+  "top_diagnostics": 5,
+  "top_mods": 3,
+  "top_files": 20,
+  "top_syntax": 5,
+  "mods": [
+    {"stable_id": "steam_workshop:3816880939", "symbol_prefix": "HRT_"}
+  ],
+  "files": []
+}

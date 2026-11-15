@@ -10,7 +10,7 @@ import sys
 import types
 
 SCHEMA = 'ck3chronicle.native-matcher-package'
-API_VERSION = 'ck3-native-matcher-v3'
+API_VERSION = 'ck3-native-matcher-v4'
 MODULES = ('full_ids', 'continuations', 'assignment', 'location_sequences', 'formatted_literals', 'matching_primitives',
            'matching_validation', 'native_matching', 'parser')
 RUNTIME_FILES = tuple(name + '.py' for name in MODULES if name != 'parser') + ('matcher_loader.py',)
@@ -106,7 +106,7 @@ def load_package(folder, *, expected_manifest_sha256):
         if (reference != manifest['parser'] or reference != model['parser'] or
             reference['artifact'] != 'parser.py' or reference['sha256'] != manifest['hashes']['parser.py']):
             raise PackageIntegrityError('parser pin disagreement')
-        if reference['version'] not in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8'}:
+        if reference['version'] not in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8', 'ck3-lossless-v1.9'}:
             raise PackageCompatibilityError('unsupported recovery API')
         if read_json(payloads['owner_rules.json']) != model['owner_rules']:
             raise PackageIntegrityError('model declaration disagreement')

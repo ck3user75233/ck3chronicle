@@ -1,5 +1,10 @@
 # Configuration reference
 
+Managed Windows startup requires `[handler] launch_mode = "external"` and an
+independently running handler. The default `on_demand` mode allows clients to
+start a handler. Change this setting only while all components are stopped;
+see [Windows startup](WINDOWS_STARTUP.md) for registration and maintenance.
+
 Application 0.0.3. Use [setup](CLI_REFERENCE.md#setup) to initialize paths,
 database and model selection. This reference also covers editable
 [report-query JSON](REPORT_QUERY_REFERENCE.md); those files are separate from
@@ -7,9 +12,10 @@ installation settings.
 
 ## Authority, paths and changes
 
-`ck3chronicle --config PATH ...` uses exactly that TOML file. Without the option,
-only `%LOCALAPPDATA%\ck3chronicle\paths.toml` is used. LocalAppData must be an
-absolute available location; otherwise supply `--config`. There is no cwd search,
+`ck3chronicle.cmd --config PATH ...` uses exactly that TOML file. Bundle
+launchers supply `<bundle>/settings/paths.toml` when the option is omitted. The
+bare Python application entry point retains its LocalAppData default; this is
+separate from the bundle launchers. There is no cwd search,
 environment-variable override per field, or fallback to another settings file.
 
 CLI paths resolve from the invocation directory. Relative TOML paths resolve
@@ -42,7 +48,7 @@ runtime fallback for missing fields.
 | `paths.root_local_mods` | Local CK3 mod directory; optional missing content is reported. |
 | `paths.root_logs` | Existing readable live logs directory. Current `error.log` may be absent at setup. |
 | `paths.root_crashes` | Configured crash directory. Its absence does not establish a crash and need not block setup. |
-| `paths.root_wip` | Writable application data parent, first setup default LocalAppData/ck3chronicle/data. |
+| `paths.root_wip` | Writable application data parent, Windows bundle first setup default `<bundle>/data`. |
 | `paths.root_ck3chronicle` | Strict descendant of data parent for runtime state, default `<data>/runtime`. |
 | `paths.root_learner_state` | Separate strict descendant, default `<data>/learner`; cannot overlap runtime. |
 | `watcher.database` | Required nonempty string naming exact initialized schema-3 SQLite file beneath runtime. Setup saves the returned filename; never guess it or supply a directory. |

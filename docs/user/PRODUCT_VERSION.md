@@ -4,7 +4,16 @@
 
 This manual covers **ck3chronicle 0.0.3 for Windows x64**.
 
-Manual revised **12 October 2026**.
+The alpha's supplied v74 model/package is designed for **Crusader Kings III
+1.20**. Users can train and publish their own models using the included Learner,
+parser and release tools; see [learning and release administration](RELEASE_REFERENCE.md#learning-and-release-administration).
+
+Manual revised **11 November 2026**, edition **manual-20261111-v74-r2**.
+Windows bundle **ck3chronicle-v74-win-x64-r2** includes the v74 classification
+package, early playset capture, one exit capture, stored-data reporting and
+managed startup controls. Its exact application wheel and payload hashes are
+recorded in the release manifest. For a fresh machine, begin with
+[START-HERE.txt](../../START-HERE.txt) in the extracted application folder.
 
 The Windows bundle includes the application, its Python runtime, search tools
 and classification resources. Start with [Introduction](INTRODUCTION.md) to
@@ -54,8 +63,8 @@ a particular result:
 
 | Resource | Identity |
 |---|---|
-| Default model revision | `3bc531d578074e6a430c161e` |
-| Default classification package | `2b12932103f3a3111a4e1880` |
+| Default model revision | `e8e55709ae7036edc77556e9` |
+| Default classification package | `af67c265afaa6deda0cce90c` |
 
 For the manifest hash and available retained releases, use the documented
 [model inspection workflow](WORKFLOWS.md#inspect-or-change-the-selected-model).

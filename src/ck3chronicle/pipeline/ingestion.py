@@ -1,7 +1,6 @@
 """Application ingest composition over the existing classifier/storage boundary."""
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
 import hashlib
 from pathlib import Path
 import time
@@ -10,7 +9,7 @@ from ck3chronicle import harvester
 from ck3chronicle.runtime_logging import event, get_logger
 from . import catalog, contracts
 from .aggregation import RecordAccumulator
-from .capture_access import CaptureBusyError, capture_access, completed_directory, regular_file
+from .capture_access import CaptureBusyError, capture_access, capture_time, completed_directory, regular_file
 from .domain import RunAccounting, ReviewMetadata, RunResult
 from .model import read_json
 from .playsets import PlaysetError, stored_playset
@@ -48,25 +47,48 @@ def application_revision() -> str:
 
 
 def _protect_manual(path: Path, captures_root: Path) -> Path:
-    """Reuse capture's stable copy and inherited-ACL staging for an explicit file."""
+    """Use capture's paired-log/playset producer for an explicit manual input."""
+    from ck3chronicle import config
     regular_file(path)
     if path.stat().st_size == 0:
         raise IngestInputError('manual error log is empty')
-    root = Path(captures_root).resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    stage = harvester._make_inheriting_staging_directory(root, '.copying-')
-    now = datetime.now(timezone.utc)
-    name = now.strftime('%Y%m%dT%H%M%S.%fZ') + '-' + stage.name.removeprefix('.copying-')
-    try:
-        harvester._copy_stable_without_hash(path, stage / 'error.log')
-        metadata = dict(schema_version=1, capture_id=name, captured_at=now.isoformat(),
-                        trigger='manual_ingest', manual_input=str(path))
-        (stage / 'capture-metadata.json').write_text(encode(metadata) + '\n', encoding='utf-8')
-        stage.rename(root / name)
-    except Exception as exc:
-        setattr(exc, 'capture_directory', stage)
-        raise
-    return root / name
+    return harvester.protect_manual_log(path, captures_root,
+        roots={key: getattr(config, key) for key in ('ROOT_GAME', 'ROOT_STEAM', 'ROOT_LOCAL_MODS')})
+
+
+def _early_playset_source(directory, metadata, value):
+    """Authenticate Watcher's protected early context without re-extracting it."""
+    source = metadata['playset_source']
+    fields = {'kind', 'session_id', 'process', 'observed_at', 'captured_at',
+              'debug_log', 'debug_log_sha256'}
+    if not isinstance(source, dict) or set(source) != fields or source['kind'] != 'early_session':
+        raise PlaysetError('invalid early playset source')
+    if (not isinstance(source['session_id'], str) or not source['session_id']
+            or source['session_id'] != metadata.get('session_id')
+            or source['observed_at'] != metadata.get('session_observed_at')):
+        raise PlaysetError('early playset session/observation mismatch')
+    process = source['process']
+    if (not isinstance(process, dict) or process != metadata.get('process')
+            or type(process.get('pid')) is not int or process['pid'] <= 0
+            or not isinstance(process.get('image_name'), str) or not process['image_name']
+            or type(process.get('started_ns')) is not int or process['started_ns'] <= 0):
+        raise PlaysetError('early playset process identity mismatch')
+    if (source['captured_at'] != value['captured_at']
+            or not capture_time(source['observed_at']) <= capture_time(source['captured_at'])
+                   <= capture_time(metadata.get('captured_at'))):
+        raise PlaysetError('early playset capture time mismatch')
+    if (source['debug_log'] != 'playset-source/debug.log'
+            or source['debug_log_sha256'] != value['debug_log_sha256']):
+        raise PlaysetError('early playset debug source mismatch')
+    # Resolve the fixed directory as well as each file: regular_file alone does
+    # not reject an intermediate directory junction outside the capture.
+    protected = completed_directory(directory / 'playset-source')
+    evidence = read_json(regular_file(protected / 'evidence.json').read_bytes())
+    if (not isinstance(evidence, dict)
+            or any(evidence.get(key) != source[key] for key in fields)
+            or evidence.get('members') != value['members']):
+        raise PlaysetError('early playset protected evidence mismatch')
+    return regular_file(protected / 'debug.log')
 
 
 def _read_playset(directory, metadata, digest):
@@ -78,9 +100,13 @@ def _read_playset(directory, metadata, digest):
         if value is None:
             raise PlaysetError('completed playset must be an object')
         stored_playset(value, error_log_sha256=digest)
-        if value['captured_at'] != metadata.get('captured_at'):
-            raise PlaysetError('playset capture time mismatch')
-        if harvester.hash_file(regular_file(directory / 'debug.log')) != value['debug_log_sha256']:
+        if 'playset_source' in metadata:
+            debug = _early_playset_source(directory, metadata, value)
+        else:
+            if value['captured_at'] != metadata.get('captured_at'):
+                raise PlaysetError('playset capture time mismatch')
+            debug = regular_file(directory / 'debug.log')
+        if harvester.hash_file(debug) != value['debug_log_sha256']:
             raise PlaysetError('playset debug-log hash mismatch')
         return value
     except (OSError, ValueError, UnicodeError) as exc:
@@ -123,6 +149,30 @@ def ingest_result(outcome) -> IngestResult:
 def _duplicate(run_id, digest, directory, warnings=()):
     return IngestResult(NOT_COMPLETED, run_id, digest, directory,
                         warnings=(*warnings, f'complete log already stored as {run_id}; duplicate ingestion not completed'))
+
+
+def _complete_run_playset(database_call, stopping, *, run_id, capture_directory):
+    """Explicit owner repair: attach a verified pair to a Run lacking a playset.
+
+    Does not reprocess diagnostics, replace known membership, or run implicitly
+    on duplicate ingestion. Only the handler's worker mutates stored metadata.
+    """
+    directory = completed_directory(capture_directory)
+    with _wait_for_capture(directory, stopping):
+        run = database_call('get_run', dict(run_id=run_id))
+        if run is None:
+            raise IngestInputError('unknown Run for playset completion')
+        digest = harvester.hash_file(regular_file(directory / 'error.log'))
+        if digest != run['log_sha256']:
+            raise IngestInputError('playset completion error log differs from the stored Run')
+        metadata = read_json(regular_file(directory / 'capture-metadata.json').read_bytes())
+        if not isinstance(metadata, dict):
+            raise IngestInputError('capture metadata must be an object')
+        playset = _read_playset(directory, metadata, digest)
+        if playset is None:
+            raise IngestInputError('playset completion requires a protected debug log and playset.json')
+        return database_call('complete_run_playset', dict(run_id=run_id,
+            playset=playset, capture_directory=str(directory)))
 
 
 @contextmanager
@@ -193,14 +243,19 @@ def _ingest(database_call, stopping, *, capture_directory=None, error_log=None,
                     raise ValueError('capture metadata must be an object')
             except (OSError, ValueError) as exc:
                 raise IngestInputError(str(exc)) from exc
-            warnings = ()
+            warnings = tuple(f'{key}: {metadata[key]}' for key in
+                ('debug_capture_failure', 'playset_capture_failure', 'playset_metadata_warnings')
+                if metadata.get(key))
+            for warning in warnings:
+                event(logger, 'ingestion_warning', level='WARNING',
+                      capture_directory=str(directory), message=warning)
             try:
                 playset = _read_playset(directory, metadata, digest)
             except PlaysetError as exc:
                 # Owner policy: the error log remains independently useful.
                 # Preserve supplied JSON, expose the problem and store unknown
                 # playset availability through the existing canonical model.
-                warnings = (str(exc),)
+                warnings = (*warnings, str(exc))
                 event(logger, 'ingestion_warning', level='WARNING',
                       capture_directory=str(directory), message=str(exc))
                 playset = None

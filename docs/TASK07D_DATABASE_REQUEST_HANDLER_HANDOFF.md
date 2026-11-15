@@ -1,5 +1,28 @@
 # Task 07D — current database and ingestion handoff
 
+## Explicit host composition — 2026-10-19
+
+TREK-9 combined runtime r3 adds opt-in `[handler] launch_mode = "external"`.
+Clients then admit work only to an existing ready handler with matching application/
+configuration identity; they never replace an absent host with an inherited child.
+Explicit `handler-serve` remains synchronous and pipe-exclusive. Default `on_demand`
+preserves existing behavior. Installed ordinary status, accepted genuine reads
+after caller/Watcher exit and explicit worker-confirmed shutdown pass. Exact wheel,
+source receipt, manual composition and remaining OS-boundary observation are in
+[the runtime handoff](task10/WATCHER_RUNTIME_HANDOFF.md). No new writer or supervisor.
+
+## Prelaunch runtime foundation — 2026-10-19
+
+TREK-9's [interface revision 1](task10/WATCHER_RUNTIME_HANDOFF.md) adds bounded,
+non-starting `HandlerClient.inspect`, actual worker creation/executable/job identity,
+bounded instance-bound shutdown with process-exit confirmation, `handler-status`
+and synchronous `handler-serve`. Existing `probe` returns None only for absent;
+indeterminate observations raise. Children retain explicit config and isolated
+interpreter flags. The single writer and ordinary ingestion/request states remain.
+Older shutdown examples below refer to the earlier unbounded implementation;
+current shutdown accepts `timeout=30.0`. Independent OS lifetime and final combined
+launch delivery remain open; intermediate r2 is not production activation.
+
 ## TREK-4 foreground request links — 2026-10-06
 
 Pipeline implemented the owner-issued [Pipeline Integration assignment](task09-deliverables/PIPELINE_INTEGRATION.md).

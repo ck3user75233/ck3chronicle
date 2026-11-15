@@ -98,6 +98,7 @@ def diagnose(document, path, *, initializing=False):
         checks.append(finding('paths', 'error', exc, 'Runtime roots cannot be used.', 'Correct named path fields.'))
     try:
         from .runtime_logging import _validated_settings
+        config.handler_launch_mode(document)
         _validated_settings(document.get('logging', {}))
         watcher = document.get('watcher', {})
         if not isinstance(watcher, dict):
@@ -109,8 +110,8 @@ def diagnose(document, path, *, initializing=False):
             value = watcher.get(key, default)
             if type(value) is not int or value <= 0:
                 raise ValueError(f'watcher.{key} must be a positive integer')
-        checks.append(finding('controls', 'healthy', 'watcher/logging values valid', 'Settings can be used.', 'None.'))
-    except (ValueError, TypeError) as exc:
+        checks.append(finding('controls', 'healthy', 'handler/watcher/logging values valid', 'Settings can be used.', 'None.'))
+    except (ValueError, TypeError, config.ConfigurationError) as exc:
         checks.append(finding('controls', 'error', exc, 'Runtime settings invalid.', 'Correct the named value.'))
     try:
         _model(document)
@@ -154,7 +155,8 @@ def diagnose(document, path, *, initializing=False):
     except (ValueError, OSError, TypeError, AttributeError, sqlite3.Error) as exc:
         checks.append(finding('database', 'error', exc, 'History cannot be opened; it has not been reset.',
             'Supply the exact existing compatible database or recover setup using --database.'))
-    return dict(config=str(path), paths={k: str(v) for k, v in (roots or {}).items()},
+    return dict(config=str(path), handler=document.get('handler', {'launch_mode': 'on_demand'}),
+                paths={k: str(v) for k, v in (roots or {}).items()},
                 database=str(database) if database else None, model=document.get('model'), findings=checks)
 
 
@@ -222,6 +224,12 @@ def prepare(path, inputs, accepted=()):
     path = Path(path).resolve()
     previous = config.load_config(path) if path.exists() else {}
     document = deepcopy(previous)
+    if inputs.get('handler_launch_mode') is not None:
+        handler = document.setdefault('handler', {})
+        if not isinstance(handler, dict):
+            raise config.ConfigurationError('handler configuration must be a table')
+        handler['launch_mode'] = inputs['handler_launch_mode']
+    config.handler_launch_mode(document)
     for table in ('paths', 'watcher', 'model'):
         if not isinstance(document.setdefault(table, {}), dict):
             raise config.ConfigurationError(f'{table} must be a table')

@@ -1,3 +1,243 @@
+## Owner-reported distribution defect - 12 November 2026
+
+The r2 package is not ready for fresh-machine distribution: Owner reports a
+Windows copy/path failure and obsolete semantic-projection source. Inspection
+finds 201-character archive paths (295 in the delivered local extraction) and two
+retired projection generators in historical Learner wheel data. Current v74 does
+not import the retired projection runtime. [Diagnosis and repair boundary](task10/V74_WINDOWS_PACKAGE_DEFECT_20261112.md).
+Pipeline TREK-9 receives the wheel-content/layout correction; L&D TREK-10 is
+reopened for outer packaging and actual copy verification. TREK-16 remains open.
+Prior hash/runtime evidence remains valid within scope; no fixed ZIP is claimed.
+No retained release or production data was altered.
+
+## Fresh-machine distribution r2 — 11 November 2026
+
+Owner requested the complete ZIP and actual shipping instructions for a fresh
+machine. Current artifact: `.ck3chronicle/retained-releases/windows-v74-20261111-r2/ck3chronicle-v74-win-x64-r2.zip`; 21,542,435 bytes;
+SHA-256 `d573147cbbfbeb031d65a0c499502e6c58ab98df5660085d1c4825892245db2f`. Manual `manual-20261111-v74-r2` adds a plain-text
+START-HERE guide covering fresh installation, setup, startup and first report.
+The package contains 1,611 payloads and 28 manual inputs; no settings, databases
+or test evidence. Application, launchers, runtime, tools, models and notices are
+byte-identical to the received r1 payload, so its genuine runtime evidence carries
+forward. Archive/member/link checks and shipped Verify/setup-help/report-help pass.
+
+This revision changes documentation only. The Owner will install r2 on a fresh
+machine; TREK-16 receives those actual observations. Use its included START-HERE.txt
+and normal Startup.cmd controls there, not the prior machine-specific test helper.
+No fresh-machine success or automatic-start observation is claimed in advance.
+Earlier r1 artifacts, hashes and evidence remain preserved below.
+
+## v74 Windows package delivered and locally received — 11 November 2026
+
+L&D TREK-10/11 completes the final folder-local Windows package and manual:
+ZIP SHA-256 `e8f8610270454b3a50984c3f04412032ba6ac58758c9e89c0752174437971104`,
+21,529,931 bytes, 1,610 payloads; manual `manual-20261111-v74-r1` with 27 inputs.
+The exact Pipeline CMT-425 wheel is unchanged. Setup-mode GUI/text selection,
+CMT-393 supported-launcher status recovery and CMT-421 report documentation are
+integrated. Installed genuine reports reconcile 8,854 records / 110,406
+occurrences / 12 present-NULL PARAMs / four native emissions; complete file/mod
+inventories and the 12/44,199 syntax witness pass. Setup/repeat preserves config
+and database bytes. Direct normal wrappers pass stop/restart, surviving services
+and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
+
+Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
+TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
+actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
+or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
+direct wrappers do not establish those observations. The exact ordinary-user
+environment and procedure are prepared, with no tasks/workers started for it.
+Owner was asked to execute the existing scheduled route. No production change,
+activation, publication, synthetic/fault testing or final Owner acceptance.
+
+[Current receiving matrix and exact artifact](task10/LD_V74_PACKAGE_HANDOFF.md).
+Earlier dated waiting/next-actor entries below remain history where superseded.
+
+## Launch receiving continuation — 2026-11-07
+
+Use [the current team deliverables](TASK10_LAUNCH_COMPLETION_20261107.md).
+C13-r3 remains the latest recorded L&D package, not the final launch combination.
+Receive finalized TREK-17, Watcher's early-playset/single-exit-capture revision,
+lineage-aware reporting, CMT-263 setup integration and actual Windows startup
+evidence on one new identified candidate. Prior valid receipts remain history.
+Snapshot assembly is on hold for the next candidate; no runtime switch or completed
+acceptance is claimed by this scope update.
+
+## L&D startup continuation — C13-r3, 2026-10-19
+
+Owner issued startup implementation; TREK-10/11/16 are in progress for this new
+scope. Delivered intermediate C13-r3 ZIP d742ab13..., 1,516 files, combined runtime
+r3 b9065707 and exact 19-input r6 manual. Source/member/manual/link checks pass.
+Installed ordinary wrappers, progress, graceful stops, handler/observer survival,
+genuine stored reads and both observer exits pass; all disposable workers stopped.
+Three task XML definitions validate through Windows COM. Actual registration fails
+0x80070003 in the sandbox; scheduled/session/job independence and controls remain
+unverified. Pipeline setup-mode input is specifically requested on TREK-9 CMT-263;
+L&D received its intermediate wheel CMT-265 and Watcher usage CMT-266.
+Reviewed TREK-17 input, actual managed route/GUI/clean-machine and genuine final
+lifecycle acceptance remain open. C11/C12 and separate local-cutover work preserved.
+No production, dependency download or Git action. Exact current pins, source,
+verification matrix and bounded ordinary-session procedure: [startup handoff](task10/WINDOWS_STARTUP_HANDOFF.md).
+
+---
+
+# Current C12 receiving — local-folder installation, 2026-10-14
+
+Owner explicitly requires application, settings, Runs and journals to remain in
+organized subfolders of the extraction location. This supersedes the C11 test
+helper's automatic AppData placement. Journal discovery is a concrete usability
+correction. Earlier C11 receipts and external installation remain valid history.
+
+**Delivered C12:** [ck3chronicle-c12.zip](../.codex-tmp/task10-portable-20261014/final-utf8/ck3chronicle-c12.zip),
+20,892,876 bytes, SHA-256
+`a08a83ec7a5743f92f9143cdb33498c7d5b33c0e858cd2a0e31ca879f7409f96`.
+Manifest SHA-256 `daa796c14f802e303a0b7c04098e1aad685cbab5f47b4d53922906006f28d35d`,
+1,508 payload files. Application remains 0.0.3, wheel `f03afb5b...`, with unchanged
+model, Learner, runtime, tools and licenses. Exact r5 manual has 18 inputs;
+[manual manifest](../.codex-tmp/task10-portable-20261014/manual-edition-utf8.json)
+SHA-256 `74f41fbc1464b83e5bb3d79814c3140b33f52c0e2e941190db803a7ce7b54e6b`.
+
+Setup/Install-And-Setup and Start/CLI launchers use `settings/paths.toml` in their
+own extracted folder; first setup uses `data/runtime` and `data/learner`. The
+application is not copied elsewhere. Explicit config overrides remain for existing
+setups. The bare Python entry point retains its original core default; no Pipeline
+wheel or core configuration implementation changed. Verify checks all shipped
+files and permits generated state in the reserved settings/data trees without
+walking saved history. The acceptance helper now operates in place and puts its
+receipts under data/acceptance; the new product archive needs no transfer helper.
+
+**Open-Logs.cmd** displays the configured journal paths and opens their runtime
+folder; `--no-open` prints only. Setup's completion page displays these paths and
+an Open journal folders button. Both use the existing config/log-path APIs. The
+manual explains extraction, folder layout, preservation during upgrades and both
+journal directories. Saved paths remain absolute; this is installation in place,
+not automatic migration of an already configured installation.
+
+Local receipt: actual fresh setup using genuine CK3 paths through the installed
+GUI backend, default CLI preview from C:/Windows, default doctor, Open Logs path
+lookup, and Verify after generated settings/data pass. All final ZIP members and
+18 manual inputs authenticate; 157 manual links/anchors, Python/PowerShell syntax
+and runtime-logging ownership checks pass. Final CMD Verify, Install help and
+Open Logs help/existing-config lookup pass. Final archive differs from the
+exercised intermediate only in the manual date, release-note encoding and one GUI explanation sentence;
+all executable Python and application/resource payloads correspond. Exact
+[receiving](../.codex-tmp/task10-portable-20261014/delivery-receiving.json) and
+[genuine setup evidence](../.codex-tmp/task10-portable-20261014/receiving.json).
+No Watcher/handler was started; no capture/ingestion, production/Git action or
+clean-machine claim. Same chat authored and received this revision.
+
+**Remaining on TREK-16:** interactively receive C12 setup and Open Logs on the
+Owner's other machine (fresh extraction to a short final path; run Setup.cmd,
+confirm CK3 folders, save, then Open-Logs.cmd and Verify.cmd). C11's old installation
+is untouched and must retain its journals. Inspect its Watcher/handler stop from
+existing evidence before requesting another console test. Clean-machine condition
+remains unverified because the Owner confirmed preinstalled development tools;
+no renewed dependency-verification campaign is authorized. Owner acceptance follows
+technical receiving. Producer packaging/manual revision has local receipt; future
+concrete defects return to the same records.
+
+**Correction to my earlier evidence request:** Watcher lifecycle events are in
+`watch`, not only `logging`. On the existing test machine, Win+R then
+`%LOCALAPPDATA%\ck3chronicle-task10-acceptance-c11\data\runtime` opens the parent.
+Return both its `watch` and `logging` folders, with subfolders and rotated files.
+The previous ZIP contained neither. Exit 255 after the batch prompt still does
+not establish either graceful shutdown or a product defect. No reinstall is needed
+to retrieve those existing journals.
+
+---
+
+# Owner-run external installation received — 2026-10-14
+
+Received `ordinary-console.zip`, SHA-256
+`df9f5089ec8ad4429340ba5cf174d2031a1b2447557aae37ab132d18ec456495`.
+It contains the placement receipt, installed-check summary and console transcript.
+[Preserved input and receiving](../.codex-tmp/task10c/owner-return-20261014/receiving.json).
+
+**External C11 installation and bounded installed checks passed**, as recorded by
+the Owner-run pinned helper. Application placement is
+`C:/Users/Nathan/AppData/Local/Programs/ck3chronicle-task10-c11`; separate state is
+`C:/Users/Nathan/AppData/Local/ck3chronicle-task10-acceptance-c11`.
+The exact C11 manifest, selected model and application fingerprint match the
+delivered artifact. Interpreter, import paths, model resources and handler identity
+resolve inside that installation with the separate test config. Setup/checks ran
+2026-10-13 17:30–17:31 UTC (2026-10-14 01:30–01:31 Hong Kong).
+
+The transcript reports Windows `10.0.26300.0`, Windows PowerShell
+`5.1.26100.9549`, CLR `4.0.30319.42000`. Owner confirms **some development tools
+were already installed**. This is actual external-installation evidence, while
+the clean-machine condition remains unverified; the helper's default false field
+was not used to infer machine state. No dependency acquisition/reverification
+requirement is reintroduced.
+
+**Stop observation needs diagnosis:** the transcript returns to PowerShell after
+`Start.cmd`, records `The pipeline has been stopped`, Watcher exit **255**, then
+explicit `runtime-stop` exit **0**. Owner confirms answering a batch termination
+prompt. Native command output and final Verify exit code are absent from the
+transcript; Watcher/handler journals and the helper's `evidence/` directory were
+not included. Do not infer graceful Watcher shutdown or attribute a component
+defect from exit 255 alone. The earlier placement helper's successful stop/probe
+remains separate from this later ordinary-console observation.
+
+**Next action:** return the existing `evidence/` and `data/runtime/logging/`
+directories from that test state. No reinstall or repeat test is requested.
+Launch & Distribution diagnoses the stop outcome on TREK-16, then identifies any
+bounded repair/check actually needed. Clean-environment acceptance also remains
+open. Task 10 is not yet ready for Owner acceptance; completed producer scopes
+and prior genuine workflow evidence remain valid.
+
+Earlier extraction hit a path-too-long error; Owner reports that shortening the
+ZIP name to `test kit` allowed extraction. Exact failed destination is unavailable.
+The later placement/inventory success establishes a complete installed bundle.
+No local product execution, production change or publication was performed here.
+
+---
+
+# Owner test handoff — 2026-10-13
+
+Owner selected a **clean Windows machine or VM** for the remaining C11 checks.
+The existing combined C11/r4 delivery remains current; no rebuild or dependency
+download is needed. Refreshed TREK-10/16/11/9/12/15 and all later receipts before
+preparing this handoff. Existing delivery/receipt comments remain authoritative.
+
+[Transfer ZIP](../.codex-tmp/task10c/resume-20261013/ck3chronicle-C11-clean-windows-test-kit.zip)
+contains the unchanged `READY_TO_MOVE_C11` folder, including the application,
+manual, setup/check helpers and [Owner steps](../.codex-tmp/task10-final-20261012/READY_TO_MOVE_C11/OWNER_STEPS.md).
+It is a transport wrapper, not a new product candidate: **20,941,002 bytes**,
+SHA-256 `267f3563c3af3d1fbc2747b4e2486ad3be6d419b9a852a45f211add912ac47c7`.
+Original C11 ZIP, saved delivery files, 1,506 staged payload files and all 18 r4
+manual inputs authenticate; all 1,512 transfer ZIP members read back byte-identically.
+[Exact transfer receipt](../.codex-tmp/task10c/resume-20261013/transfer-receipt.json).
+
+**Owner action:** copy and extract the transfer ZIP on that Windows x64 machine,
+with real CK3 folders available, CK3 closed and no other Watcher running. Open
+ordinary Windows PowerShell in `READY_TO_MOVE_C11` and run
+`.\Install-And-Setup.cmd`. Keep its separate test settings/data and shipped model;
+confirm the real CK3 paths. Follow `OWNER_STEPS.md` section 3 for foreground
+Watcher Ctrl+C, explicit handler shutdown and transcript. Preserve failed output
+and existing directories if a step fails; do not overwrite or blindly rerun setup.
+
+Return the actual Windows/PowerShell/.NET environment details, confirmation that
+Python/Git/developer dependencies were not preinstalled, and the state directory's
+`placement-receipt.json`, `verification.json`, `evidence/`, `ordinary-console.txt`
+and runtime journals. The helper's conservative `clean_machine: false` field does
+not establish the actual environment; supply that observation separately. This
+session remains checkout-write-only and cannot execute the external/interactive
+steps. No product runtime checks were repeated here.
+
+The remaining sequence is: Owner runs these observations; Launch & Distribution
+receives their evidence on **TREK-16**, resolves any concrete defect on its existing
+producer record, and records the readiness recommendation; Owner then accepts
+Task 10. Prior genuine ingestion/report/repeat/lifecycle evidence is preserved.
+Source publication and production activation remain separate decisions.
+
+One additional stale item was found: **TREK-7 / 10A** still said technical receipt
+pending despite Pipeline's explicit CMT-80 receipt. Its satisfied design scope is
+now closed using that existing receipt, without replaying receipt or design work.
+TREK-10/11/9/12/15 already have completed producer scope. No other implementation
+gate was found; the ingestion redesign remains deferred until after Task 10.
+
+---
+
 # Current Task 10 receiving: combined C11 / manual r4 — 2026-10-12
 
 Owner direction **2026-10-12** removes additional upstream Python/ripgrep

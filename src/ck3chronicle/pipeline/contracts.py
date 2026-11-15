@@ -10,7 +10,12 @@ import re
 
 from .domain import NativeClassification, ResultIntegrityError
 
-CONTRACT_VERSION = 'error-contract-v1'
+CONTRACT_VERSION = 'error-contract-v2'
+READABLE_CONTRACT_VERSIONS = {'error-contract-v1', CONTRACT_VERSION}
+
+
+def package_contract_version(manifest):
+    return CONTRACT_VERSION if manifest['matcher_api_version']=='ck3-native-matcher-v4' else 'error-contract-v1'
 
 
 def materialize_definitions(package) -> dict[str, dict]:
@@ -18,7 +23,7 @@ def materialize_definitions(package) -> dict[str, dict]:
     definitions = {}
     for template in package.data['templates']:
         definitions[template['template_id']] = {
-            'contract_version': CONTRACT_VERSION,
+            'contract_version': package_contract_version(package.manifest),
             'model_revision': package.manifest['model_revision_id'],
             **{key: deepcopy(template[key]) for key in (
                 'template_id', 'source_family', 'context_kind', 'construction_id',
@@ -116,7 +121,8 @@ def _literal_parts(parts, layout):
 def _checked_regions(definition, values):
     """Structural correspondence, not model-semantic validation or matching."""
     try:
-        _require(definition['contract_version'] == values['contract_version'] == CONTRACT_VERSION,
+        _require(definition['contract_version'] == values['contract_version']
+                 and values['contract_version'] in READABLE_CONTRACT_VERSIONS,
                  'unsupported contract rules')
         _require(definition['template_id'] == values['template_id'], 'value template differs')
         regions = values['regions']
@@ -138,9 +144,17 @@ def _checked_regions(definition, values):
             for slot, binding in zip(slots, bindings):
                 _require(type(binding['present']) is bool, 'presence must be explicit')
                 if binding['present']:
-                    _require(isinstance(binding['value'], str), 'present value must be exact text')
+                    if binding['value'] is None:
+                        _require(values['contract_version']==CONTRACT_VERSION
+                                 and slot.get('constraints', {}).get('blank_value')=='null'
+                                 and binding['type'] in {'KEY','PARAM'}
+                                 and binding.get('raw_value') in ('', ' '),
+                                 'present NULL requires a declared blank field and exact raw text')
+                    else:
+                        _require(isinstance(binding['value'], str) and 'raw_value' not in binding,
+                                 'present value must be exact text')
                 else:
-                    _require(slot['optional'] and binding['value'] is None, 'invalid absent value')
+                    _require(slot['optional'] and binding['value'] is None and 'raw_value' not in binding, 'invalid absent value')
             yield region, parts
     except (KeyError, TypeError, IndexError) as exc:
         raise ResultIntegrityError('incomplete contract data: ' + str(exc)) from exc
@@ -157,12 +171,13 @@ def prepare_record(definition: dict, result: NativeClassification) -> dict:
         _require(definition['source_family'] == result.diagnostic.source_family and
                  definition['context_kind'] == result.diagnostic.unit['context_kind'],
                  'definition/input correspondence differs')
-        values = {'contract_version': CONTRACT_VERSION, 'template_id': selected.template_id,
+        values = {'contract_version': definition['contract_version'], 'template_id': selected.template_id,
                   'regions': [
                       {'name': region.name, 'layout': deepcopy(region.layout),
                        'component_index': region.component_index,
                        'bindings': [{'slot_id': b.slot_id, 'type': b.type,
-                                     'value': b.value, 'present': b.present} for b in region.bindings]}
+                                     'value': b.value, 'present': b.present,
+                                     **({'raw_value':b.raw_value} if b.raw_value is not None else {})} for b in region.bindings]}
                       for region in selected.regions]}
         list(_checked_regions(definition, values))
         provenance = deepcopy(result.diagnostic.provenance)
@@ -192,7 +207,8 @@ def identity_data(values: dict) -> dict:
     """
     return {'template_id': values['template_id'], 'regions': [
         {'name': r['name'], 'layout': deepcopy(r['layout']), 'component_index': r['component_index'],
-         'bindings': [{k: b[k] for k in ('slot_id', 'type', 'value', 'present')}
+         'bindings': [{**{k: b[k] for k in ('slot_id', 'type', 'value', 'present')},
+                       **({'raw_value': b['raw_value']} if 'raw_value' in b else {})}
                       for b in r['bindings']]} for r in values['regions']]}
 
 
@@ -220,7 +236,7 @@ def _rendered_regions(definition, values):
                 binding = next(bindings)
                 if binding['present']:
                     append(part['prefix'])
-                    append(binding['value'], 'slot', slot_id=binding['slot_id'], type=binding['type'])
+                    append(binding.get('raw_value', binding['value']), 'slot', slot_id=binding['slot_id'], type=binding['type'])
                     append(part['suffix'])
         rendered[region['name']] = segments
     order = ['prefix', 'body', 'suffix'] if 'prefix' in rendered else ['body']
@@ -261,7 +277,7 @@ def run_lineage(package, *, application_revision: str) -> dict:
     _require(isinstance(application_revision, str) and bool(application_revision),
              'explicit application revision required')
     manifest = package.manifest
-    return {'contract_version': CONTRACT_VERSION, 'model_revision': manifest['model_revision_id'],
+    return {'contract_version': package_contract_version(manifest), 'model_revision': manifest['model_revision_id'],
             'package_id': manifest['package_id'], 'package_manifest_sha256': package.manifest_sha256,
             'parser': deepcopy(manifest['parser']), 'matcher_api_version': manifest['matcher_api_version'],
             'selector_version': manifest['selector_version'],

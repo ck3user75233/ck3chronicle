@@ -1,7 +1,74 @@
 # Learner inference rules and authority
 
+**10 November v74, Owner-approved recent-evidence corrections:** the accepted
+rule-impact review adds25 bounded declarations through the existing
+`line_sequence` mechanism:21 reported-field corrections, two directory suffix
+boundaries, their separate object KEY, and bare CoA emblem-name KEY. These do not
+change the generic path grammar, split paths at spaces/periods, introduce a
+CHARACTER field, or force break characters into PARAM. Source/emission context
+and exact literal suffixes bound each correction.970 recent genuine contexts pass
+singleton and source-partitioned grouped checks before the fresh80 release build.
+No template imports or older-version coverage gate. See
+[recent rule-impact evidence](LEARNER_RULE_IMPACT_20261110.md) and the current
+handoff for final package validation/delivery status. The same 970 contexts now
+also pass actual-package verification; see [v74 delivery](LEARNER_V74_DELIVERY_20261110.md).
+
+**Latest 9 November clarification supersedes earlier v72 direction:** new-release
+learning is fresh; diagnose regressions instead of importing old templates.
+[Action status and receiving contract](LEARNER_OWNER_FOLLOWUPS_20261108.md).
+Government display is PARAM followed by literal Key: and identifier KEY; activity
+display is whole PARAM; default is literal. Accepted context KEY declarations and
+source-independent CHARACTER_FULL_ID emitter applicability are implemented. Empty
+established quoted KEY/PARAM preserves type with present NULL/raw spelling. No
+universal quote rule, automatic NER, name dictionary or REASON decomposition.
+
+V72's cross-version definition-preservation route was an engineering extension,
+not an Owner requirement. It is removed from current source; immutable old releases
+remain historical evidence. V73 uses the existing batch learner with no previous
+model. Compatible same-version incremental semantics remain a separate capability.
+The latest corrections type artifact numbers as KEY identifiers and restore the
+fixed illustration/icon/icon property wording to literals. The Owner withdrew the
+alleged blank-location case. Symbol-index/suffix clues are future work, not new
+production rules. Input scope and regression outcomes must be explicit before lock.
+
+**9 November context review:** [Release impact, numbered examples and source trace](LEARNER_CONTEXT_RELEASE_ASSESSMENT_20261109.md). The reviewed single-token set covers 0.333% of the frozen15 emissions, all already complete/provisional; this is not an accuracy rate. Existing icon LOCATORs and special_type character IDs were omitted by the review display, not missing from v71. Owner accepts the named KEY cases; initial recognition is separate from retain_key protection. No new build or NLP launch gate. The unapproved130 corpus is not a prerequisite; preserve settled definitions and fix known boundary defects before selection.
+
+**Current Owner follow-up (8 November):** [Consolidated comments, corrections and remaining actions](LEARNER_OWNER_FOLLOWUPS_20261108.md) supersede conflicting conclusions below. No new build now. The raw quote-counterexample argument is withdrawn; existing REASON/PARAM spans are excluded. Culture KEY meaning is settled, but the recorded veto does not itself preserve a generic definition. Historical sample additions and the unbuilt 130-input proposal are not established necessities or approved corpus decisions.
+
 Updated 2026-09-22. The current outer-diagnostic contract below supersedes the
 independent L1/L2/tail descriptions in earlier dated development records.
+
+## Bounded Owner corrections — 2026-11-08, successor v69
+
+V71 amendment: existing literal-choice approvals must survive unrelated guidance
+metadata and cohort changes. The approved maximum-count phrase changed proposal
+hashes, disabling earlier meanings. Preserve the eleven already reviewed choices
+through narrow source/message contexts referencing their existing dispositions;
+the genuine 679-position check covers the ten earlier observed category fixes.
+Event/List was already approved as literal meaning. This adds no new semantic
+category. Native inference, ordinary support status and unknown retention remain.
+
+V70 amendment: mixed alignment with a genuine undeclared `religion` category
+could erase the three declared failed-fetch literal choices. Reject any proposed
+field consuming a recognized diagnostic-literal unit, using existing partition
+handling. The genuine fourth formulation remains a separate literal observation;
+do not broaden a field to absorb the declared categories. Final verification
+checks category byte spans explicitly. V69's status-only pass was insufficient.
+
+[Exact authority, evidence and release disposition](LEARNER_SUCCESSOR_OWNER_FIXES_20261108.md).
+The two source/context-specific category positions use existing literal choices:
+inline scripted effect/trigger and failed-fetch culture/dynasty/faith. The quoted
+entity identifiers remain KEY. The personal-tenet emitter now invokes the existing
+whole CHARACTER_FULL_ID recognizer. Owner approved literal `max tenets:` and the
+existing numeric-text VALUE field. No global quoted-underscore rule was added:
+the bounded latest-15 review contains a genuine mixed single-token/multiword field.
+
+Repeated location inference must agree with shared matcher field boundaries;
+unsupported console-origin wording remains literal. Parser v1.9 recognizes the
+observed complete duplicate-event A/B block with its guidance tail. It does not
+infer field types or claim support for a tail-free block without genuine evidence.
+These are successor changes; previously retained v64 and later experimental
+packages remain separate immutable records.
 
 ## Formatted reference fields — 2026-10-04, candidate v60
 

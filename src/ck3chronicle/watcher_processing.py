@@ -30,6 +30,8 @@ class WatcherProcessing:
         self.client = HandlerClient(settings.database)
         self._pending = {}
         self._closing = threading.Event()
+        self.fatal_failure = threading.Event()
+        self._last_outcome = None
         self._monitor = threading.Thread(target=self._monitor_results, name='watcher-results')
         self._monitor.start()
         self._maintenance = None
@@ -44,6 +46,15 @@ class WatcherProcessing:
                     'operation': operation.__name__, 'error_type': type(exc).__name__,
                     'error': str(exc),
                 })
+            except BaseException as exc:
+                # Executor futures retain BaseException rather than invoking the
+                # process thread hook. Expose the actual failure to lifecycle.
+                self.fatal_failure.set()
+                self.emit('watcher_processing_failed', {
+                    'operation': operation.__name__, 'error_type': type(exc).__name__,
+                    'error': str(exc), 'fatal_worker_failure': True,
+                })
+                raise
         return self.executor.submit(run)
 
     def start(self):
@@ -146,6 +157,9 @@ class WatcherProcessing:
                         'error_log_sha256': result.log_sha256, 'error': result.error,
                         'exception_class': result.exception_class,
                     })
+                    with self._lock:
+                        self._last_outcome = dict(request_id=ref.request_id, handler_instance=ref.instance,
+                            status=result.status, run_id=result.run_id, error=result.error)
                 except Exception as exc:
                     with self._lock:
                         self._pending.pop(ref, None)
@@ -195,6 +209,14 @@ class WatcherProcessing:
                     self.emit('ingestion_input_unavailable', {
                         'capture_directory': str(directory), 'error': 'retained error.log is no longer present',
                     })
+
+    def snapshot(self):
+        """Only locally observed processing state; never infer handler outcomes."""
+        with self._lock:
+            return dict(accepted_pending=len(self._pending), scheduled=len(self._scheduled),
+                        retry_waiting=len(self._retry), last_outcome=self._last_outcome,
+                        cleanup_requested=self._closing.is_set(),
+                        monitor_alive=self._monitor.is_alive(), fatal_failure=self.fatal_failure.is_set())
 
     def close(self):
         # Keep the journal and runtime lease alive until submitted calls finish.

@@ -4,10 +4,11 @@ One preparation thread and one serial database worker. Only the latter opens
 SQLite. The pipe listener is exclusive for the canonical database path.
 """
 from collections import OrderedDict
+from contextlib import ExitStack
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timezone
 from multiprocessing.connection import Listener
-from queue import Queue
+from queue import Queue, Empty
 import os
 from pathlib import Path
 import sqlite3
@@ -17,11 +18,12 @@ import time
 import uuid
 
 from ..runtime_logging import (configure_runtime_logging, close_runtime_logging,
-                               context_fields, event, get_logger, log_context)
+                               context_fields, event, get_logger, log_context,
+                               process_diagnostics)
 
 from .domain import RunAccounting, ReviewMetadata, RunResult
 from .repository import DuplicateRunError, RunWriteError, open_database
-from .request_handler import (COMPLETED, ENQUEUED, NOT_COMPLETED, OPERATIONS,
+from .request_handler import (COMPLETED, ENQUEUED, NOT_COMPLETED, OPERATIONS, READ_OPERATIONS,
                               RequestRef, RequestResult, _address, _receive, _send)
 
 logger = get_logger('handler')
@@ -57,8 +59,9 @@ class _Request:
 
 class _Handler:
     """Infrastructure implementation; never constructed by runtime callers."""
-    def __init__(self, database):
+    def __init__(self, database, diagnostics):
         self.database = database
+        self.diagnostics = diagnostics
         self.instance = uuid.uuid4().hex
         self.log_fields = dict(database=str(database), handler_instance=self.instance)
         event(logger, 'handler_started', **self.log_fields)
@@ -135,6 +138,28 @@ class _Handler:
         event(worker_logger, 'database_closed', level='DEBUG' if reopening else 'INFO', **fields)
 
     def _database_worker(self):
+        try:
+            self._run_database_worker()
+        except BaseException:
+            # Reject new work and unblock waiters without asserting a rollback.
+            failure = RuntimeError('database worker terminated; operation outcome unavailable')
+            with self.lock:
+                self.open_error = failure
+                queued = []
+                while True:
+                    try:
+                        item = self.queue.get_nowait()
+                    except Empty:
+                        break
+                    if item is not None:
+                        queued.append(item[2])
+            for future in queued:
+                if not future.done():
+                    future.set_exception(failure)
+            self.ready.set()
+            raise  # process diagnostics preserves the uncaught thread traceback
+
+    def _run_database_worker(self):
         storage = None
         try:
             try:
@@ -216,6 +241,10 @@ class _Handler:
                           exc_info=not isinstance(exc, DuplicateRunError), error=str(exc),
                           elapsed_seconds=time.monotonic() - started, **fields)
                     future.set_exception(exc)
+                except BaseException:
+                    if not future.done():
+                        future.set_exception(RuntimeError('database worker terminated; operation outcome unavailable'))
+                    raise
                 finally:
                     # Never retain prepared raw/classifier objects while idle.
                     del item, arguments, future, value
@@ -226,13 +255,15 @@ class _Handler:
     def database_call(self, operation, arguments):
         future = Future()
         with self.lock:
+            if self.open_error is not None:
+                raise self.open_error
             if self.stopping.is_set():
                 raise RuntimeError('handler shut down before operation completed')
             self.queue.put((operation, arguments, future, context_fields(), time.monotonic()))
         return future.result()
 
     def _prepare(self, request, arguments):
-        from .ingestion import _ingest
+        from .ingestion import _ingest, _complete_run_playset
         try:
             if self.stopping.is_set():
                 raise RuntimeError('handler shut down before preparation')
@@ -240,23 +271,38 @@ class _Handler:
                 event(preparation_logger, 'preparation_started',
                       **{key: str(arguments[key]) for key in ('capture_directory', 'error_log') if arguments.get(key)},
                       queue_wait_seconds=time.monotonic() - request.started)
-                value = _ingest(self.database_call, self.stopping, **arguments)
-            self._finish(request, RequestResult(value.status, value))
+                if request.operation == 'complete_run_playset':
+                    value = _complete_run_playset(self.database_call, self.stopping, **arguments)
+                    outcome = RequestResult(COMPLETED, value)
+                else:
+                    value = _ingest(self.database_call, self.stopping, **arguments)
+                    outcome = RequestResult(value.status, value)
+            self._finish(request, outcome)
         except Exception as exc:
             event(preparation_logger, 'preparation_not_completed', level='ERROR', exc_info=True,
                   **self._request_fields(request))
             self._finish(request, _failed(exc))
+        except BaseException as exc:
+            # ThreadPoolExecutor retains BaseException in a private Future;
+            # explicitly report it and fail the host, rather than lose traceback.
+            self.diagnostics.thread_failure.set()
+            self.diagnostics.exception(type(exc), exc, exc.__traceback__, threading.current_thread().name)
+            self._finish(request, RequestResult(NOT_COMPLETED,
+                error='preparation terminated; operation outcome unavailable'))
+            raise
 
     def submit(self, operation, arguments):
         if operation not in OPERATIONS or not isinstance(arguments, dict):
             raise ValueError('defined operation and arguments object required')
         with self.lock:
+            if self.open_error is not None:
+                raise self.open_error
             if self.stopping.is_set():
                 raise RuntimeError('handler is shutting down')
             request = _Request(self.instance, operation)
             self.requests[request.ref.request_id] = request
             event(logger, 'request_accepted', **self._request_fields(request))
-            if operation == 'ingest':
+            if operation in {'ingest', 'complete_run_playset'}:
                 self.preparation.submit(self._prepare, request, arguments)
             else:
                 future = Future()
@@ -269,11 +315,13 @@ class _Handler:
                 self.queue.put((operation, arguments, future, self._request_fields(request), time.monotonic()))
             return request.ref
 
-    def wait(self, ref, timeout):
+    def wait(self, ref, timeout, *, read_only=False):
         with self.lock:
             request = self.requests.get(ref['request_id']) if ref['instance'] == self.instance else None
         if request is None:
             raise LookupError('request result is no longer retained by this handler')
+        if read_only and request.operation not in READ_OPERATIONS:
+            raise PermissionError('reporting access cannot retrieve non-read request results')
         request.done.wait(timeout)
         return request.outcome
 
@@ -297,54 +345,91 @@ class _Handler:
 def serve(database):
     # AF_PIPE uses FILE_FLAG_FIRST_PIPE_INSTANCE. Bind BEFORE opening SQLite.
     # Even a direct second module launch cannot open a second runtime connection.
-    with Listener(_address(database), family='AF_PIPE') as listener:
+    from ..config import reporting_client_sids
+    readers = reporting_client_sids()
+    with ExitStack() as resources:
+        listener = resources.enter_context(Listener(_address(database), family='AF_PIPE'))
+        reporting = None
+        if readers:
+            from .reporting_transport import ReportingListener
+            reporting = resources.enter_context(ReportingListener(_address(database) + '-reporting', readers))
         # Bind before configuring a rotating file: a direct second launch must
         # never share the live owner's output, even during bootstrap.
         output = configure_runtime_logging(database=database)
+        diagnostics = None
         try:
-            _serve_connected(database, listener)
-        except Exception:
-            event(logger, 'handler_failed', level='ERROR', exc_info=True, database=str(database))
+            with process_diagnostics('handler', database=database) as diagnostics:
+                _serve_connected(database, listener, diagnostics, reporting=reporting)
+        except Exception as exc:
+            from ..config import ConfigurationError
+            if isinstance(exc, ConfigurationError):
+                raise
+            # The diagnostic context already retained the unhandled traceback.
+            # Only bootstrap failures before that context need a JSONL traceback.
+            event(logger, 'handler_failed', level='ERROR', exc_info=diagnostics is None,
+                  error=str(exc), exception_class=type(exc).__name__, database=str(database))
             raise SystemExit(1)
         finally:
             close_runtime_logging(output)
 
 
-def _serve_connected(database, listener):
+def _serve_connected(database, listener, diagnostics, *, reporting=None):
     from .runtime_identity import runtime_identity
+    from .process_identity import current_process_identity
+    from .. import config
     identity = runtime_identity()
-    handler = _Handler(Path(database).resolve())
+    process = current_process_identity()
+    runtime_root = str(config.ROOT_CK3CHRONICLE)
+    handler = _Handler(Path(database).resolve(), diagnostics)
     exit_requested = threading.Event()
     shutdown_lock = threading.Lock()
 
-    def handle(connection):
+    def handle(connection, read_only=False):
         shutdown_completed = False
         with connection:
             try:
                 message = _receive(connection)
                 command = message['command']
+                if read_only:
+                    if command not in ('inspect', 'hello', 'submit', 'wait'):
+                        raise PermissionError('reporting endpoint does not permit control commands')
+                    if command == 'submit' and message.get('operation') not in READ_OPERATIONS:
+                        raise PermissionError('reporting endpoint permits only stored-record read operations')
                 if command in ('hello', 'submit') and message.get('runtime_identity') != identity:
                     raise RuntimeError('handler application/configuration differs; stop observation and run runtime-stop before retrying')
+                if command == 'inspect':
+                    reply = dict(protocol_version=1, instance=handler.instance, pid=os.getpid(),
+                        worker_id=handler.worker.ident, runtime_identity=identity, process=process,
+                        runtime_root=runtime_root, diagnostics=diagnostics.status(),
+                        access='reporting' if read_only else 'control',
+                        state='stopping' if handler.stopping.is_set() else
+                              'failed' if handler.open_error is not None else
+                              'ready' if handler.ready.is_set() else 'starting')
+                    _send(connection, reply)
+                    return
+                if command == 'shutdown':
+                    if message.get('instance') != handler.instance:
+                        raise RuntimeError('shutdown target is stale; handler instance differs')
+                    with shutdown_lock:
+                        handler.close()
+                    shutdown_completed = True
+                    _send(connection, {})
+                    return
                 handler.ready.wait()
                 if handler.open_error is not None:
                     raise handler.open_error
-                if command in ('hello', 'inspect'):
+                if command == 'hello':
                     if handler.stopping.is_set():
                         raise RuntimeError('handler is shutting down')
-                    reply = dict(instance=handler.instance, pid=os.getpid(),
-                                 worker_id=handler.worker.ident, runtime_identity=identity)
+                    reply = dict(protocol_version=1, instance=handler.instance, pid=os.getpid(),
+                                 worker_id=handler.worker.ident, runtime_identity=identity, process=process)
                 elif command == 'submit':
                     reply = handler.submit(message['operation'], message['arguments'])
                 elif command == 'wait':
                     try:
-                        reply = handler.wait(message['ref'], message['timeout'])
+                        reply = handler.wait(message['ref'], message['timeout'], read_only=read_only)
                     except LookupError as exc:
                         reply = dict(result_unavailable=str(exc))
-                elif command == 'shutdown':
-                    with shutdown_lock:
-                        handler.close()
-                    shutdown_completed = True
-                    reply = {}
                 else:
                     raise ValueError('unsupported handler command')
                 _send(connection, reply)
@@ -359,18 +444,32 @@ def _serve_connected(database, listener):
                 if handler.open_error is not None or shutdown_completed:
                     exit_requested.set()
 
-    def accept():
+    def accept(endpoint, read_only=False):
         while not exit_requested.is_set():
             try:
-                connection = listener.accept()
+                connection = endpoint.accept()
             except OSError:
-                return
-            threading.Thread(target=handle, args=(connection,), daemon=True).start()
+                if exit_requested.is_set():
+                    return
+                raise
+            threading.Thread(target=handle, args=(connection, read_only), daemon=True).start()
 
-    threading.Thread(target=accept, name='database-pipe', daemon=True).start()
+    threading.Thread(target=accept, args=(listener,), name='database-pipe', daemon=True).start()
+    if reporting is not None:
+        threading.Thread(target=accept, args=(reporting, True),
+                         name='database-reporting-pipe', daemon=True).start()
     try:
-        exit_requested.wait()
+        while not exit_requested.wait(.1):
+            if diagnostics.thread_failure.is_set():
+                raise RuntimeError('handler background thread failed; see fault output')
+        if diagnostics.thread_failure.is_set():
+            raise RuntimeError('handler background thread failed; see fault output')
+        if handler.open_error is not None:
+            raise RuntimeError(f'handler database unavailable: {handler.open_error}') from handler.open_error
     finally:
+        exit_requested.set()
+        if reporting is not None:
+            reporting.close()
         with shutdown_lock:
             if not handler.stopping.is_set():
                 handler.close()
@@ -384,5 +483,10 @@ if __name__ == '__main__':
     parser.add_argument('database', type=Path)
     parser.add_argument('--config', type=Path)
     arguments = parser.parse_args()
-    config.configure(arguments.config)
-    serve(arguments.database.resolve())
+    try:
+        config.configure(arguments.config)
+        config.load_config()
+        serve(arguments.database.resolve())
+    except config.ConfigurationError as exc:
+        print(f'ERROR [configuration]: {exc}', file=sys.stderr)
+        raise SystemExit(2)

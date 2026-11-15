@@ -1,0 +1,16 @@
+{
+  "refinement": {
+    "bindings": [
+      {
+        "type": "PARAM",
+        "present": true,
+        "value": null,
+        "raw_value": ""
+      }
+    ]
+  },
+  "analytics": {
+    "history": false,
+    "include_absent": false
+  }
+}

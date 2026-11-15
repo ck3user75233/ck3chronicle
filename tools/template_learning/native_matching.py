@@ -9,7 +9,7 @@ from .matching_primitives import (Rules, MatcherIntegrityError,
 from .matching_validation import validate_model
 from . import location_sequences, formatted_literals
 
-API_VERSION = 'ck3-native-matcher-v3'
+API_VERSION = 'ck3-native-matcher-v4'
 
 
 def assignment_candidates(matches, ambiguities):
@@ -184,8 +184,13 @@ class Matcher:
                     raise MatcherIntegrityError('capture is inconsistent with selected literal layout')
                 rendered.append(part['prefix'] + value + part['suffix'])
                 cursor = b + len(part['suffix'].encode('utf-8', 'surrogateescape'))
+            logical = capture['value']
+            raw = {}
+            if present and part.get('constraints', {}).get('blank_value')=='null' and logical in ('', ' '):
+                raw = dict(raw_value=logical)
+                logical = None
             ordered.append(dict(slot_id=capture['name'], type=capture['type'],
-                value=capture['value'], present=present, span=capture['span']))
+                value=logical, present=present, span=capture['span'], **raw))
         if ''.join(rendered) != native['text']:
             raise MatcherIntegrityError('selected assignment does not reproduce the complete native region')
         if literal_choices:
@@ -205,7 +210,7 @@ def iter_native_units(raw):
     Unresolved parser output is yielded intact with recovery_status='unresolved'.
     It must be retained for review, not passed as a recovered unit to match().
     """
-    if raw.parser_reference['version'] not in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8'}:
+    if raw.parser_reference['version'] not in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8', 'ck3-lossless-v1.9'}:
         raise MatcherCompatibilityError('unsupported native recovery API')
     bounds = lambda span: [span.start, span.end]
     def region(message):

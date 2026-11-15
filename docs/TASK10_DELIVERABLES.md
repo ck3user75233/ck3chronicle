@@ -1,5 +1,49 @@
 # Task 10 — Setup, distribution and product documentation
 
+## Current Reporting assignment — 2026-11-11
+
+Issue [TREK-20: stored-diagnostic reporting](task10-deliverables/REPORTING_V74_RECEIVING_20261110.md).
+Pipeline CMT-405 supplies the application and genuine v74 records. Reporting reads
+stored templates/definitions and slot values through the public handler. The
+[launch index](TASK10_LAUNCH_COMPLETION_20261107.md) links the current concise team
+prompts and receiving sequence. This clarification supersedes earlier Advisory
+historical-package/contract requirements.
+
+## v74 delivered: issue receiving continuations — 2026-11-10
+
+The [current dispatch table](TASK10_LAUNCH_COMPLETION_20261107.md#current-dispatch-and-v74-receiving--10-november-2026)
+links stand-alone Pipeline, Watcher, Reporting and L&D prompts. Start Pipeline
+TREK-9 first, with Watcher TREK-19/18 and Reporting TREK-20 alongside it; L&D can
+prepare setup/environment now. TREK-17 CMT-383 delivers v74 af67c265…; consumer
+receipts remain open. Receive matcher-v4/error-contract-v2 support with the model.
+The Owner's recent-only scope supersedes older-version model restoration gates.
+No new task IDs, implementation dispatch or activation from this index update.
+
+## Current launch continuation — 2026-11-07
+
+[Owner-directed team deliverables and sequence](TASK10_LAUNCH_COMPLETION_20261107.md)
+govern the final CK3 1.20 model, early-playset/exit-capture simplification, Reporting
+Task 10F, Pipeline setup/integration, L&D final bundle/manual/acceptance and Advisory
+coordination. Existing IDs/receipts remain; Reporting is **TREK-20** (prepared,
+todo) and Advisory continuity is **TREK-21**. Current comments/issuance sections
+are linked from that continuation; enrollment does not dispatch chats.
+The model refresh is required; periodic snapshots/concatenation are on hold for the
+next release. Ordinary sign-in reliability remains required. No live switch implied.
+
+## Owner addition — prelaunch Watcher reliability, 2026-10-19
+
+Reliable sign-in startup/persistence, diagnostics and graceful background stop
+are now required before launch/final acceptance. Follow the
+[launch plan and Trekker handoff table](WATCHER_LAUNCH_READINESS_PLAN.md).
+It supplies a new Watcher implementation prompt, Pipeline TREK-9 continuation
+and L&D TREK-10/11/16 continuation. The previous post-production timing is
+superseded; no second production release is required. Prompts await issuance,
+with no new enrollment/dispatch inferred. TREK-12 remains completed documentation.
+The reviewed CK3 1.20 refresh on TREK-17 is a parallel final-bundle dependency.
+
+Earlier issued scope and receipts follow; their completion does not establish
+delivery of these new requirements.
+
 Finalized for owner issuance, 2026-10-07. Launch & Distribution leads Task 10.
 The six main prompts and bounded contribution prompt are execution authority
 only when issued by the Owner.

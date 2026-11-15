@@ -1,5 +1,13 @@
 # Architecture and data lineage
 
+## Stored diagnostic reporting — Owner clarification, 2026-11-11
+
+SQLite stores diagnostic definitions/template structure together with slot values,
+counts and provenance. The public handler returns this self-contained representation
+for report rendering and querying. Processing lineage records how ingestion occurred
+and serves as descriptive metadata. Report execution uses the stored diagnostic
+representation; package/model execution belongs to ingestion.
+
 Status: active target architecture, updated 2026-09-12.
 
 Contract/storage routing amended 2026-09-27 to the owner-approved

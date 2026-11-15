@@ -1,0 +1,12 @@
+{
+  "latest": 5,
+  "exclude_crashes": true,
+  "exclude_runs": [],
+  "top_diagnostics": 5,
+  "top_mods": 3,
+  "top_files": 20,
+  "top_syntax": 5,
+  "exclude_latest_zero": true,
+  "mods": [],
+  "files": []
+}

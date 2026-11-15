@@ -24,7 +24,7 @@ def iter_recoveries(raw):
     version = raw.parser_reference['version']
     if version == 'ck3-lossless-v1.6':
         return (emission.recovery for emission in raw.emissions)
-    if version in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8'}:
+    if version in {'ck3-lossless-v1.7', 'ck3-lossless-v1.8', 'ck3-lossless-v1.9'}:
         return raw.iter_recoveries()
     raise ValueError(f'unsupported recovery API for selected parser: {version}')
 

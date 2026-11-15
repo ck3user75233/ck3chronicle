@@ -1,5 +1,21 @@
 # Current delivered learner: v61
 
+## TREK-17 v73 fresh release build — 2026-11-09
+
+Operational v61/4ac4 remains selected. The latest Owner direction requires fresh
+learning for the new release, then diagnosis of regressions. V72's cross-version
+template-preservation extension was an engineering interpretation, not an Owner
+requirement; its selection recommendation is withdrawn. The `refresh-native` and
+`--preserve-bundle` routes are removed. Immutable v72 evidence and executable pins
+remain retained for inspection, not imported into the new candidate.
+
+V73 uses the existing retained `learn` operation on the same frozen recent 50
+original complete logs, with no previous model. `fresh-native-batch` and
+`template_imports:false` are verified in its output. Existing compatible
+same-implementation incremental continuation remains distinct from this fresh
+release build. Regression evidence is compared and diagnosed, not silently imported
+as definitions or extra training. No activation or historical Run rewrite.
+
 ## Canonical logging candidate — 2026-10-06
 
 TREK-2 delivers authenticated config-free shared logging, worker transport and
