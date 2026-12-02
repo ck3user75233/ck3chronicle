@@ -83,8 +83,67 @@ def _validate_user(sid, kernel, advapi):
                                      f'{ctypes.WinError(ctypes.get_last_error())}')
         if kind.value != 1:  # SidTypeUser only, never Everyone/Users/other groups
             raise ConfigurationError(f'reporting SID must identify a Windows user: {sid}')
+        return domain.value, name.value
     finally:
         kernel.LocalFree(pointer)
+
+
+def local_reporting_user_sid(username):
+    """Resolve a user in this machine's account database at Setup time."""
+    from ..config import ConfigurationError
+    if not username or any(c in username for c in ('\\', '/', '@', '\0')):
+        raise ConfigurationError('supply the local Windows user name without a machine or domain prefix')
+
+    # USER_INFO_23 includes the actual account SID. A null server selects
+    # the local machine, including when Setup runs as a different user.
+    class UserInfo23(ctypes.Structure):
+        _fields_ = [('name', wintypes.LPWSTR), ('full_name', wintypes.LPWSTR),
+                    ('comment', wintypes.LPWSTR), ('flags', wintypes.DWORD),
+                    ('sid', ctypes.c_void_p)]
+
+    net = ctypes.WinDLL('netapi32')
+    net.NetUserGetInfo.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
+                                   ctypes.POINTER(ctypes.POINTER(UserInfo23))]
+    net.NetApiBufferFree.argtypes = [ctypes.c_void_p]
+    info = ctypes.POINTER(UserInfo23)()
+    status = net.NetUserGetInfo(None, username, 23, ctypes.byref(info))
+    if status == 2221:  # NERR_UserNotFound
+        return None
+    if status:
+        raise ctypes.WinError(status)
+    try:
+        kernel, advapi = _api()
+        sid = wintypes.LPWSTR()
+        if not advapi.ConvertSidToStringSidW(info.contents.sid, ctypes.byref(sid)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            resolved = sid.value
+        finally:
+            kernel.LocalFree(sid)
+        _validate_user(resolved, kernel, advapi)
+        return resolved
+    finally:
+        net.NetApiBufferFree(info)
+
+
+def reporting_access_guidance():
+    """Describe this client's token without changing any settings or workers."""
+    from .. import config
+    kernel, advapi = _api()
+    sid = _user_sid(kernel, advapi)
+    domain, name = _validate_user(sid, kernel, advapi)
+    identity = f'{domain}\\{name} ({sid})'
+    if sid in config.reporting_client_sids():
+        return (f'{identity} is listed in {config.default_config_path()}. Check that the managed '
+                'handler is running with these saved settings and that this session can open its reporting pipe')
+    if local_reporting_user_sid(name) != sid:
+        return f'{identity} is not listed in the saved settings. Verify the intended local agent account'
+    selected = str(config.default_config_path()).replace("'", "''")
+    username = name.replace("'", "''")
+    return (f'{identity} is not listed in these settings. For this intended agent, in the installation '
+            'owner shell during maintenance run '
+            f".\\ck3chronicle.cmd --config '{selected}' setup --reporting-user '{username}' --apply"
+            ' then resume the managed workers')
 
 
 class ReportingListener(AbstractContextManager):

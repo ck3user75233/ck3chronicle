@@ -220,6 +220,32 @@ def _toml(document):
     return '\n'.join(lines) + '\n'
 
 
+def _prepare_reporting_access(document, requested_user):
+    from .pipeline.reporting_transport import local_reporting_user_sid
+    user = 'CodexSandboxOffline' if requested_user is None else requested_user
+    existing = config.reporting_client_sids(document)
+    guidance = ('Run whoami /user in the agent session. In owner maintenance, run '
+                'ck3chronicle.cmd setup --reporting-user <local-user-name> --apply from the installation.')
+    try:
+        sid = local_reporting_user_sid(user)
+    except OSError as exc:
+        reason = str(exc)
+    else:
+        if sid:
+            if sid not in existing:
+                if len(existing) == 16:
+                    return finding('reporting_access', 'error', user, 'The 16 saved reader slots are full.',
+                                   'Review the configured readers before adding another account.')
+                handler = document.setdefault('handler', {})
+                handler['reporting_client_sids'] = [*existing, sid]
+                config.reporting_client_sids(document)
+            return finding('reporting_access', 'healthy', dict(local_user=user, sid=sid),
+                           'The handler will allow stored reporting by this local account.', 'None.')
+        reason = 'Windows found no local user with this name.'
+    return finding('reporting_access', 'warning' if requested_user is None else 'error',
+                   dict(local_user=user, reason=reason), 'Setup could not configure this reporting user.', guidance)
+
+
 def prepare(path, inputs, accepted=()):
     path = Path(path).resolve()
     previous = config.load_config(path) if path.exists() else {}
@@ -230,6 +256,11 @@ def prepare(path, inputs, accepted=()):
             raise config.ConfigurationError('handler configuration must be a table')
         handler['launch_mode'] = inputs['handler_launch_mode']
     config.handler_launch_mode(document)
+    access = None
+    if os.name == 'nt':
+        access = _prepare_reporting_access(document, inputs.get('reporting_user'))
+    elif inputs.get('reporting_user') is not None:
+        raise config.ConfigurationError('--reporting-user requires a local Windows account')
     for table in ('paths', 'watcher', 'model'):
         if not isinstance(document.setdefault(table, {}), dict):
             raise config.ConfigurationError(f'{table} must be a table')
@@ -281,6 +312,8 @@ def prepare(path, inputs, accepted=()):
         selection = catalog.package_selection(package_id)
         document['model'].update(package_id=package_id, manifest_sha256=selection['manifest_sha256'])
     result = diagnose(document, path, initializing=not watcher.get('database'))
+    if access:
+        result['findings'].append(access)
     runtime = Path(paths['root_ck3chronicle'])
     if not watcher.get('database') and runtime.is_dir() and next(runtime.iterdir(), None) is not None:
         result['findings'].append(finding('existing_data', 'error', runtime,

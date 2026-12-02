@@ -1,4 +1,42 @@
-# Current delivered learner: v61
+# Current delivered learner: v74
+
+Current CK3 1.20 release: package `af67c265afaa6deda0cce90c`, Learner
+`697b0a71c9f84e2a95ad65831354cbce84d1acb7335024b73b9ce02c5806239b`.
+Use the [installed authoring reference](../../docs/user/RELEASE_REFERENCE.md)
+for training, evaluation, review, export and explicit selection. The
+[Action 4a handoff](../../docs/task10/LEARNER_ALPHA_ACTION4A_HANDOFF_20261115.md)
+defines the current alpha payload and catalog plan. Development helpers and
+historical parsers stay in source but are excluded from that shipping plan.
+The dated notes below are history; they do not select or activate a release.
+
+## Publish input compatibility — G01, 19 November 2026
+
+For retained Learner v74, use `publish -- --bundle CANDIDATE_DIR --output-dir DIR`
+to export an existing genuine candidate without retraining. The candidate manifest
+must be `ck3chronicle.native-candidate-bundle`, schema version **2**, containing a
+`ck3chronicle.native-message-model`, schema version **6**, with the matching
+Learner/parser identity and authenticated native evidence. Publication validates
+the compact export and produces a `ck3chronicle.native-matcher-package`, schema
+version **1**. Publication does not register or activate the package.
+
+The shipped v74 `--source-release` implementation still checks an obsolete
+`ck3chronicle.native-model-release` version-1 envelope, with a published model
+version 6 and seven artifact hashes. Current shipped models and `--bundle`
+outputs instead use `ck3chronicle.native-matcher-package` version 1. Consequently,
+the documented source-release workflow rejects those current inputs before
+validation-log processing. This is a current code/reference format mismatch,
+not a requirement to locate or reconstruct a historical fixture.
+
+Owner clarification CMT-625 and BAN-005 prohibit making legacy compatibility the
+solution. No old schema or retained release is rewritten here. The working
+current candidate-export route above does not close the source-release defect.
+See the [G01 disposition and packaged retest instructions](../../docs/task10/LEARNER_G01_PUBLISH_COMPATIBILITY_20261119.md)
+for the genuine v74 input, evidence and coordinated current-route correction.
+The [current-format repair handoff](../../docs/task10/LEARNER_G01_CURRENT_FORMAT_REPAIR_20261119.md)
+defines the new Learner identity and source-release retest. It supersedes the
+stale loader contract; unchanged r5 still exhibits the original failure.
+To copy an existing matcher package unchanged, use model catalog registration;
+that is distinct from validating it with a selected implementation.
 
 ## TREK-17 v73 fresh release build — 2026-11-09
 

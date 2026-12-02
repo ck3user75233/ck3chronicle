@@ -1,0 +1,132 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ck3chronicle"
+version = "0.0.3"
+description = "Preserve and triage Crusader Kings III runtime logs and crash evidence."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "TBD" }
+authors = [{ name = "ck3chronicle authors" }]
+keywords = ["ck3", "crusader-kings", "modding", "logs", "diagnostics"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+dependencies = ["chardet>=7.6,<8"]
+
+[project.scripts]
+ck3chronicle = "ck3chronicle.cli:main"
+ck3chronicle-learner-release = "template_learning.learner_loader:main"
+ck3chronicle-model-release = "ck3chronicle.pipeline.catalog:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["assembly-inputs/runtime/Lib/site-packages"]
+include = ["ck3chronicle*", "template_learning*"]
+
+[tool.setuptools.package-data]
+"ck3chronicle.reporting" = ["templates/*.html", "templates/*.css"]
+"ck3chronicle.reporting.single_run" = ["templates/*.html", "agent-notes.example.json"]
+"template_learning" = ["owner_rules.json", "template_review.html"]
+"template_learning.parsers" = ["v1_9/parser.py", "v1_9/manifest.json", "v1_9/recovery_rules.json"]
+
+[tool.setuptools.data-files]
+"share/ck3chronicle/learners" = [
+  "assembly-inputs/runtime/share/ck3chronicle/learners/catalog.json"
+]
+
+"share/ck3chronicle/learners/releases/g01" = [
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/launcher.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/manifest.json"
+]
+
+"share/ck3chronicle/learners/releases/g01/ck3chronicle" = [
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/ck3chronicle/decoder.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/ck3chronicle/journal.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/ck3chronicle/runtime_logging.py"
+]
+
+"share/ck3chronicle/learners/releases/g01/template_learning" = [
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/additive_learning.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/artifacts.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/assignment.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/build_review_pack.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/build_visual_review.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/clustering.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/constructions.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/continuations.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/diagnostic_wording.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/evaluate_unseen_session.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/evidence.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/evidence_serialization.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/formatted_literals.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/full_ids.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/incremental_template_registry.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/inspect_outer_diagnostics.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/inventory.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/learn_error_templates.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/learner_loader.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/literal_guidance.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/location_sequences.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/matcher_loader.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/matching_defaults.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/matching_primitives.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/matching_validation.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/native_matching.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/owner_rules.json",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/owner_rules.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/parameter_structures.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/patterns.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/publish_native_model.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/records.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/refinement_history.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/regions.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/release_evaluation.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/research_matching.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/review_assignment_changes.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/selection_evidence.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/template_retirement.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/template_review.html"
+]
+
+"share/ck3chronicle/learners/releases/g01/template_learning/parsers" = [
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/parsers/__init__.py"
+]
+
+"share/ck3chronicle/learners/releases/g01/template_learning/parsers/v1_9" = [
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/parsers/v1_9/manifest.json",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/parsers/v1_9/parser.py",
+  "assembly-inputs/runtime/share/ck3chronicle/learners/releases/g01/template_learning/parsers/v1_9/recovery_rules.json"
+]
+
+"share/ck3chronicle/models" = [
+  "assembly-inputs/runtime/share/ck3chronicle/models/catalog.json",
+  "assembly-inputs/runtime/share/ck3chronicle/models/selection.json"
+]
+
+"share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c" = [
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/assignment.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/continuations.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/empirical_template_model.json",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/formatted_literals.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/full_ids.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/location_sequences.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/manifest.json",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/matcher_loader.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/matching_primitives.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/matching_validation.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/native-validation.json",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/native_matching.py",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/owner_rules.json",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/parser-manifest.json",
+  "assembly-inputs/runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/parser.py"
+]
+

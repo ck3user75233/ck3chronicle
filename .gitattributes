@@ -4,6 +4,9 @@
 /learners/releases/** -text
 /models/** -text
 
+# Preserve the exact G01 setuptools recipe used for the r10.01 wheel.
+/packaging/wheel/pyproject.toml text eol=crlf
+
 # Preserve the received candidate archive and its authenticated manifest bytes.
 /release-candidates/task10/candidate11/ck3chronicle-0.0.3-task10b-candidate11-win-x64.zip -text
 /release-candidates/task10/candidate11/release-manifest.json -text

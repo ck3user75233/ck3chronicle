@@ -720,6 +720,8 @@ def build_parser() -> argparse.ArgumentParser:
     setup.add_argument('--package-id')
     setup.add_argument('--handler-launch-mode', choices=('on_demand', 'external'),
         help='Handler hosting mode; omission preserves the saved mode (new setup: on_demand).')
+    setup.add_argument('--reporting-user', help='Local Windows agent user name for read-only reports '
+                       '(default: CodexSandboxOffline when installed). Existing readers are retained.')
     setup.add_argument('--accept-path', action='append', default=[],
         choices=('root_game', 'root_steam', 'root_local_mods', 'root_logs', 'root_crashes'))
     setup.add_argument('--format', choices=('text', 'json'), default='text')
@@ -821,8 +823,15 @@ def _foreground(args: argparse.Namespace):
     directory = (args.log_dir.expanduser().resolve() if args.log_dir is not None
                  else config.ROOT_CK3CHRONICLE / 'logging')
     destination = backend.invocation_log_path(directory, args.command, invocation_id)
-    handler = backend.configure_runtime_logging(destination=destination,
-                                                settings=backend.logging_settings())
+    settings = backend.logging_settings()
+    try:
+        handler = backend.configure_runtime_logging(destination=destination, settings=settings)
+    except OSError as exc:
+        if args.command not in {'report-single', 'report-window'}:
+            raise
+        print(f'ERROR [report journal]: cannot open {destination}: {exc}. '
+              'Choose a writable folder with --log-dir.', file=sys.stderr)
+        return 1
     logger = backend.get_logger('cli')
     try:
         with backend.log_context(invocation_id=invocation_id, foreground_invocation=True):

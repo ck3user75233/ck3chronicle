@@ -3,8 +3,8 @@
 This empirical adapter does not infer or edit templates. It projects away only
 research fields which compact_model/compact_template/pattern_identity already
 discard, verifies every input payload, and runs the owning full native export
-parity check. The resulting native release is input to the established immutable
-source-release packaging operation. Original research artifacts stay untouched.
+parity check. The result is a current immutable matcher package, using the owning
+publisher directly. Original research artifacts stay untouched.
 """
 import argparse
 from collections import Counter
@@ -13,13 +13,14 @@ import json
 from pathlib import Path
 import re
 import time
+import sys
 from types import SimpleNamespace
 
 from template_learning.learner_loader import authenticate, source_payloads
 from template_learning.location_candidate_experiment import save, sha
 from template_learning.publish_native_model import (
     compact_model, compact_template, validate_native_export, canonical_bytes,
-    ARTIFACTS, RELEASE_SCHEMA,
+    ARTIFACTS, publish_package,
 )
 from template_learning.matching_primitives import pattern_identity
 
@@ -121,13 +122,19 @@ def main():
              'assignment.py':(bundle/'assignment.py').read_bytes(),
              'continuations.py':(bundle/'continuations.py').read_bytes()}
     assert set(payload)==ARTIFACTS
-    for name,data in payload.items():(out/name).write_bytes(data)
-    compact_manifest=dict(schema=RELEASE_SCHEMA,schema_version=1,revision_id=model['revision_id'],
-        parser=model['parser'],hashes={name:hashlib.sha256(data).hexdigest() for name,data in payload.items()},
-        source_candidate_manifest_sha256=args.bundle_pin,source_candidate_revision=candidate['revision_id'],
-        projection_provenance_sha256=sha(out/'projection-provenance.json'))
-    (out/'manifest.json').write_bytes(canonical_bytes(compact_manifest))
-    save(out/'completion.json',dict(seconds=time.monotonic()-start,manifest_sha256=sha(out/'manifest.json'),
+    # All executable source bytes were authenticated against this release above.
+    # Supply that identity to the owning publisher; do not emit an obsolete envelope.
+    prior_context = sys.modules.get('_ck3_learner_execution')
+    sys.modules['_ck3_learner_execution'] = SimpleNamespace(
+        manifest=release, pin=args.release_pin, folder=args.release.resolve())
+    try:
+        published = publish_package(payload, out/'packages', source_manifest_sha256=args.bundle_pin)
+    finally:
+        if prior_context is None:
+            del sys.modules['_ck3_learner_execution']
+        else:
+            sys.modules['_ck3_learner_execution'] = prior_context
+    save(out/'completion.json',dict(seconds=time.monotonic()-start,published=published,
                                   model_revision=model['revision_id'],validation=validation))
     print(json.dumps(dict(model_revision=model['revision_id'],validation=validation),indent=2),flush=True)
 

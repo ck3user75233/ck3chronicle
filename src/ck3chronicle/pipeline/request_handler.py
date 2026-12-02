@@ -43,6 +43,12 @@ class HandlerUnavailableError(RuntimeError):
         if access == 'reporting':
             action = ('ask the runtime owner to check the configured reporting endpoint '
                       'and user authorization; do not start a replacement handler')
+            if os.name == 'nt' and self.state in ('absent', 'inaccessible'):
+                from .reporting_transport import reporting_access_guidance
+                try:
+                    action = reporting_access_guidance()
+                except (OSError, ValueError, RuntimeError):
+                    pass  # Keep the original pipe error if token/config lookup also fails.
         elif self.state == 'absent':
             action = 'start the configured handler-serve independently and confirm ready'
         elif self.state == 'inaccessible':
@@ -53,6 +59,8 @@ class HandlerUnavailableError(RuntimeError):
                       'before taking lifecycle action; do not start a replacement handler')
         reason = observation.get('error') or 'no OS reason available'
         label = 'reporting' if access == 'reporting' else 'external'
+        if access == 'reporting' and observation.get('address'):
+            reason = f"{reason} ({observation['address']})"
         super().__init__(f'{label} handler {self.state}: {reason}; {action}; request not submitted')
 
 
@@ -170,6 +178,8 @@ class HandlerClient:
         deadline = deadline_after(timeout)
         observation = dict(protocol_version=1, database=str(self.database),
             observed_at=datetime.now(timezone.utc).isoformat(), handler=None, error=None)
+        if self.access == 'reporting':
+            observation['address'] = self.address
         def failed(state, exc):
             observation.update(state=state, error=str(exc), error_details={
                 'exception_class': type(exc).__name__,

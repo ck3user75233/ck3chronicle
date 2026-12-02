@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from template_learning.artifacts import canonical_bytes, load_bundle, MODEL_SCHEMA, MODEL_VERSION
+from template_learning.artifacts import canonical_bytes, load_bundle
 from template_learning.inventory import sha256_file
 from template_learning.parsers import load_parser, reference_from_manifest
 from template_learning.matching_primitives import pattern_identity
@@ -21,7 +21,6 @@ from template_learning.matcher_loader import (RUNTIME_FILES, SCHEMA as PACKAGE_S
     canonical, load_package)
 from template_learning.evidence_serialization import native_evidence_rows
 
-RELEASE_SCHEMA = 'ck3chronicle.native-model-release'
 ARTIFACTS = {'empirical_template_model.json', 'parser.py', 'parser-manifest.json',
              'owner_rules.json', 'native-validation.json', 'assignment.py', 'continuations.py'}
 
@@ -124,35 +123,16 @@ def validate_native_export(model, bundle, *, execution_context=None):
 
 
 def load_release(folder, *, expected_manifest_sha256):
-    """Explicit new release format; validates hashes/identity before loading code.
+    """Authenticate a current matcher package for model-preserving repackaging.
 
-    The expected manifest digest is supplied by selection/configuration, not
-    accepted from an unverified manifest. No current-rule dependency for loading.
-    This reader authenticates the source release for explicit repackaging.
-    Runtime consumers use matcher_loader.load_package and its pinned matcher.
+    Use the same package contract that publish produces and runtime consumes.
+    Obsolete native-model-release envelopes are not accepted or converted.
     """
     folder = Path(folder).resolve()
-    if sha256_file(folder / 'manifest.json') != expected_manifest_sha256:
-        raise ValueError('release manifest hash mismatch')
-    manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
-    if (manifest.get('schema'), manifest.get('schema_version')) != (RELEASE_SCHEMA, 1):
-        raise ValueError('unsupported native release')
-    if set(manifest['hashes']) != ARTIFACTS:
-        raise ValueError('incomplete release artifact manifest')
-    for name, digest in manifest['hashes'].items():
-        if sha256_file(folder / name) != digest:
-            raise ValueError(f'release artifact hash mismatch: {name}')
-    model = json.loads((folder / 'empirical_template_model.json').read_text(encoding='utf-8'))
-    if (model.get('schema'), model.get('schema_version'), model.get('status')) != (MODEL_SCHEMA, MODEL_VERSION, 'published'):
-        raise ValueError('unsupported published native model')
-    revision = identity({k: v for k, v in model.items() if k != 'revision_id'})[:24]
-    if revision != model['revision_id'] or revision != manifest['revision_id']:
-        raise ValueError('release revision identity disagreement')
-    parser_ref = json.loads((folder / 'parser-manifest.json').read_text(encoding='utf-8'))
-    if model['parser'] != parser_ref or manifest['parser'] != parser_ref or parser_ref['artifact'] != 'parser.py':
-        raise ValueError('release parser disagreement')
-    if model['owner_rules'] != json.loads((folder / 'owner_rules.json').read_text(encoding='utf-8')):
-        raise ValueError('release rule disagreement')
+    package = load_package(folder, expected_manifest_sha256=expected_manifest_sha256)
+    model = package.data
+    if model.get('status') != 'published':
+        raise ValueError('source package requires a published native model')
     return model, load_parser(reference_from_manifest(folder / 'parser-manifest.json'))
 
 
@@ -247,7 +227,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--bundle', type=Path)
-    group.add_argument('--source-release', type=Path)
+    group.add_argument('--source-release', type=Path,
+                       help='current native-matcher-package v1 (model v6, matcher v4); no legacy formats')
     parser.add_argument('--expected-manifest-sha256')
     parser.add_argument('--validation-log', type=Path, action='append', default=[])
     parser.add_argument('--output-dir', type=Path, required=True)

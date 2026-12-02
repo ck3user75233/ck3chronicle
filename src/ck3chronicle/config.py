@@ -27,10 +27,11 @@ def handler_launch_mode(document=None) -> str:
     return mode
 
 
-def reporting_client_sids() -> tuple[str, ...]:
+def reporting_client_sids(document=None) -> tuple[str, ...]:
     """Explicit Windows user allowlist; empty means no reporting endpoint."""
-    handler_launch_mode()
-    values = load_config().get('handler', {}).get('reporting_client_sids', [])
+    document = load_config() if document is None else document
+    handler_launch_mode(document)
+    values = document.get('handler', {}).get('reporting_client_sids', [])
     import re
     if (not isinstance(values, list) or len(values) > 16 or
             any(not isinstance(value, str) or
