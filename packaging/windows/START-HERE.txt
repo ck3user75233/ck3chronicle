@@ -1,11 +1,7 @@
 CK3CHRONICLE - INSTALL ON A NEW WINDOWS MACHINE
-Application 0.0.3 / v74 / Windows x64 / 11 November 2026
+Application 0.0.3 / v74 / Windows x64 / 30 November 2026 / r10.01
 
 WHAT YOU NEED
-
-The supplied v74 model/package is designed for Crusader Kings III 1.20.
-The included Learner and parser tools let you build your own models; see
-docs\user\RELEASE_REFERENCE.md, Learning and release administration.
 
 This ZIP includes the application, Python, Python dependencies, ripgrep,
 classification resources, full manual and license notices. You do not need to
@@ -17,20 +13,28 @@ exist, launch and exit CK3 normally once to let the game create it.
 
 1. EXTRACT AND VERIFY
 
-Copy the ZIP and its .sha256 file to the new machine. In PowerShell, run:
+Copy the ZIP and its separately supplied hash receipt to the new machine.
+In PowerShell, replace the example filename with the actual downloaded ZIP:
 
-  Get-FileHash '.\ck3chronicle-v74-win-x64-r2.zip' -Algorithm SHA256
+  Get-FileHash '.\YOUR-DOWNLOADED-BUNDLE.zip' -Algorithm SHA256
 
-Compare the result with the supplied .sha256 file. Use Extract All to unpack
+Compare the result with the supplied receipt. Use Extract All to unpack
 the entire ZIP into a short, permanent folder your Windows account can write
-to. Open the extracted ck3chronicle-v74-win-x64-r2 folder containing Setup.cmd.
-Do not run from inside the ZIP or move the folder after setup.
+to. Open the extracted folder containing Setup.cmd. For example, extracting
+to C:\CK3 may create C:\CK3\<bundle label>\Setup.cmd: that inner folder is the
+installation, with runtime, tools and docs beside Setup.cmd. Setup does not
+copy the application elsewhere. Do not run from inside the ZIP or move the
+folder after setup. Short paths reduce length; they do not prove copy success.
+If Windows reports a path error or partial copy, retain its exact source,
+destination and error, then extract the whole ZIP to a new shorter location.
 
 Open PowerShell in that application folder and run:
 
   .\Verify.cmd
 
-Expected: Verified 1611 files: ck3chronicle-v74-win-x64-r2
+Expected: Verified <file count>: <bundle label>
+The actual count and label come from this bundle's release-manifest.json;
+neither the old r2 count nor a short-path measurement verifies this copy.
 
 2. RUN SETUP
 
@@ -42,29 +46,16 @@ is not required.
      this machine. Setup checks the folders; confirm Use this folder.
      Optional missing mod/crash locations may show warnings. Resolve required
      game/log path errors before saving.
-  c. Keep the default data folder and recommended v74 model. Choose Managed
-     background for background observation and optional sign-in startup, or
-     Foreground to start manually in a terminal.
-  d. Review and choose Save settings. Keep the displayed database path.
-
-Setup creates new history on a fresh machine. It starts neither CK3 nor
-Watcher. Reopening Setup preserves saved choices and history.
-Setup-Text.cmd provides the same choices in a terminal.
+  c. Choose the model and data folder. Select Start automatically when you log
+     into Windows if desired. Review and save settings.
+  d. Choose Launch now or Finish without launching. Launch now starts the
+     watcher, handler and observer for either checkbox setting.
 
 3. START OBSERVATION
 
-For MANAGED BACKGROUND, in PowerShell in the application folder:
-
-  .\Startup.cmd register --sign-in
-  .\Startup.cmd start
-  .\Startup.cmd status
-
-Register once. It saves three tasks for your Windows account; --sign-in
-enables future sign-in startup. Omit --sign-in for manual Start only.
-Registration does not start workers until Start. The Setup completion screen
-also has these controls: use either the screen or these commands, without
-registering twice. Status shows handler, observer and Watcher separately.
-If registration fails, retain the exact error and partial state for inspection.
+After Setup, use Startup.cmd status to inspect the three components or
+Startup.cmd start to start them manually. For foreground/on-demand operation
+configure the installation with Setup-Text.cmd.
 
 For FOREGROUND instead:
 
@@ -78,20 +69,28 @@ context. Processing follows capture; missing context is explicitly reported.
 
 4. OPEN YOUR FIRST REPORT
 
-After CK3 exits and processing finishes, open PowerShell in the application
-folder and run:
+Run Verify.cmd and Setup.cmd as the Windows user who owns the installation.
+Save the CK3 paths, history location and desired login preference. Setup resolves
+the machine's local CodexSandboxOffline account for read-only reporting and
+preserves existing readers. Choose Launch now, or start later via Startup.cmd
+start or an enabled Windows login. A fresh database needs a completed CK3 Run.
+For existing managed settings, complete maintenance before saving them in Setup.
 
-  .\ck3chronicle.cmd report-single latest --handler-access control --output 'data\reports\first-run'
+In the agent's PowerShell, start in a writable folder. Set $cli below to the
+actual launcher path. With custom settings, insert --config 'FULL PATH'
+immediately after & $cli in both report commands.
 
-Open data\reports\first-run\report.html in a browser. The report includes a
-mod supplement and native review appendix. reports.zip contains the complete
-shareable report and evidence. Defaults: 5 diagnostics, 3 whole mods, 20 files
-and 5 syntax files, with complete selected-file inventories.
+$cli = 'C:\CK3\ck3c-v74-r10.01\ck3chronicle.cmd'
+$reports = Join-Path $PWD ('ck3-reports-' + (Get-Date -Format 'yyyyMMdd-HHmmssfff'))
+$journal = Join-Path $reports 'journal'
+& $cli report-single latest --output (Join-Path $reports 'single') --log-dir $journal
+if ($LASTEXITCODE) { throw "Single report exited $LASTEXITCODE" }
+& $cli report-window --latest 3 --output (Join-Path $reports 'window') --log-dir $journal
+if ($LASTEXITCODE) { throw "Window report exited $LASTEXITCODE" }
 
-Use a new output folder for each report, such as second-run. Existing output
-is not overwritten. Managed background requires its handler to be running.
-A new installation has no report until a Run has been stored. Reports read
-stored definitions and values; the original CK3 log is not required.
+Open report.html or reports.zip in either output folder. The commands print the
+selected Run IDs. If Setup could not find the agent's local account, see
+docs/user/STORED_REPORTING.md for the one-time named-account command.
 
 5. DAILY CONTROLS
 
@@ -102,9 +101,9 @@ Managed background:
   .\Startup.cmd start
       Resume observation.
   .\Startup.cmd disable
-      Disable future sign-in triggers; current workers keep running.
+      Skip automatic startup when you log into Windows. You can still start ck3chronicle manually.
   .\Startup.cmd enable
-      Enable future sign-in triggers.
+      Start ck3chronicle automatically when you log into Windows.
   .\Startup.cmd maintenance
       Gracefully stop all components before changing settings/files.
 

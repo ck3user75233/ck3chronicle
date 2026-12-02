@@ -81,7 +81,10 @@ def state_lock(folder):
 
 
 def load_state(folder):
-    return json.loads((folder / 'registration.json').read_text(encoding='utf-8'))
+    try:
+        return json.loads((folder / 'registration.json').read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        raise ValueError('Startup is not registered for these settings. Complete Windows Setup first.') from None
 
 
 def task_definition(component, name, uri, sid, config_path, enabled):
@@ -347,6 +350,8 @@ def control(options):
             value['inhibited'] = {c: False for c in COMPONENTS}
             write_json(folder / 'registration.json', value)
         return dict(registered=registered, started=False)
+    if operation == 'status' and not (folder / 'registration.json').exists():
+        return dict(registered=False, message='Startup is not registered for these settings. Complete Windows Setup first.')
     state = load_state(folder)
     tasks = state['tasks']
     if operation == 'status':

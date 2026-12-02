@@ -59,14 +59,11 @@ CK3 session starts.
 
 ### Starting observation
 
-For manual launch, open `Start.cmd` after setup and before launching CK3. It
-starts observation; you launch and play CK3 in the usual way. If you prefer
-observation to begin when you sign in to Windows, startup automation is a
-separate user-configured Windows choice that invokes the same launcher with
-the same saved configuration. Setup saves application settings; it leaves that
-Windows startup choice to you. Keep the selected configuration explicit when
-using a location other than the default. See
-[Installation and launch](INSTALLATION.md) for the launch/configuration contract.
+Select **Start automatically when you log into Windows** to start the watcher,
+handler and observer at login. Save settings to apply the preference. Choose
+**Launch now** to start all three immediately with either preference, or
+**Finish without launching** to leave them unstarted. Use `Startup.cmd status`
+to inspect this installation and `Startup.cmd start` to launch it later.
 
 The watcher and database handler have separate lifetimes. Stopping the
 foreground watcher ends observation; the handler can remain available to other

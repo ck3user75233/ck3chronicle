@@ -56,6 +56,18 @@ native review shards survive that cleanup. Preserve exact raw logs separately
 when you need them beyond that period; stored diagnostics cannot reconstruct
 the original file.
 
+## Agent report connection
+
+For first use, save Setup and start the managed workers. Use the
+[ordinary agent report commands](STORED_REPORTING.md#first-reports-after-windows-setup).
+For WinError 2, check the installation, config and handler readiness. For
+WinError 5, retain the printed token, pipe address and error. Compare the
+token with `whoami /user` in the agent shell. Use the
+[one-time named-account procedure](STORED_REPORTING.md#reporting-from-another-windows-account)
+if the account was absent or unresolved. If already listed, check the active
+handler configuration and session restrictions. An error naming the journal
+or output directory calls for an agent-writable path and a fresh output folder.
+
 ## Interpret reports and source context
 
 | Symptom | What to check |

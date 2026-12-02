@@ -13,7 +13,7 @@ this directory never rebuilds it or writes application configuration itself.
 offline with the development Python. The plan pins every runtime file, wheel,
 tool, launcher, document and notice with SHA-256. It installs wheel payloads using
 the purelib/data scheme, verifies RECORD, records all installed member hashes,
-generates nine CMD entry points, inventories the completed folder and writes a ZIP
+generates ten CMD entry points, inventories the completed folder and writes a ZIP
 and separate receipt. Existing candidate folders/archives are never replaced.
 
 The current recipe targets Windows x64 CPython 3.12. Runtime input is an explicit
@@ -25,6 +25,17 @@ The exact exclusion lists live in build.py; excluded input hashes are recorded
 in the output manifest. Existing retained ZIPs and runtime inputs remain intact.
 This does not exclude ordinary stdlib modules merely because they were unobserved;
 their dependency questions are separate from the first-party code review.
+
+The settled 15 November input selection is in the
+[Action 5 handoff](../../docs/task10/LD_ALPHA_SUPPLEMENTARY_5_HANDOFF_20261115.md).
+Action 6b must apply the exact separate 121 / 82 / 154 exclusion cohorts to its
+runtime input plan; the current builder's built-in filter covers only the earlier
+121. The two fetchers are already within 154. Preserve the full exclusion ledger
+alongside the filtered plan. Use corrected source `scheduler.ps1` SHA-256
+`39a8beec48a583111da2fcdba9578d448d9c7b528cbab5b582ad3d188ea8f6fb`
+through `gui_files`. The old r2 source snapshot contains an obsolete adapter.
+This selection is content input; corrected build and Windows copy acceptance
+remain separate actions.
 `python312._pth` restricts imports for launchers and application-spawned children.
 The shipped runtime supplies stdlib/native DLLs; chardet is installed from its
 received cp312 wheel. No user pip, Python, Git or download step is required.

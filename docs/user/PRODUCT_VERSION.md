@@ -8,11 +8,12 @@ The alpha's supplied v74 model/package is designed for **Crusader Kings III
 1.20**. Users can train and publish their own models using the included Learner,
 parser and release tools; see [learning and release administration](RELEASE_REFERENCE.md#learning-and-release-administration).
 
-Manual revised **11 November 2026**, edition **manual-20261111-v74-r2**.
-Windows bundle **ck3chronicle-v74-win-x64-r2** includes the v74 classification
+Manual revised **30 November 2026**, edition **manual-20261130-r10.01**.
+This edition describes the corrected alpha layout with the v74 classification
 package, early playset capture, one exit capture, stored-data reporting and
-managed startup controls. Its exact application wheel and payload hashes are
-recorded in the release manifest. For a fresh machine, begin with
+managed startup controls. The separately assembled bundle's label, application
+wheel and payload hashes belong in its release manifest; this manual edition
+alone does not identify a built or verified ZIP. For a fresh machine, begin with
 [START-HERE.txt](../../START-HERE.txt) in the extracted application folder.
 
 The Windows bundle includes the application, its Python runtime, search tools

@@ -73,7 +73,7 @@ storage when necessary; it starts neither watcher nor CK3.
 | `--accept-path FIELD` | Repeat for each new/changed external root: `root_game`, `root_steam`, `root_local_mods`, `root_logs`, `root_crashes`. Unchanged saved fields keep their acceptance. |
 | `--data-root PATH` | Writable data parent; first-use default `<bundle>/data` through the Windows launcher; bare Python CLI retains LocalAppData/ck3chronicle/data. Existing roots are preserved; this is not a data migration command. |
 | `--database PATH` | Exact existing current-schema file; omission initializes only for a new empty runtime, then persists the returned filename. Never discovers existing databases. |
-| `--handler-launch-mode on_demand\|external` | Select foreground/on-demand or independently hosted managed operation. Omission preserves saved mode and unrelated handler fields. Setup starts no workers. |
+| `--handler-launch-mode on_demand\|external` | Select foreground/on-demand or independently hosted managed operation. Omission preserves saved mode and unrelated handler fields. CLI setup/apply configures only. Windows Setup offers Launch now after saving. |
 | `--package-id ID` | Authenticate and persist that available model pin. Repeat setup preserves the existing selection when omitted. |
 | `--ripgrep PATH` | Persist source-content search executable; omission preserves existing value. |
 
@@ -413,9 +413,9 @@ Both single and window commands produce `report.html`, `supplement.html`,
 all evidence and cross-page links. Legacy single exports still support commentary
 re-rendering; new builds use the common file-focused format.
 
-The default public reporting endpoint must already be running and accessible.
-`--handler-access control` uses the public control connection and honors configured
-on-demand hosting. Reporting does not stop the handler, ingest data or edit mods.
+For live `report-single` and `report-window`, the default connection is reporting. Windows Setup enrolls the local CodexSandboxOffline account. For another local account, see the [one-time named-account command](STORED_REPORTING.md#reporting-from-another-windows-account). Use an agent-writable `--log-dir` and a fresh `--output`. Explicit control remains available to the handler owner.
+
+Reporting does not stop the handler, ingest data or edit mods.
 It writes reports and invocation/stage logs. Native review shards must remain
 available to include their unresolved emissions. Optional protected capture/debug
 logs improve coverage information; their absence is disclosed. Source validation
@@ -445,10 +445,11 @@ for examples and commentary editing.
 The installed `report-window` command supports top diagnostics, whole mods,
 files and syntax files. Its default sizes are 5 / 3 / 20 / 5. Reports read
 stored definitions and values through the public handler; model files and
-the original error.log are unnecessary for rendering stored diagnostics:
+the original error.log are unnecessary for rendering stored diagnostics.
+Run the following in the agent session from a writable directory, with fresh output paths.
 
 ```powershell
-.\ck3chronicle.cmd --config $config report-window --handler-access control `
+.\ck3chronicle.cmd --config $config report-window --log-dir '.codex-tmp\report-journals' `
   --latest 5 --exclude-crashes --top-diagnostics 5 --top-mods 3 `
   --top-files 20 --top-syntax 5 --output '.codex-tmp\ranked-five'
 ```

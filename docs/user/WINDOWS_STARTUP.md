@@ -11,40 +11,30 @@ in `settings/paths.toml`, saved Runs and journals in `data`, unless you explicit
 selected other locations. Remove any earlier Startup-folder shortcut before
 enabling this route. Do not run a foreground Watcher alongside managed startup.
 
-## Prepare and register
+## Set up Windows startup
 
-Finish Setup first. Managed startup requires the saved configuration to contain:
+Select **Start automatically when you log into Windows** to start the watcher,
+handler and observer at login. Save settings to apply the preference. Choose
+**Launch now** to start all three immediately with either preference, or
+**Finish without launching** to leave them unstarted. Use `Startup.cmd status`
+to inspect this installation and `Startup.cmd start` to launch it later.
 
-```toml
-[handler]
-launch_mode = "external"
-```
+Setup uses the external handler and registers the current user's tasks internally.
+Reopening Setup reads the saved preference. For foreground/on-demand configuration
+use Setup-Text.cmd. If you selected custom settings, specify the same file before
+the action, for example `Startup.cmd --config "D:\Chronicle\settings\paths.toml" status`.
 
-This mode makes the independently started handler the only host for requests.
-An absent handler produces an error; clients do not quietly start another one.
-Choose **Managed background** on step 3 of Setup, then save. Setup uses the
-public configuration interface to save `external`; reopening preserves the choice.
-For the CLI, use `setup --handler-launch-mode external --apply`. Omission
-preserves the saved mode and unrelated handler fields. Stop existing runtimes
-with their supported controls before changing configuration. New foreground
-setups use `on_demand`.
+Run managed controls in the Windows account that owns the installation. A
+restricted Codex account can fail to open the Scheduler root (`0x80070003`)
+before any task is inspected. Retain the reported account, SID, stage and error,
+then compare status in the normal account. That error alone does not establish
+that registration is damaged or workers have failed. Do not loosen control-pipe
+permissions to work around a different account's access denial.
 
-The Setup completion page has an optional **Start when I sign in** checkbox and
-**Register startup** button. Registration saves that choice without starting
-the processes immediately. Equivalent commands, from the application folder:
-
-```powershell
-.\Startup.cmd register --sign-in
-.\Startup.cmd status
-.\Startup.cmd start
-```
-
-Omit `--sign-in` to register controls with automatic sign-in disabled. A custom
-configuration goes before the action:
-
-```powershell
-.\Startup.cmd --config 'D:\Chronicle\settings\paths.toml' status
-```
+`Verify.cmd` checks every shipped payload against the manifest. Settings, data
+and the Learner's default `.ck3chronicle/wip/learner-logs/` journals are mutable
+output; ordinary Learner use does not invalidate the package. Unexpected files
+elsewhere are listed in the error. Preserve them for diagnosis.
 
 Registration is specific to the current Windows account and configured runtime
 directory. Task names begin `CK3Chronicle-` and end `-observer`, `-handler`, or
@@ -53,14 +43,45 @@ fails, inspect `Startup.cmd status` and `settings/startup/registration.json`
 before continuing; do not delete settings or create a second installation to
 hide the failure. Keep the reported OS error with your support evidence.
 
+Windows may show an owned task's URI as `\<task name>`. The corrected Scheduler
+adapter recognizes that exact root-task form while checking its description,
+executable, arguments, working directory and current-user SID. Use the bundled
+`Startup.cmd` controls; editing task XML or weakening ownership checks is not a
+repair. For an older installation, follow the stopped upgrade/update procedure
+below so its registrations use the new installation's files.
+
+## Check startup at an actual Windows login
+
+1. Check **Start automatically when you log into Windows**, save and choose
+   **Finish without launching**. Save `Startup.cmd status` before signing out.
+   Sign back into the same account. Allow the ten-second trigger delay and time
+   for readiness, then save status again before issuing a manual start. Check
+   for new task run times, a ready handler, and a running watcher and observer.
+2. Run `Startup.cmd maintenance`. Reopen Setup, clear the checkbox, save and
+   choose **Finish without launching**. Save status before and after the next
+   login. Expect unchanged task run times, zero task instances and no live
+   workers. Then run `Startup.cmd start` and check that all three are healthy
+   with login startup still disabled.
+
+For each snapshot record the ZIP hash, settings path, checkbox and completion
+choices, account (`whoami /user`), timestamp and actual login time. Retain full
+status output outside the installation. For example, from its folder:
+
+```powershell
+.\Startup.cmd status > "$env:USERPROFILE\Documents\ck3c-enabled-before.json"
+$LASTEXITCODE
+```
+
+Use a distinct filename for each snapshot. Save the exit code and any errors.
+
 ## Daily controls
 
 | Command | Effect |
 | --- | --- |
 | `Startup.cmd start` | Clears intentional-stop suppression, enables the registered tasks and starts observer, handler and Watcher in that order, checking readiness. It does not change the sign-in preference. |
 | `Startup.cmd stop` | Suppresses Watcher recovery, disables its task and requests graceful Watcher shutdown. Handler and observer stay available. CK3 is unaffected. |
-| `Startup.cmd enable` | Enables future sign-in triggers. Does not start now or undo an intentional stop. |
-| `Startup.cmd disable` | Disables future sign-in triggers. Does not stop current workers or cancel their failure recovery. |
+| `Startup.cmd enable` | **Enable auto-start**. Start ck3chronicle automatically when you log into Windows. An intentional stop stays in effect. |
+| `Startup.cmd disable` | **Disable auto-start**. Skip automatic startup when you log into Windows. You can still start ck3chronicle manually. |
 | `Startup.cmd status` | Shows registration, Scheduler settings/results, actual component identities/progress and wrapper outcomes separately. Does not start workers. |
 | `Startup.cmd maintenance` | Inhibits all starts/retries, gracefully stops Watcher and handler, leaves the observer time to record their exits, then stops it and verifies quiescence. |
 | `Startup.cmd remove` | Performs full maintenance and removes only these three owned registrations. Preserves settings, data and registration history. |
@@ -145,8 +166,9 @@ under `settings/startup`; these are control records, separate from runtime journ
    If data stays put, retain those roots. If moving data too, update the saved
    internal roots and exact database path to the copied files while stopped.
    Setup cannot relocate existing data automatically. Run Setup in the new
-   location to check the saved paths and update bundled ripgrep, then Verify and
-   register once at the new location. Inspect the actual task targets before Start.
+   location to check the saved paths, update bundled ripgrep and save the login
+   preference. Setup registers the owned tasks. Choose **Finish without launching**,
+   run Verify.cmd and inspect Startup.cmd status before starting.
 
 Removal does not delete data. Deleting the extracted folder itself deletes its
 in-folder history too; preserve any evidence you still need. External handler

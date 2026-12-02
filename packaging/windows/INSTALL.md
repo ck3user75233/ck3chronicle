@@ -16,30 +16,32 @@ launch and optional Windows sign-in startup.
 
 Compare the ZIP hash with its separate receipt, then extract the whole ZIP to a
 short final folder. This extracted folder is the installation; settings and data
-use organized subfolders inside it. Keep the whole folder together. From PowerShell
-in the extracted folder:
+use organized subfolders inside it. Open the folder containing `Setup.cmd`, which
+may be inside an extra directory made by your extractor. Keep `runtime`, `tools`,
+docs and launchers together. Short paths reduce length; successful extraction or
+copy still needs verification at the actual destination. Retain exact paths and
+errors if Windows reports a partial copy. From PowerShell in the application folder:
 
 ```powershell
 .\Verify.cmd
 .\Setup.cmd
 ```
 
-Review the wizard's folders and model, then choose **Save settings** on its final
-review page. The completion screen shows settings, database and journal paths.
-Double-click **Open-Logs.cmd** later to open the journals. `Setup-Text.cmd`
-provides terminal prompts. Choose Managed background in Setup to use
-`Startup.cmd register --sign-in`, then `Startup.cmd start`. For foreground
-mode, begin observation with:
+Select **Start automatically when you log into Windows** to start the watcher,
+handler and observer at login. Save settings to apply the preference. Choose
+**Launch now** to start all three immediately with either preference, or
+**Finish without launching** to leave them unstarted. Use `Startup.cmd status`
+to inspect this installation and `Startup.cmd start` to launch it later.
 
-```powershell
-.\Start.cmd
-```
+For agent reports, Setup enrolls the local CodexSandboxOffline account. Follow the [single and window report examples](docs/user/STORED_REPORTING.md#first-reports-after-windows-setup) after the handler is ready and a Run has been stored.
+
+For foreground operation use Setup-Text.cmd with on-demand hosting, then Start.cmd.
 
 If you chose a different configuration file, pass `--config 'FULL PATH'` to
 Setup, Start and every later application command. For the application CLI the
 option precedes its subcommand. Launch CK3 normally after starting observation.
 
-For an existing setup, stop its watcher with Ctrl+C and wait for it to return,
+For an existing foreground setup, stop its watcher with Ctrl+C and wait for it to return,
 then run `.\ck3chronicle.cmd --config 'FULL PATH' runtime-stop` before changing settings
 or replacing files. Use that setup's exact configuration. A fresh setup with
 separate data is independent of other setups.

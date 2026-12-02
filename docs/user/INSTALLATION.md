@@ -10,8 +10,16 @@ Obtain the whole versioned ZIP and its separately supplied SHA-256 receipt.
 Compare that hash, then extract to a short, final folder of your choice (for
 example `C:\CK3Chronicle`). That folder is the installation: setup keeps the
 application there. Keep its CMD files, runtime, tools, docs, notices and manifest
-together. A short destination also avoids Windows extraction path-length errors. From PowerShell in
-that folder, run:
+together. Open the directory containing `Setup.cmd`; some extractors add an
+extra enclosing directory. For example, extracting into `C:\CK3` can produce
+`C:\CK3\<bundle label>\Setup.cmd`. That inner directory is the application
+folder; `runtime\share\ck3chronicle` stays beneath it.
+
+A short destination reduces path length but does not prove a Windows copy will
+succeed. Verify the actual extracted or copied folder before setup. If Windows
+reports a partial copy or path error, retain the exact source, destination and
+error, choose a new shorter destination, and extract the complete ZIP again.
+From PowerShell in the application folder, run:
 
 ```powershell
 .\Verify.cmd
@@ -44,8 +52,7 @@ followed by a completion screen. Use Back/Next to review your choices.
    The model dropdown shows authenticated available packages and marks the
    current or recommended choice. Details shows its exact package and manifest
    identities. This choice governs new processing; stored Runs keep their lineage.
-   Choose **Foreground** for a manual terminal or **Managed background** for
-   Windows startup and background controls. Reopening setup preserves this choice.
+   Select **Start automatically when you log into Windows** if desired.
 4. **Review and save.** Review all settings, then choose **Save settings**.
    This initializes storage as needed and saves the exact database filename.
    Earlier steps do not save. Cancel before saving exits 130 and leaves settings
@@ -61,7 +68,7 @@ rechecks it. A healthy edited path is selected automatically. A deliberately
 unselected, unchanged folder stays unselected; Next identifies it for review.
 The final Save confirms the displayed choices.
 
-On Finish, the screen shows settings, database and journal paths, with an
+After saving, choose **Launch now** or **Finish without launching**. The first starts all three managed workers with either login preference. On completion, the screen shows settings, database and journal paths, with an
 **Open journal folders** button. `Open-Logs.cmd` opens that location later.
 Keep the configuration and database paths and the copyable commands.
 Expected results are saved settings, an initialized database and an authenticated
@@ -111,6 +118,22 @@ describes preview, explicit path acceptance and JSON results.
 
 ## Start and stop
 
+For a Windows wizard installation, **Launch now** starts the watcher, handler and
+observer. If you finished without launching, open PowerShell in the application
+folder and run:
+
+```powershell
+.\Startup.cmd start
+.\Startup.cmd status
+```
+
+A ready handler and running observer and watcher indicate readiness for CK3.
+Use `Startup.cmd stop` for the watcher or `Startup.cmd maintenance` for all three
+before changing settings. With custom settings put `--config "FULL PATH"` before
+the action. See [Windows startup](WINDOWS_STARTUP.md) for login and recovery.
+
+### Foreground installations configured with Setup-Text.cmd
+
 Start observation with your saved configuration, leave its terminal open, then
 launch CK3 in your usual way. The watcher normally waits quietly for the configured
 process. Start before CK3 so it can observe the session's start and exit.
@@ -138,6 +161,15 @@ unfinished requests; check their results and stored Runs. A later report or
 request can start a handler again. If Ctrl+C fails to return, retain the logs
 and avoid changing that runtime's settings; see [Troubleshooting](TROUBLESHOOTING.md).
 
+## Agent reports after Setup
+
+Run Verify.cmd and Setup.cmd as the Windows user who owns the installation.
+Save the CK3 paths, history location and desired login preference. Setup resolves
+the machine's local CodexSandboxOffline account for read-only reporting and
+preserves existing readers. Choose Launch now, or start later via Startup.cmd
+start or an enabled Windows login. A fresh database needs a completed CK3 Run.
+For existing managed settings, complete maintenance before saving them in Setup. Use the [first report commands](STORED_REPORTING.md#first-reports-after-windows-setup) in the agent session.
+
 ## Optional startup at Windows sign-in
 
 Use the managed per-user route in [Windows startup and background controls](WINDOWS_STARTUP.md).
@@ -148,7 +180,7 @@ task to be running before reports or ingestion.
 
 ## Revisit settings, move the application or recover a save
 
-For an existing setup, stop its watcher and handler first, then run Setup with
+For an existing managed setup, run `Startup.cmd maintenance` and confirm success before changing settings. Then open Setup with
 the same configuration. A fresh setup with separate data is independent of
 another setup. Review and save only intended changes. Repeat setup preserves
 the database, captures, review evidence, selected model and unrelated settings;

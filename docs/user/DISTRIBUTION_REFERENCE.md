@@ -12,6 +12,7 @@ for the wizard, prerequisites, startup option and shutdown sequence.
 | `Setup-Text.cmd` | Use terminal setup prompts and final Apply. |
 | `Open-Logs.cmd` | Show configured journal folders and open their runtime folder. `--no-open` prints only; `--config PATH` selects another setup. |
 | `Start.cmd` | Run foreground observation with the selected configuration. Launch CK3 separately. |
+| `Startup.cmd` | Setup registers the tasks internally. Use this CLI to inspect status, start/stop observation, control sign-in and perform maintenance/removal; see [Windows controls](WINDOWS_STARTUP.md). |
 | `ck3chronicle.cmd` | Use the [application commands](CLI_REFERENCE.md), including doctor, capture, ingest, runs, report and runtime-stop. |
 | `ck3chronicle-model-release.cmd` | Inspect/evaluate/register model packages through the [model catalog commands](RELEASE_REFERENCE.md#model-catalog-commands). |
 | `ck3chronicle-learner-release.cmd` | Use the [retained Learner interfaces](RELEASE_REFERENCE.md#select-and-run-an-exact-learner). |

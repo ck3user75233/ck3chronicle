@@ -1,9 +1,60 @@
 # Reports from stored diagnostics
 
-Application 0.0.3, v74 Windows bundle, 11 November 2026.
+Application 0.0.3, v74 Windows bundle.
 Use `ck3chronicle.cmd` for the command examples below.
 
-## Stored representation
+## First reports after Windows Setup
+
+Run Verify.cmd and Setup.cmd as the Windows user who owns the installation.
+Save the CK3 paths, history location and desired login preference. Setup resolves
+the machine's local CodexSandboxOffline account for read-only reporting and
+preserves existing readers. Choose Launch now, or start later via Startup.cmd
+start or an enabled Windows login. A fresh database needs a completed CK3 Run.
+For existing managed settings, complete maintenance before saving them in Setup.
+
+From an agent-writable directory, substitute the actual launcher path below.
+For a custom config insert `--config 'FULL PATH'` after `& $cli` in both
+commands. These queries use the reporting endpoint. Open `report.html` in
+each output directory. Keep the selected Run IDs and `reports.zip` for sharing.
+
+```powershell
+$cli = 'C:\CK3\ck3c-v74-r10.01\ck3chronicle.cmd'
+$reports = Join-Path $PWD ('ck3-reports-' + (Get-Date -Format 'yyyyMMdd-HHmmssfff'))
+$journal = Join-Path $reports 'journal'
+& $cli report-single latest --output (Join-Path $reports 'single') --log-dir $journal
+if ($LASTEXITCODE) { throw "Single report exited $LASTEXITCODE" }
+& $cli report-window --latest 3 --output (Join-Path $reports 'window') --log-dir $journal
+if ($LASTEXITCODE) { throw "Window report exited $LASTEXITCODE" }
+```
+
+To compare the same Run, replace `latest` with its ID for the single report
+and use `--run RUN_ID` in place of `--latest 3` for the window.
+
+## Reporting from another Windows account
+
+Normal Setup handles the local CodexSandboxOffline account. For a differently
+named local agent or a missing grant, run `whoami /user` in the agent session.
+The owner applies the local account name once, with the intended saved config.
+From the registered installation in PowerShell:
+
+```powershell
+$cfg = (Resolve-Path '.\settings\paths.toml').Path
+.\Startup.cmd --config $cfg maintenance
+if ($LASTEXITCODE) { throw 'Maintenance incomplete' }
+.\ck3chronicle.cmd --config $cfg setup --reporting-user 'ActualLocalUser' --apply
+if ($LASTEXITCODE) { throw 'Setup did not apply' }
+.\Startup.cmd --config $cfg update
+if ($LASTEXITCODE) { throw 'Managed update incomplete' }
+.\Startup.cmd --config $cfg start
+```
+
+Replace ActualLocalUser with the local user name from the agent session.
+Restarting the handler loads the saved grant. Subsequent logins reuse it.
+An owner report may explicitly use `--handler-access control`. Capture the
+agent's actual token, config, endpoint and full error if its report fails.
+Use an agent-writable output and journal directory.
+
+## Stored diagnostic fields
 
 Reports retrieve definitions, template parts, typed slot values, occurrences and
 provenance through `HandlerClient.read_diagnostics`. Template displays derive from
@@ -69,6 +120,35 @@ The initial build still needs durable native review references from the handler.
 
 ## Run window and named-mod supplement
 
+### Commentary and saved reports
+
+The live query in this example runs as the handler owner. For a separately
+authorized agent use `--handler-access reporting` and agent-writable paths.
+
+Copy the supplied notes example to a writable work directory, then edit its
+plain-text `author`, `summary`, `findings`, `follow_up` and `caveats` fields:
+
+```powershell
+Copy-Item '.\runtime\Lib\site-packages\ck3chronicle\reporting\single_run\agent-notes.example.json' '.\data\agent-notes.json'
+.\ck3chronicle.cmd report-single latest --handler-access control --agent-notes '.\data\agent-notes.json' --output '.\data\reports\annotated-run'
+# Later, update commentary using the saved report's evidence:
+.\ck3chronicle.cmd report-single --render-only --agent-notes '.\data\agent-notes.json' --output '.\data\reports\annotated-run'
+```
+
+Run setup first so `data` exists. The notes example is optional user input, not
+automatically loaded commentary. The same fields are accepted by window reports.
+The render-only command also supports saved legacy single reports. Keep their
+complete exported directory: the retained `single_run/render_files.py` and
+`single_run/templates/single-run.html` render that evidence without the retired
+`combine.py` or `select_files.py` generation stages. Use the public command above
+rather than invoking a stage script. Current single/window reports retain shared
+`report.json`, `stored-records.json` and `reports.zip` behavior. Edit a copied
+report-settings JSON for supported selection; packaged HTML templates and the old
+`syntax-query.json` snapshot are not user query inputs. Supplied editable settings
+remain under `docs/user/templates/`.
+
+### Window selection
+
 ```text
 ck3chronicle --config PATH report-window --output DIRECTORY
   [--run RUN_ID ... | --latest N] [--settings JSON] [--mod NAME ...]
@@ -108,10 +188,12 @@ playset, including per-path check times. Newly encountered paths are checked now
 It does not guess historical ownership from later mod contents. Missing roots,
 missing files and post-capture changes remain visible evidence limits.
 
-`--render-only` reads the retained report without handler/source access. Omit mod
-options to keep addendums, or pass `--mod` / a JSON object containing only `mods`
-to replace them using the existing complete evidence. Run/source-selection flags
-are rejected in offline mode.
+`--render-only` reads the retained report without handler/source access. Omit
+selection options to keep the saved choices. Current shared reports accept
+`mods`, `files`, ranking limits, `exclude_latest_zero` and `selection_note` in
+render-only settings, using existing complete evidence. Run-selection and new
+source-collection flags are rejected. Legacy single exports support commentary
+re-rendering only. These differences do not change saved diagnostic evidence.
 
 ## Connection, outputs and failures
 
@@ -132,7 +214,9 @@ The Windows package includes these commands. Run them through its
 
 ## Worked installed example
 
-The final wheel's receiving database contains three genuine stored Runs:
+These commands use the handler owner's control connection.
+
+The 11 November received wheel's verification database contained three genuine stored Runs:
 `20261110-G2Z7O9`, `20261110-QXFZGF` and `20261110-RG18N5`.
 These IDs describe the supplied evidence; use your own Run IDs in your installation.
 

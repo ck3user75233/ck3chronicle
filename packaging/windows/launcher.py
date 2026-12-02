@@ -244,7 +244,7 @@ def guided_setup(arguments):
         return code or 1
     print("Setup saved. The watcher has not been started by setup.")
     if mode == "external":
-        print(f'Register: Startup.cmd --config "{selected}" register --sign-in')
+        print(f'For Windows login and launch choices, open Setup.cmd --config "{selected}".')
         print(f'Run: Startup.cmd --config "{selected}" start')
     else:
         print(f'Run: Start.cmd --config "{selected}"')
@@ -266,9 +266,16 @@ def verify():
             continue
         for path in ([child] if child.is_file() else child.rglob("*")):
             if path.is_file():
-                actual.add(path.relative_to(BUNDLE).as_posix())
+                name = path.relative_to(BUNDLE).as_posix()
+                # Learner administration writes journals here with its default
+                # configuration. Never exempt a manifest-bound payload.
+                if name.startswith('.ck3chronicle/wip/learner-logs/') and name not in manifest['files']:
+                    continue
+                actual.add(name)
     if actual != set(manifest["files"]) | {"release-manifest.json"}:
-        raise RuntimeError("Bundle has unlisted or missing files; compare a fresh extraction")
+        expected = set(manifest["files"]) | {"release-manifest.json"}
+        raise RuntimeError("Bundle inventory differs: " + json.dumps(
+            dict(unlisted=sorted(actual - expected), missing=sorted(expected - actual))))
     print(f"Verified {len(manifest['files'])} files: {manifest['label']}")
     return 0
 

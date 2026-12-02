@@ -11,13 +11,37 @@ Explicit output/log/state roots keep operations independent of runtime settings.
 
 ```powershell
 $package = 'af67c265afaa6deda0cce90c'
-$release = '697b0a71c9f84e2a95ad65831354cbce84d1acb7335024b73b9ce02c5806239b'
+$release = '330e9a0a96aad744c9d892ea683b858822186e882a4e4d1c350bb9730fc37508'
 $logs = 'D:\LearnerWork\journals'
 $candidate = 'D:\LearnerWork\candidates\<returned candidate directory>'
 $inputLog = 'D:\ProtectedInputs\error.log'
 ```
 
 ## Model catalog commands
+
+The corrected alpha keeps its supplied resources at these paths relative to
+the extracted application folder:
+
+| Resource | Installed path |
+|---|---|
+| Learner catalog | `runtime/share/ck3chronicle/learners/catalog.json` |
+| Current Learner payload (49 files) | `runtime/share/ck3chronicle/learners/releases/g01/` |
+| Model catalog and selection | `runtime/share/ck3chronicle/models/catalog.json` and `runtime/share/ck3chronicle/models/selection.json` |
+| Current model payload (15 files) | `runtime/share/ck3chronicle/models/releases/af67c265afaa6deda0cce90c/` |
+| Installed authoring template | `runtime/Lib/site-packages/template_learning/template_review.html` |
+
+The short Learner directory does not change its full release ID
+`330e9a0a96aad744c9d892ea683b858822186e882a4e4d1c350bb9730fc37508` or manifest
+`07c4e64714f3dd239db63b1fc6ca2e843ecdc90cdeb656f19a2d4c76e88fc1e0`.
+The model manifest remains
+`57542e2457157b7a70db14eefe730d9a9da58c0e275c77255d87113390c52925`.
+Both retain parser `ck3-lossless-v1.9`, implementation
+`99b6db472f52b98fcba5f35243f70335031f6a04315e24a71c53ab7523ba7b95`.
+Select by full ID through the catalog. Six authenticated decoder, journal and
+runtime-logging copies remain across the installed application and retained
+Learner payloads; application imports do not replace the retained copies.
+The adjacent authoring HTML and the retained HTML
+serve separate lookups. All seven operations below remain available.
 
 ```text
 ck3chronicle-model-release [--models-root PATH] [--log-dir PATH] COMMAND
@@ -67,7 +91,7 @@ installation's interpreter. In the Windows bundle, use the private interpreter:
 ```powershell
 # Run in your extracted bundle folder. These are user-chosen example paths.
 $python = (Resolve-Path '.\runtime\python.exe').Path
-$learner = '697b0a71c9f84e2a95ad65831354cbce84d1acb7335024b73b9ce02c5806239b'
+$learner = '330e9a0a96aad744c9d892ea683b858822186e882a4e4d1c350bb9730fc37508'
 & $python -I -B -m template_learning.learner_loader list --log-dir 'D:\CK3Work\journals'
 ```
 
@@ -225,11 +249,16 @@ printed `candidates/<ID>` selection path is a conventional suggestion, not proof
 of the actual exported or installed location. Use the model catalog/selection
 commands and setup for installation and active configuration.
 
-The alternative `--source-release` route retains compatible published model
-definitions with the chosen implementation and requires an external manifest
-pin and at least one genuine validation log. It makes a new package with new
-validation; it is not copying an old package or inheriting proof for changed
-code. Unsupported historical formats are rejected. `--bundle` and
+The corrected `--source-release` route consumes `ck3chronicle.native-matcher-package`
+version 1, model schema 6, matcher API `ck3-native-matcher-v4`, selector
+`complete-assignment-v2`. It requires an external manifest pin and a genuine
+validation log and writes a new package with fresh target-implementation validation.
+Obsolete native-model-release envelopes are rejected, not adapted.
+Retained v74 Learner `697b0a71...` in r3/r5 still has the obsolete reader and
+rejects current packages. Use the corrected Learner identified above and the
+current-package command below; its output can be supplied to the same command
+again using the newly returned manifest pin and a fresh output directory.
+Editing this guide does not update installed releases. `--bundle` and
 `--source-release` are mutually exclusive; pin/validation options apply only to
 the source-release branch. Registration is the copy-existing-release route.
 
@@ -238,7 +267,7 @@ the source-release branch. Registration is the copy-existing-release route.
 $candidate = 'D:\CK3Work\registry\revisions\d729dea94d84323b8497e882'
 & $python -I -B -m template_learning.learner_loader run --release $learner --receipt 'D:\CK3Work\evaluate.json' evaluate -- --bundle $candidate --log 'D:\Protected\run-a\error.log' --output 'D:\CK3Work\evaluation.json'
 & $python -I -B -m template_learning.learner_loader run --release $learner --receipt 'D:\CK3Work\export.json' publish -- --bundle $candidate --output-dir 'D:\CK3Work\packages'
-# Alternative: substitute a compatible source and its exact pin.
+# Corrected Learner only: use a current matcher package and its exact pin.
 & $python -I -B -m template_learning.learner_loader run --release $learner --receipt 'D:\CK3Work\repackage.json' publish -- --source-release 'D:\Releases\source-package' --expected-manifest-sha256 '<manifest-sha256>' --validation-log 'D:\Protected\run-a\error.log' --output-dir 'D:\CK3Work\packages'
 ```
 
@@ -287,6 +316,30 @@ runtime logging and journal modules, although argparse labels this option option
 JSON and matching historical source, creating an evaluation-only envelope; it
 is a legacy maintenance route, not a way to relabel current code. Output JSON
 includes release ID, manifest SHA-256, folder, learner fingerprint and completeness.
+
+The Action 4a cleaned-alpha payload plan retains current v74 authoring source,
+parser v1.9, rules and review assets. The following installed-source creation
+example requires the corrected package with its top-level review HTML resource;
+the earlier r2 package omitted that resource. To create a release from the
+corrected installation, use its own source
+directories; a development checkout or historical release is unnecessary:
+
+```powershell
+# From the extracted bundle, after defining $python as above.
+$authoringSource = (Resolve-Path '.\runtime\Lib\site-packages\template_learning').Path
+$applicationSource = (Resolve-Path '.\runtime\Lib\site-packages\ck3chronicle').Path
+& $python -I -B -m template_learning.learner_loader create --source $authoringSource --application-source $applicationSource --output 'D:\CK3Work\learner-releases' --log-dir 'D:\CK3Work\journals'
+```
+
+The retained release is selected by its full ID even when its installed directory
+has a short name. Use `list` and `run --release`; do not construct paths from an
+ID. Training/evaluation uses complete protected logs; follow the build, evaluate,
+review and publish examples above, register the returned package and manifest pin
+in a writable model catalog, then use setup to explicitly select that catalog's
+package. Export or registration alone does not change runtime selection. Current
+v74 targets CK3 **1.20**; results on its training inputs do not establish accuracy
+on other versions or unseen runs. Historical distributions remain development
+archives and are not required by the included authoring commands.
 
 `register` authenticates an existing distribution against the required pin,
 copies it under `<root>/releases/<ID>` and records its catalog row. Omitted

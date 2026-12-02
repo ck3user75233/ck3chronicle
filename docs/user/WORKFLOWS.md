@@ -1,6 +1,6 @@
 # Everyday workflows
 
-For managed sign-in operation, follow [Windows startup controls](WINDOWS_STARTUP.md).
+Setup saves your Windows login preference and offers an immediate launch. See [Windows startup controls](WINDOWS_STARTUP.md).
 Use `Startup.cmd start` before these workflows, `Startup.cmd stop` for Watcher-only
 shutdown, and `Startup.cmd maintenance` before changing settings or application
 files. In external-handler mode an absent handler is an error; it is not started
@@ -35,7 +35,9 @@ that setup's watcher and handler, then follow
 
 ## Observe a game session and stop observation
 
-Use a completed setup. Start before launching CK3 when possible:
+For Windows Setup use `Startup.cmd start`, then `Startup.cmd status`. Launch CK3 after the workers are ready. Use `Startup.cmd stop` to stop observing.
+
+For a foreground/on-demand setup, start before launching CK3 when possible:
 
 ```powershell
 .\Start.cmd --config $config

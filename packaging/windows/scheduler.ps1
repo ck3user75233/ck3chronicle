@@ -1,5 +1,6 @@
 # Narrow Task Scheduler adapter. Requests are JSON data, never script text.
 $ErrorActionPreference = 'Stop'
+$stage = 'request'
 [Console]::InputEncoding = New-Object Text.UTF8Encoding($false)
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 try {
@@ -13,11 +14,15 @@ try {
         @{sid=$identity.User.Value;name=$identity.Name} | ConvertTo-Json -Compress
         exit 0
     }
+    $stage = 'create-service'
     $service = New-Object -ComObject 'Schedule.Service'
+    $stage = 'connect'
     $service.Connect()
+    $stage = 'root-folder'
     $folder = $service.GetFolder('\')
     $rows = @()
     foreach ($item in $request.tasks) {
+        $stage = 'task-' + $request.operation
         if ($item.name -notmatch '^CK3Chronicle-[a-f0-9]{20}-(handler|observer|watcher)$') { throw 'Invalid owned task name' }
         $task = $null
         try { $task = $folder.GetTask($item.name) }
@@ -78,6 +83,8 @@ try {
     }
     @{tasks=$rows} | ConvertTo-Json -Depth 8 -Compress
 } catch {
-    @{error=$_.Exception.Message;hresult=$_.Exception.HResult;operation=$request.operation} | ConvertTo-Json -Compress
+    @{error=$_.Exception.Message;hresult=$_.Exception.HResult;operation=$request.operation;
+        stage=$stage;account=$identity.Name;sid=$identity.User.Value;
+        guidance='Run startup controls in the Windows account that owns this installation. Scheduler access and component health are separate observations.'} | ConvertTo-Json -Compress
     exit 1
 }

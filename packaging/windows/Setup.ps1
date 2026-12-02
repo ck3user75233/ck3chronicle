@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([string]$ConfigPath, [string]$DataRoot, [string]$Database)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -103,9 +103,12 @@ function Add-Folder($Parent, [string]$Value) {
     return $entry
 }
 function Update-Buttons {
-    $script:back.Enabled = (-not $script:busy -and $script:pageIndex -gt 0 -and $script:pageIndex -lt 4)
+    $script:back.Enabled = (-not $script:busy -and $script:pageIndex -gt 0)
+    $script:back.Text = if ($script:finished) { 'Launch now' } else { '< Back' }
+    $script:cancel.Visible = -not $script:finished
+    $script:next.Width = if ($script:finished) { 188 } else { 92 }
     $script:next.Enabled = ($script:loaded -and -not $script:busy -and ($script:pageIndex -ne 3 -or $null -ne $script:readyRequest))
-    $script:next.Text = if ($script:finished) { 'Finish' } elseif ($script:pageIndex -eq 3) { 'Save settings' } elseif ($script:pageIndex -eq 2) { 'Review >' } else { 'Next >' }
+    $script:next.Text = if ($script:finished) { 'Finish without launching' } elseif ($script:pageIndex -eq 3) { 'Save settings' } elseif ($script:pageIndex -eq 2) { 'Review >' } else { 'Next >' }
     $script:cancel.Enabled = (-not $script:busy -and -not $script:finished)
     $script:body.Enabled = -not $script:busy
 }
@@ -116,7 +119,7 @@ function Show-Page([int]$Index) {
         'Folders that pass checks are selected for you. Review or change them below.',
         'Choose where to save history and which model processes new runs.',
         'Review your choices, then click Save settings to finish setup.',
-        'Your settings are saved. The watcher has not been started.')
+        'Your settings and Windows login preference are saved. Choose whether to launch now.')
     $script:title.Text = $titles[$Index]; $script:subtitle.Text = $subtitles[$Index]
     $guidance = @('Next: choose the CK3 folders to read.',
         'Next: choose storage and a processing model.',
@@ -175,7 +178,9 @@ $timer.add_Tick({
         $outputText = $script:outputTask.GetAwaiter().GetResult()
         $errorText = $script:errorTask.GetAwaiter().GetResult()
         $value = $outputText | ConvertFrom-Json
-        if ($script:process.ExitCode -ne 0 -or $value.error) {
+        # Startup reports its command exit separately and supplies a readable
+        # result even when a control fails (for example before registration).
+        if ($script:process.ExitCode -ne 0 -or ($value.error -and -not $value.summary)) {
             throw $(if ($value.error) { $value.error } else { $errorText })
         }
         $script:busy = $false
@@ -238,7 +243,7 @@ function Load-Settings {
             $field.Accept.Checked = Test-PathReady $source.findings $key
         }
         $script:dataEntry.Text = $value.defaults.paths.root_wip
-        $script:launchMode.SelectedIndex = if ($value.defaults.handler.launch_mode -eq 'external') { 1 } else { 0 }
+        $script:signIn.Checked = [bool]$value.sign_in
         $script:models = @($value.models.choices | Where-Object { $_.authenticated })
         $script:modelBox.Items.Clear()
         $current = $value.defaults.model.package_id
@@ -268,7 +273,7 @@ function Get-Inputs {
     $inputs = @{}
     foreach ($key in $script:fields.Keys) { $inputs[$key] = $script:fields[$key].Entry.Text.Trim() }
     $inputs.data_root = $script:dataEntry.Text.Trim()
-    $inputs.handler_launch_mode = if ($script:launchMode.SelectedIndex -eq 1) { 'external' } else { 'on_demand' }
+    $inputs.handler_launch_mode = 'external'
     if ($script:modelBox.SelectedIndex -ge 0) { $inputs.package_id = $script:models[$script:modelBox.SelectedIndex].package_id }
     if ($script:databaseOverride) { $inputs.database = $script:databaseOverride }
     return $inputs
@@ -300,7 +305,7 @@ function Show-Review($Value) {
     [void](Add-Label $page 'Settings folder' $true); [void](Add-Label $page (Split-Path -Parent $script:configPath))
     [void](Add-Label $page 'Saved runs and application logs' $true); [void](Add-Label $page $script:dataEntry.Text)
     [void](Add-Label $page 'Processing model' $true); [void](Add-Label $page $script:modelBox.Text)
-    [void](Add-Label $page 'How to run CK3Chronicle' $true); [void](Add-Label $page $script:launchMode.Text)
+    [void](Add-Label $page $script:signIn.Text $true); [void](Add-Label $page $(if ($script:signIn.Checked) { 'Yes' } else { 'No' }))
     [void](Add-Label $page 'Folders CK3Chronicle will read' $true)
     foreach ($field in $script:fields.Values) { [void](Add-Label $page ($field.Label + ': ' + $field.Entry.Text)) }
     $problems = @($Value.findings | Where-Object { $_.severity -ne 'healthy' -and $_.check -notin @('root_wip','root_ck3chronicle','root_learner_state') })
@@ -334,6 +339,7 @@ function Next-Page {
         3 {
             if (-not $script:readyRequest) { return }
             $script:readyRequest.operation = 'apply'
+            $script:readyRequest.sign_in = $script:signIn.Checked
             Start-Backend $script:readyRequest 'Applying settings and testing data-folder write access...' {
                 param($value)
                 $script:details = $value
@@ -345,13 +351,7 @@ function Next-Page {
                     $script:finishSettings.Text = $script:configPath; $script:finishDatabase.Text = $value.database
                     $script:journalLocations = $value.locations
                     $script:finishLogs.Text = 'Watcher: ' + $value.locations.watcher + "`r`nCommands: " + $value.locations.commands + "`r`nHandler: " + $value.locations.handler
-                    if ($script:launchMode.SelectedIndex -eq 1) {
-                        $script:commands.Text = '& "' + (Join-Path $script:bundle 'Startup.cmd') + '" --config "' + $script:configPath + '" start' + "`r`n`r`n" +
-                            '& "' + (Join-Path $script:bundle 'Startup.cmd') + '" --config "' + $script:configPath + '" stop'
-                    } else {
-                        $script:commands.Text = '& "' + (Join-Path $script:bundle 'Start.cmd') + '" --config "' + $script:configPath + '"' + "`r`n`r`n" +
-                            '& "' + (Join-Path $script:bundle 'ck3chronicle.cmd') + '" --config "' + $script:configPath + '" runtime-stop'
-                    }
+                    $script:commands.Text = '& "' + (Join-Path $script:bundle 'Startup.cmd') + '" --config "' + $script:configPath + '" status'
                     $script:status.Text = 'Setup completed successfully.'; Show-Page 4
                 }
             }
@@ -415,13 +415,10 @@ $modelBox.DropDownStyle = 'DropDownList'; $modelBox.Width = 800
 $pages[2].Controls.Add($modelBox)
 [void](Add-Label $pages[2] 'The current or recommended model is selected. New processing uses this model; stored runs keep their original model history.')
 [void](Add-Label $pages[2] 'How to run CK3Chronicle' $true)
-$script:launchMode = New-Object Windows.Forms.ComboBox
-$launchMode.DropDownStyle = 'DropDownList'; $launchMode.Width = 800
-[void]$launchMode.Items.Add('Foreground - start manually in a terminal')
-[void]$launchMode.Items.Add('Managed background - Windows startup and graceful controls')
-$launchMode.SelectedIndex = 0
-$pages[2].Controls.Add($launchMode)
-[void](Add-Label $pages[2] 'Managed background uses a separately hosted database handler. After saving, register startup below, then choose Start now or a future sign-in. Saved choices are preserved when setup is reopened. Stop existing runtimes before changing mode.')
+$script:signIn = New-Object Windows.Forms.CheckBox
+$signIn.Text = 'Start automatically when you log into Windows'
+$signIn.AutoSize = $true; $pages[2].Controls.Add($signIn)
+[void](Add-Label $pages[2] 'At the end of Setup you can launch the watcher, handler and observer with either setting.')
 [void](Add-Label $pages[4] 'Settings saved to' $true)
 $script:finishSettings = Add-Label $pages[4] ''
 [void](Add-Label $pages[4] 'Run history' $true)
@@ -433,32 +430,7 @@ $openLogs.Text = 'Open journal folders'; $openLogs.AutoSize = $true
 $openLogs.add_Click({ [void][Diagnostics.Process]::Start('explorer.exe', ('"' + $script:journalLocations.runtime + '"')) })
 $pages[4].Controls.Add($openLogs)
 [void](Add-Label $pages[4] 'Use Open-Logs.cmd in this application folder whenever you need these journals again. Include both watch and logging when asking for help.')
-[void](Add-Label $pages[4] 'Managed startup (optional)' $true)
-$signIn = New-Object Windows.Forms.CheckBox
-$signIn.Text = 'Start when I sign in'; $signIn.AutoSize = $true; $pages[4].Controls.Add($signIn)
-[void](Add-Label $pages[4] 'For Managed background mode, Register saves this choice without starting now. Start now, Stop now and future sign-in are separate controls. Startup.cmd provides status and full maintenance/removal.')
-$startupButtons = New-Object Windows.Forms.FlowLayoutPanel
-$startupButtons.AutoSize = $true; $startupButtons.WrapContents = $true
-foreach ($pair in @(@('Register startup','register'),@('Start now','start'),@('Stop watcher','stop'),@('Startup status','status'),@('Enable sign-in','enable'),@('Disable sign-in','disable'))) {
-    $button = New-Object Windows.Forms.Button
-    $button.Text = $pair[0]; $button.Tag = $pair[1]; $button.AutoSize = $true
-    $button.add_Click({
-        param($sender,$eventArgs)
-        if ($sender.Tag -in @('register','start') -and $script:launchMode.SelectedIndex -ne 1) {
-            $script:status.Text = 'Choose Managed background on step 3 and save it before registering or starting managed startup.'; return
-        }
-        Start-Backend @{operation='startup';config=$script:configPath;action=$sender.Tag;sign_in=$signIn.Checked} 'Applying startup control...' {
-            param($value)
-            $script:details = $value
-            if ($value.exit_code) { $script:status.Text = 'Startup control did not finish. Open Details for the exact error; settings and partial registrations are retained.' }
-            else { $script:status.Text = 'Startup control completed. Open Details for registration and actual component observations.' }
-            Show-Details
-        }
-    })
-    $startupButtons.Controls.Add($button)
-}
-$pages[4].Controls.Add($startupButtons)
-[void](Add-Label $pages[4] 'Foreground mode: open Start.cmd and stop with Ctrl+C. Managed background mode: use the startup controls above; Stop watcher leaves the database handler available.')
+[void](Add-Label $pages[4] 'Use Startup.cmd for daily controls.')
 [void](Add-Label $pages[4] 'Commands for this setup (select and copy)' $true)
 $script:commands = New-Object Windows.Forms.TextBox
 $commands.Multiline = $true; $commands.ReadOnly = $true; $commands.ScrollBars = 'Vertical'
@@ -473,7 +445,16 @@ $doctor.add_Click({
     }
 })
 $pages[4].Controls.Add($doctor)
-$back.add_Click({ $script:readyRequest = $null; Show-Page ($script:pageIndex - 1) })
+$back.add_Click({
+    if ($script:finished) {
+        Start-Backend @{operation='startup';config=$script:configPath;action='start'} 'Starting background components...' {
+            param($value)
+            $script:details = $value
+            if ($value.exit_code) { $script:exitCode = $value.exit_code; $script:status.Text = $value.summary }
+            else { $script:exitCode = 0; $script:form.Close() }
+        }
+    } else { $script:readyRequest = $null; Show-Page ($script:pageIndex - 1) }
+})
 $next.add_Click({ Next-Page })
 $cancel.add_Click({ $script:form.Close() })
 $detailButton.add_Click({ Show-Details })
