@@ -1,5 +1,29 @@
 # Task 10 launch completion
 
+## Action 3c consolidation delivered — 15 November 2026
+
+[Both inventories received and consolidated](task10/ALPHA_INVENTORY_CONSOLIDATION_20261115.md):
+all 1,612 original ZIP members reconcile, with 431 keep, 571 shipping exclusions
+and 610 uncertain; no accounting conflicts. Action 3c now has an explicit prompt.
+Next Owner-issued tasks are Learner 4a, Reporting 4b and L&D runtime groups 4c;
+Pipeline 4d receives component decisions and settles catalog/path integration,
+then Advisory 4e explicitly receives and updates the shipping plan. The
+[numbered plan and standalone prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md)
+identify each resumption. Builds, final installed acceptance, deferred temp
+reclamation and Owner activation remain separate. Earlier next-action text is dated history.
+
+
+## Cleanup prompt sequence corrected — 15 November 2026
+
+Action 0 is complete at source checkpoint 9969fb4 (TREK-9 CMT-471).
+Next is Pipeline Action 1: finish the existing mechanical dependency-map draft.
+[The current plan](task10/ALPHA_CLEANUP_PLAN_20261113.md#next-team-prompts--in-action-plan-order)
+now supplies a prompt for each numbered action, including separate inventory,
+component-decision, supplementary-content, build and acceptance stages. Read the
+[source baseline handoff](task10/SOURCE_BASELINE_HANDOFF_20261115.md) and continue
+on codex/alpha-cleanup. Earlier instructions to repeat the baseline push are superseded.
+
+
 ## Alpha cleanup oversight — 13 November 2026
 
 Current plan: [actions, ownership, evidence and next team prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md).
@@ -46,7 +70,7 @@ and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
 
 Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
 TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
-actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+actual Setup choices and managed CLI/Scheduler outcomes, console/Codex closure, natural
 sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
 or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
 direct wrappers do not establish those observations. The exact ordinary-user

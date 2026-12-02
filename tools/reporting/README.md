@@ -44,6 +44,14 @@ uses on-demand hosting and has no separate reporting endpoint. No reporting tool
 stops a handler, ingests data, changes selection or modifies mod files. A different
 application/configuration still fails the handler's normal admission check.
 
+For a separately authorized Windows account, use the reporting route with the
+runtime owner's exact installed interpreter/configuration and an explicit
+`handler.reporting_client_sids` grant. `handler-status`, legacy `runs`/`report`,
+and a default `HandlerClient` select control. See the
+[B03 account-specific instructions and evidence limits](../../docs/task10/REPORTING_B03_ROUTE_20261119.md)
+for a non-starting reporting probe, writable journal/output paths and the
+separate filesystem permissions needed for native review evidence.
+
 ## Recent Runs and mod addendums
 
 ### Configurable diagnostic, mod, file and syntax rankings

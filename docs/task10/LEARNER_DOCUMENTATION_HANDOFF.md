@@ -218,11 +218,14 @@ printed `candidates/<ID>` selection path is a conventional suggestion, not proof
 of the actual exported or installed location. Use Pipeline's catalog/selection
 interfaces and setup for installation and active configuration.
 
-The alternative `--source-release` route retains compatible published model
-definitions with the chosen implementation and requires an external manifest
-pin and at least one genuine validation log. It makes a new package with new
-validation; it is not copying an old package or inheriting proof for changed
-code. Unsupported historical formats are rejected. `--bundle` and
+The corrected `--source-release` route consumes `ck3chronicle.native-matcher-package`
+version 1, model schema 6, matcher API `ck3-native-matcher-v4`, selector
+`complete-assignment-v2`. It requires an external manifest pin and a genuine
+validation log and writes a new package with fresh target-implementation validation.
+Obsolete native-model-release envelopes are rejected, not adapted.
+Retained v74 in r3/r5 still has the obsolete reader. Current inputs require the
+[separately identified G01 repair](LEARNER_G01_CURRENT_FORMAT_REPAIR_20261119.md).
+No historical fixture or backwards compatibility is required. `--bundle` and
 `--source-release` are mutually exclusive; pin/validation options apply only to
 the source-release branch. Registration is the copy-existing-release route.
 
@@ -231,7 +234,7 @@ the source-release branch. Registration is the copy-existing-release route.
 $candidate = 'D:\CK3Work\registry\revisions\d729dea94d84323b8497e882'
 & $python -I -B -m template_learning.learner_loader run --release $learner --receipt 'D:\CK3Work\evaluate.json' evaluate -- --bundle $candidate --log 'D:\Protected\run-a\error.log' --output 'D:\CK3Work\evaluation.json'
 & $python -I -B -m template_learning.learner_loader run --release $learner --receipt 'D:\CK3Work\export.json' publish -- --bundle $candidate --output-dir 'D:\CK3Work\packages'
-# Unexecuted alternative; substitute a compatible source and its exact pin.
+# Corrected Learner only: use a current matcher package and its exact pin.
 & $python -I -B -m template_learning.learner_loader run --release $learner --receipt 'D:\CK3Work\repackage.json' publish -- --source-release 'D:\Releases\source-package' --expected-manifest-sha256 '<manifest-sha256>' --validation-log 'D:\Protected\run-a\error.log' --output-dir 'D:\CK3Work\packages'
 ```
 

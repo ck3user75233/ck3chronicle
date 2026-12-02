@@ -23,6 +23,10 @@ registration, service restart, adoption, Git/publication or global policy change
 
 ## Implement the user route
 
+The [25 November Owner decision](task10/STARTUP_REQUIREMENTS_20261125.md)
+governs items 1 and 5. Setup applies the login preference and offers launch now
+or finish without launching. Subsequent operational controls use the CLI.
+
 1. Provide an explicit setup choice and subsequent control for startup when the
    configured user signs in. Use a discoverable per-user scheduled task, normal
    privileges, interactive user identity and exact installed executable/config.

@@ -265,13 +265,16 @@ or an explicitly retained distribution. The combined release's
 [final handoff](learner-next-release/HANDOFF.md#reproduction-and-intake-commands)
 records the clean-build recipe and a receiving repair of this exact failure.
 
-Repackaging existing schema-5 model definitions against another implementation
-requires an explicit learner release and `publish -- --source-release <source>
+Repackaging current schema-6 model definitions from a native-matcher-package v1
+requires the [corrected G01 Learner](task10/LEARNER_G01_CURRENT_FORMAT_REPAIR_20261119.md)
+and `publish -- --source-release <source>
 --expected-manifest-sha256 <pin> --validation-log <native-log> --output-dir <output>`.
 Repeat `--validation-log` as needed. This creates a new package and fresh validation
 of the target combination; inherited validation is not proof for new code. Copying
 an existing package uses registration instead. Older incompatible model formats
-are rejected rather than adapted with today's matcher.
+are rejected rather than adapted with today's matcher. Retained v74 in r3/r5
+still uses the obsolete native-model-release reader and cannot perform this
+current-package operation. Its bytes remain unchanged.
 
 ## Retention policy
 

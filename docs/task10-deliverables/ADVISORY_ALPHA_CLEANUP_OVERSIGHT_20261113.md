@@ -1,5 +1,13 @@
 # Advisory — Alpha Clean Up Mini Project oversight
 
+## Storage sequencing amendment — 15 November 2026
+
+The Owner now requests storage rationalization after Action 5. Use the
+[standalone Pipeline 5a assignment](PIPELINE_TEMP_STORAGE_5A_20261115.md) before
+corrected builds; this supersedes the original after-mini-project timing below.
+Current build inputs/evidence remain protected and exact-manifest Owner approval
+before deletion is unchanged. Action 7 reconciles only later-deferred items.
+
 ## Issued continuation and Owner addenda — 13 November 2026
 
 Current execution plan and next prompts:

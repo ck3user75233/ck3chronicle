@@ -1,5 +1,15 @@
 # Task 07D — current database and ingestion handoff
 
+## Account-specific access — 19 November 2026
+
+For owner control versus explicitly authorized reporting accounts, use the
+[B03 diagnosis and exact configuration instructions](task10/PIPELINE_B03_ACCESS_DIAGNOSIS_20261119.md).
+`HandlerClient(database)` and `handler-status` select control; reporting clients
+select `access="reporting"` and require the host's explicit user SID allowlist.
+Fresh local verification completed 21 genuine stored-record reads through the
+existing reporting endpoint while control correctly denied the sandbox account.
+Other-workstation and final-candidate acceptance remain separately unverified.
+
 ## Explicit host composition — 2026-10-19
 
 TREK-9 combined runtime r3 adds opt-in `[handler] launch_mode = "external"`.

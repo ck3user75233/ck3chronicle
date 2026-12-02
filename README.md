@@ -8,9 +8,11 @@ bounded source context. Cautious action guidance remains planned.
 For the installed Windows candidate, start with the [user manual](docs/user/README.md),
 [practical workflows](docs/user/WORKFLOWS.md) and
 [external SQLite access](docs/user/EXTERNAL_DATA.md). These describe application
-0.0.3/candidate 11; final distribution acceptance remains pending.
-The complete proposed install ZIP is preserved in
-[the candidate checkpoint](release-candidates/task10/candidate11/README.md).
+0.0.3 with the v74 model for CK3 1.20. The corrected alpha's content and
+compact resource layout are specified in the
+[Action 5 handoff](docs/task10/LD_ALPHA_SUPPLEMENTARY_5_HANDOFF_20261115.md).
+The corrected wheel and Windows ZIP are separate later build deliveries;
+their identities and final installed acceptance are not established yet.
 
 The first product milestone is **Trusted Run**: observe one CK3 start-to-exit
 lifecycle, protect its live `error.log`, process it into SQLite, preserve
@@ -18,9 +20,10 @@ unresolved evidence for review, and generate reports from stored records.
 
 ## Target flow
 
-1. The watcher observes the configured CK3 process and copies the live
-   `error.log` and full `debug.log` after that process exits. It extracts the
-   ordered active playset and writes `playset.json` with both content hashes.
+1. The watcher observes the configured CK3 process, attempts to preserve its
+   active playset about three minutes after start, and copies `error.log` once
+   at observed exit. Short sessions use available same-session exit context;
+   missing context remains explicit.
 2. Deferred processing validates and deduplicates the protected copy, recognizes
    log emissions, and classifies recovered diagnostics against approved error
    contracts.

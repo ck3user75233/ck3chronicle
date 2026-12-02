@@ -3,6 +3,19 @@
 These instructions apply to the whole repository. A nested `AGENTS.md` may add
 instructions for its own subtree.
 
+## Current shared branch — 15 November 2026
+
+The canonical checkout is on `codex/alpha-cleanup`. Source checkpoint
+`9969fb4fb35d781ca88178821dd948b9f6b1f221` is pushed and remote-verified;
+`main` does not yet contain it. Continue assigned work from this branch.
+On resume, read [the source baseline handoff](docs/task10/SOURCE_BASELINE_HANDOFF_20261115.md)
+and check the current branch once. Do not switch the shared checkout, reset it,
+or start from the older `main`. Pipeline remains the sole Git executor for the
+cleanup assignment; other teams edit their assigned files and record delivery.
+A separately authorized clone/worktree must contain the checkpoint commit before
+continuing development. This is a source baseline, not release acceptance or
+permission to activate services or perform the deferred temp cleanup.
+
 ## Project
 
 ck3chronicle is a standalone, local run-intelligence tool for Crusader Kings III

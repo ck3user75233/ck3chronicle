@@ -1,5 +1,11 @@
 # Team governance
 
+## Git at milestone and release review
+
+Owner agreement, 30 November 2026. At each existing milestone review, Advisory reports the last commit verified on GitHub, any delivered work still awaiting a commit, and the owner and next action for remaining staged, unstaged or untracked changes. Use the shared checkout, existing Trekker deliveries and Pipeline's push receipt. [Current source checkpoint assignment](../task10/PIPELINE_SOURCE_CHECKPOINT_20261130.md)
+
+At release selection, Pipeline and Launch & Distribution verify the candidate from a clean checkout of the intended commit using the declared external inputs. In the existing release handoff, link that commit, the exact wheel and ZIP SHA-256 hashes, and the acceptance record. Once the Owner authorizes release publication, Pipeline advances `main` through normal Git history, tags the accepted commit, and verifies both on GitHub.
+
 ## Owner clarification — 11 November 2026
 
 Reporting reads the self-contained diagnostic definitions and slot values stored

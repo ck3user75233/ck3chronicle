@@ -1,5 +1,102 @@
 # Project status
 
+## Completed 4c received through Action 4e — 15 November 2026
+
+[Current receiving and shipping plan](task10/ALPHA_CALLER_REVIEW_RECEIVING_4E_20261115.md)
+receives completed L&D TREK-10 CMT-519 on **CMT-520**; the new consolidated
+delivery is **TREK-21 CMT-524**. CMT-512 was intermediate.
+All original 154 caller-review members are shipping exclusions: 48 earlier keeps
+reverse, 104 pending settle, two exclusions carry. All 1,612 originals reconcile:
+**715 keep roles / 897 exclusions / zero unresolved**; outer 538 / 357 / 0;
+application 177 / 540 / 0 unchanged. Separate 121 / 82 / 154 exclusion cohorts,
+application decisions and prior versions/receipts remain preserved.
+No concrete residual dependency or scope conflict remains in the review set.
+
+Next Owner issues/resumes **L&D TREK-10/11 Action 5**, using the new version at
+`.ck3chronicle/wip/advisory-action4e-caller-receipt-20261115/`.
+No Action 5 start/delivery was recorded in the refreshed tracker; TREK-11 CMT-521
+coordinates any already-issued work without restarting it. CMT-522 inserts storage
+Action 5a after Action 5; its outcome or explicit Owner deferral precedes builds.
+Pipeline 6a follows affected Action 5 inputs; L&D 6b follows actual 5/6a deliveries and uses the settled
+selection. [Current numbered prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md)
+name the actual artifacts and receipt. TREK-16/6c retains actual final-ZIP
+extraction/copy and Windows observations. Static caller/accounting verification
+is not reduced-runtime or final acceptance. No build, activation or cleanup.
+Earlier pending-review/Owner-feature-choice text below is dated history.
+
+## Storage rationalization after Action 5 — 15 November 2026
+
+The Owner requests bringing `.codex-tmp` maintenance forward. The prepared
+[Pipeline Action 5a prompt](task10-deliverables/PIPELINE_TEMP_STORAGE_5A_20261115.md)
+now follows Action 5 and precedes corrected builds. Measure current usage,
+protect referenced build inputs and unique evidence, deliver an exact removal
+manifest, then delete only its Owner-approved batch. The historical 195 GB is
+not a current measurement or recovery promise. Action 7 later reconciles deferred
+items; no duplicate audit or automatic extra deletion. This is a sequencing
+update, not a cleanup execution or acceptance of pending component deliveries.
+
+
+## Caller-review clarification — 15 November 2026
+
+The 154 unresolved runtime members are a pending technical review set, not 154
+proven build blockers. The Owner requests inspection of their actual callers
+and execution conditions. Issue the [revised standalone L&D 4c continuation](task10-deliverables/LD_ALPHA_CALLER_REVIEW_4C_CONTINUATION_20261115.md).
+L&D returns evidence-backed shipping decisions; only concrete unresolved
+supported-workflow dependencies or genuine scope conflicts escalate. This
+supersedes earlier blanket blocker wording without changing current member
+counts, prior receipts, build ownership or TREK-16 acceptance requirements.
+
+
+## Action 4e decision receiving complete — 15 November 2026
+
+[Current shipping plan and evidence](task10/ALPHA_DECISION_RECEIVING_4E_20261115.md)
+receives L&D CMT-500 and Pipeline CMT-505; actual Pipeline receipts are TREK-17
+CMT-501 and TREK-20 CMT-502. All 1,612 originals reconcile: 715 keep roles,
+743 shipping exclusions, 154 unresolved outer-runtime members in nine groups.
+Application decisions are settled; outer shipping questions remain L&D TREK-10
+work requiring caller review before reconciliation of the outer selection. Previous inventories/receipts are preserved.
+Next Owner issues the explicit L&D 4c continuation; Action 5 can proceed on
+settled content. [Updated 5/6a/6b prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md)
+name actual delivered inputs and pending prerequisites. TREK-16/6c retains actual
+final-ZIP extraction/copy and Windows observations. Deferred housekeeping,
+source/archive deletion, temp reclamation and activation remain separate.
+
+## Action 3c consolidation delivered — 15 November 2026
+
+[Both inventories received and consolidated](task10/ALPHA_INVENTORY_CONSOLIDATION_20261115.md):
+all 1,612 original ZIP members reconcile, with 431 keep, 571 shipping exclusions
+and 610 uncertain; no accounting conflicts. Action 3c now has an explicit prompt.
+Next Owner-issued tasks are Learner 4a, Reporting 4b and L&D runtime groups 4c;
+Pipeline 4d receives component decisions and settles catalog/path integration,
+then Advisory 4e explicitly receives and updates the shipping plan. The
+[numbered plan and standalone prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md)
+identify each resumption. Builds, final installed acceptance, deferred temp
+reclamation and Owner activation remain separate. Earlier next-action text is dated history.
+
+
+## Action 2 ownership delivered — 15 November 2026
+
+Action 1 CMT-476/477 is received for ownership interpretation. Advisory Action 2
+now delivers [the functional ownership overlay](task10/FUNCTIONAL_OWNERSHIP_OVERLAY_20261115.md),
+covering all 228 analyzed source files, graph groups and all 445 residual sites.
+Next are the separate Pipeline TREK-9 application/wheel and L&D TREK-10 outer/runtime
+Action 3 inventory contributions, then Advisory consolidation. The overlay supplies
+inputs and exact questions; it does not replace either inventory or dispatch
+component/build work. Existing receipts, final installed-acceptance limits and
+deferred cleanup remain unchanged. Earlier draft/Action 1 waiting statements below
+are dated history.
+
+## Cleanup prompt sequence corrected — 15 November 2026
+
+Action 0 is complete at source checkpoint 9969fb4 (TREK-9 CMT-471).
+Next is Pipeline Action 1: finish the existing mechanical dependency-map draft.
+[The current plan](task10/ALPHA_CLEANUP_PLAN_20261113.md#next-team-prompts--in-action-plan-order)
+now supplies a prompt for each numbered action, including separate inventory,
+component-decision, supplementary-content, build and acceptance stages. Read the
+[source baseline handoff](task10/SOURCE_BASELINE_HANDOFF_20261115.md) and continue
+on codex/alpha-cleanup. Earlier instructions to repeat the baseline push are superseded.
+
+
 ## Alpha cleanup oversight — 13 November 2026
 
 Current plan: [actions, ownership, evidence and next team prompts](task10/ALPHA_CLEANUP_PLAN_20261113.md).
@@ -90,7 +187,7 @@ and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
 
 Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
 TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
-actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+actual Setup choices and managed CLI/Scheduler outcomes, console/Codex closure, natural
 sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
 or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
 direct wrappers do not establish those observations. The exact ordinary-user

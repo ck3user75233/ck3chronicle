@@ -30,7 +30,7 @@ and all exits 0. Payload/manual/logging checks pass; test workers are stopped.
 
 Package delivery/receiving: TREK-10 CMT-433/434; manual: TREK-11 CMT-436/437.
 TREK-10/11 producer scope is completed. TREK-16 CMT-439 remains in progress for
-actual ordinary Windows GUI/Scheduler controls, console/Codex closure, natural
+actual Setup choices and managed CLI/Scheduler outcomes, console/Codex closure, natural
 sign-in, complete early-playset/exit-to-Run/report and clean-machine observation
 or explicit Owner disposition. Sandbox Scheduler root still fails 0x80070003;
 direct wrappers do not establish those observations. The exact ordinary-user
