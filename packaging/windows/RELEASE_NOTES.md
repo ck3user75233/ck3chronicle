@@ -1,4 +1,4 @@
-# Windows r10.01 — agent reporting
+# Windows r10.02 â€” public packaging and agent reporting
 
 Run Verify.cmd and Setup.cmd as the Windows user who owns the installation.
 Save the CK3 paths, history location and desired login preference. Setup resolves

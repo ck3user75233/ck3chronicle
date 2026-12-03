@@ -5,6 +5,29 @@ Launch & Distribution consolidates this register for subsequent review with
 Advisory. Component repair ownership remains separate. Final release acceptance
 belongs to the Owner. Storage cleanup is unrelated.
 
+## r10.02 public packaging — 4 December 2026
+
+[Public ZIP](../../.ck3chronicle/wip/ld-r10.02/dist/ck3c-v74-r10.02.zip)
+SHA-256 `29121566427db8951e5bd15d917ec0dc51d0aaa2e39260d3964fce3c0d1cfbc3`.
+The [finished-archive verification](../../.ck3chronicle/wip/ld-r10.02/public-verification.json)
+records zero case-insensitive private-name matches across all 716 member names
+and decompressed contents in ASCII/UTF-8 and UTF-16 LE/BE. Clean-extraction
+Verify.cmd exited 0 and printed `Verified 715 files: ck3c-v74-r10.02`.
+
+Compared with the 2 December ZIP, five public guide files and the manifest
+changed. The only file removed was CPython's email-library maintainer design
+note. The earlier manifest pointed to a private handoff. The archive did not
+contain the handoff or team prompts. The remaining outer documents serve users,
+integrators or license obligations, including the public roadmap and Python
+interface guide. The wheel SHA-256 is
+`182fcde3b811701392ff55f019b961de8fdac04e779e7d07f80040d13225e08a`.
+All 178 installed wheel members and all executable payloads match r10.01.
+
+Pipeline CMT-693 verified GitHub source checkpoint `8dce5c42dbda6ae88ab700d0a546894afd627b84`.
+The packaging recipe, guides and this delivery are working-tree changes beyond
+that checkpoint. L&D owns packaging and manual receiving. Pipeline owns the
+subsequent source checkpoint, including a clean-checkout comparison when cut.
+
 ## r10.01 agent reporting hotfix — 30 November 2026
 
 **Current guide edition (2 December).** [Updated ZIP](../../.ck3chronicle/wip/ld-r10.01-guide2/dist/ck3c-v74-r10.01.zip), SHA-256 `c919e7144d4d168557103fc38b2991666eb1cae2980b2295d23cf86a0cd13290`. Extracted Verify passed 716 files. See the [local agent guide](../user/AGENT_REPORTING.md).

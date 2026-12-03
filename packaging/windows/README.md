@@ -16,13 +16,21 @@ the purelib/data scheme, verifies RECORD, records all installed member hashes,
 generates ten CMD entry points, inventories the completed folder and writes a ZIP
 and separate receipt. Existing candidate folders/archives are never replaced.
 
+The input plan is private build evidence. The public manifest takes only the
+component identity fields named in the builder. Handoff paths, task references
+and producer notes belong in the internal handoff. Review each new outer guide
+or notice for its public audience before adding it to `PUBLIC_DOCUMENTS`.
+The builder reads the completed ZIP and checks member names and decompressed
+contents for the private account name in UTF-8 and both UTF-16 byte orders
+before giving the ZIP its final filename.
+
 The current recipe targets Windows x64 CPython 3.12. Runtime input is an explicit
 clean runtime inventory (no site-packages, developer tools or user settings).
 
 Owner-directed alpha trimming (12 November): assembly excludes CPython's IDLE
 editor, Turtle demonstration application and nine named native test fixtures.
 The exact exclusion lists live in build.py; excluded input hashes are recorded
-in the output manifest. Existing retained ZIPs and runtime inputs remain intact.
+in the separate build receipt. Existing retained ZIPs and runtime inputs remain intact.
 This does not exclude ordinary stdlib modules merely because they were unobserved;
 their dependency questions are separate from the first-party code review.
 

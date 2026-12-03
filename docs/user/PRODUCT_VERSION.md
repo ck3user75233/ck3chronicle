@@ -8,7 +8,7 @@ The alpha's supplied v74 model/package is designed for **Crusader Kings III
 1.20**. Users can train and publish their own models using the included Learner,
 parser and release tools; see [learning and release administration](RELEASE_REFERENCE.md#learning-and-release-administration).
 
-Manual revised **2 December 2026**, edition **manual-20261202-r10.01**.
+Manual revised **4 December 2026**, edition **manual-20261204-r10.02**.
 This edition describes the corrected alpha layout with the v74 classification
 package, early playset capture, one exit capture, stored-data reporting and
 managed startup controls. The separately assembled bundle's label, application

@@ -1,8 +1,9 @@
 # Current handoff
 
-The v74 r10.01 ZIP is built and its shipped first-report examples passed from
-the extracted package. See the [acceptance register](task10/LD_ALPHA_ACCEPTANCE_6C_20261116.md)
-for the ZIP hash, results and pending separate-workstation agent/login observations.
+The [r10.02 public packaging delivery](task10/LD_ALPHA_ACCEPTANCE_6C_20261116.md)
+uses the verified r10.01 application and v74 model. The finished ZIP passed the
+private-name scan and Verify.cmd from a clean extraction. The December 2 r10.01
+guide edition is the byte-comparison baseline.
 
 ## r10 workstation reporting hotfix — 30 November 2026
 

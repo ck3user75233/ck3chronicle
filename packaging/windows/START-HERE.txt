@@ -1,5 +1,5 @@
 CK3CHRONICLE - INSTALL ON A NEW WINDOWS MACHINE
-Application 0.0.3 / v74 / Windows x64 / 30 November 2026 / r10.01
+Application 0.0.3 / v74 / Windows x64 / 4 December 2026 / r10.02
 
 WHAT YOU NEED
 
@@ -80,7 +80,7 @@ In the agent's PowerShell, start in a writable folder. Set $cli below to the
 actual launcher path. With custom settings, insert --config 'FULL PATH'
 immediately after & $cli in both report commands.
 
-$cli = 'C:\CK3\ck3c-v74-r10.01\ck3chronicle.cmd'
+$cli = 'C:\CK3\ck3c-v74-r10.02\ck3chronicle.cmd'
 $reports = Join-Path $PWD ('ck3-reports-' + (Get-Date -Format 'yyyyMMdd-HHmmssfff'))
 $journal = Join-Path $reports 'journal'
 & $cli report-single latest --output (Join-Path $reports 'single') --log-dir $journal

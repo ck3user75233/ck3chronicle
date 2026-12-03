@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+from email.parser import BytesHeaderParser
 import hashlib
 import io
 import json
@@ -21,7 +22,42 @@ RUNTIME_EXCLUDED_FILES = frozenset(
         "_ctypes_test", "_testbuffer", "_testcapi", "_testclinic", "_testconsole",
         "_testimportmultiple", "_testinternalcapi", "_testmultiphase", "_testsinglephase",
     )
-)
+) | {"Lib/email/architecture.rst"}
+
+# Reviewed outer documentation. Wheel metadata and dependency licenses remain
+# with their authenticated inputs. Add new public guides here when shipping them.
+PUBLIC_DOCUMENTS = {
+    "INSTALL.md", "RELEASE_NOTES.md", "START-HERE.txt", "THIRD_PARTY_NOTICES.md",
+    "notices/ripgrep-LICENSE-MIT.txt",
+    *("docs/user/" + name + ".md" for name in (
+        "AGENT_REPORTING", "CLI_REFERENCE", "CONFIGURATION_REFERENCE",
+        "DISTRIBUTION_REFERENCE", "EXTERNAL_DATA", "INSTALLATION", "INTRODUCTION",
+        "ORIENTATION", "PIPELINE_REFERENCE", "PLANNED_FEATURES", "PRODUCT_VERSION",
+        "README", "RELEASE_REFERENCE", "REPORT_QUERY_REFERENCE", "STORED_REPORTING",
+        "TROUBLESHOOTING", "WINDOWS_STARTUP", "WORKFLOWS",
+    )),
+    "docs/user/images/setup-folders-c9-crop.png",
+    *("docs/user/templates/" + name + ".json" for name in (
+        "holy-roman-triumph", "mod-addendum", "param-null", "ranked-single",
+        "ranked-window", "recent-five", "syntax",
+    )),
+}
+
+
+def check_public_archive(archive):
+    """Inspect the actual member names and decompressed bytes, including nested ZIPs."""
+    encodings = ("utf-8", "utf-16-le", "utf-16-be")
+    patterns = [re.compile(re.escape("nateb".encode(enc)), re.I) for enc in encodings]
+    checked = 0
+    for member in archive.infolist():
+        data = archive.read(member)
+        if "nateb" in member.filename.casefold() or any(p.search(data) for p in patterns):
+            raise ValueError(f"Private account name in archive member: {member.filename}")
+        checked += 1
+        if data.startswith(b"PK\x03\x04") and zipfile.is_zipfile(io.BytesIO(data)):
+            with zipfile.ZipFile(io.BytesIO(data)) as nested:
+                checked += check_public_archive(nested)
+    return checked
 ENTRY_POINTS = {
     "Setup.cmd": "setup", "Install-And-Setup.cmd": "setup", "Setup-Text.cmd": "setup-text", "Start.cmd": "start", "ck3chronicle.cmd": "cli",
     "ck3chronicle-learner-release.cmd": "learner",
@@ -141,6 +177,8 @@ def build(plan_path, destination):
             )
         (bundle / name).write_bytes(script.encode("ascii"))
     for item in plan["documents"] + plan["notices"]:
+        if item["destination"] not in PUBLIC_DOCUMENTS:
+            raise ValueError(f"Unreviewed public document: {item['destination']}")
         target = bundle.joinpath(*relative(item["destination"]).parts)
         if target.exists():
             raise ValueError(f"Document collision: {target}")
@@ -149,30 +187,41 @@ def build(plan_path, destination):
     inventory = {p.relative_to(bundle).as_posix(): digest(p) for p in sorted(bundle.rglob("*")) if p.is_file()}
     if any(relative(name).parts[0] in {"settings", "data"} for name in inventory):
         raise ValueError("settings/ and data/ are reserved for user state, not shipped payloads")
+    metadata_path, = (item["path"] for name, item in wheels["application"].items()
+                      if name.endswith(".dist-info/METADATA"))
+    app_version = BytesHeaderParser().parsebytes((bundle / metadata_path).read_bytes())["Version"]
     manifest = {
         "schema": "ck3chronicle.windows-bundle.v1", "label": label,
-        "human_label": plan["human_label"], "status": plan["status"],
-        "source_baseline": plan["source_baseline"],
-        "application": {k: v for k, v in plan["application"].items() if k != "path"},
-        "model": plan["model"], "learner": plan["learner"],
-        "runtime": {k: v for k, v in runtime_input.items() if k not in ("root", "files")},
+        "human_label": plan["human_label"],
+        "application": {"version": app_version, **{k: v for k, v in plan["application"].items()
+                        if k in ("sha256", "bytes", "application_revision")}},
+        "model": {k: plan["model"][k] for k in ("package_id", "manifest_sha256")},
+        "learner": {k: plan["learner"][k] for k in ("release_id", "manifest_sha256")},
+        "runtime": {"version": runtime_input["version"]},
         "runtime_input_inventory_sha256": hashlib.sha256(json.dumps(runtime_input["files"], sort_keys=True).encode()).hexdigest(),
-        "excluded_runtime_inputs": excluded_runtime,
-        "ripgrep": {k: v for k, v in tool.items() if k != "path"},
-        "chardet": {k: v for k, v in plan["chardet"].items() if k != "path"},
-        "manual_revision": plan["manual_revision"], "limits": plan["limits"],
+        "ripgrep": {k: tool[k] for k in ("version", "sha256")},
+        "chardet": {k: plan["chardet"][k] for k in ("version", "sha256")},
+        "manual_revision": plan["manual_revision"],
         "build_recipe_sha256": digest(Path(__file__)), "input_plan_sha256": digest(plan_path),
         "installed_wheel_members": wheels, "files": inventory,
     }
     (bundle / "release-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     archive_path = destination / (label + ".zip")
-    with zipfile.ZipFile(archive_path, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+    if archive_path.exists():
+        raise FileExistsError(archive_path)
+    pending = archive_path.with_suffix(".zip.pending")
+    with zipfile.ZipFile(pending, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(bundle.rglob("*")):
             if path.is_file():
                 info = zipfile.ZipInfo(label + "/" + path.relative_to(bundle).as_posix(), date_time=(2026, 10, 8, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 archive.writestr(info, path.read_bytes())
+    with zipfile.ZipFile(pending) as archive:
+        scanned = check_public_archive(archive)
+    pending.rename(archive_path)
     receipt = {"archive": str(archive_path.resolve()), "sha256": digest(archive_path),
+               "public_scan": {"members_scanned": scanned, "private_name_matches": 0},
+               "excluded_runtime_inputs": excluded_runtime,
                "bytes": archive_path.stat().st_size, "bundle": str(bundle.resolve()),
                "manifest_sha256": digest(bundle / "release-manifest.json"), "files": len(inventory)}
     (destination / (label + ".receipt.json")).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

@@ -18,7 +18,7 @@ commands. These queries use the reporting endpoint. Open `report.html` in
 each output directory. Keep the selected Run IDs and `reports.zip` for sharing.
 
 ```powershell
-$cli = 'C:\CK3\ck3c-v74-r10.01\ck3chronicle.cmd'
+$cli = 'C:\CK3\ck3c-v74-r10.02\ck3chronicle.cmd'
 $reports = Join-Path $PWD ('ck3-reports-' + (Get-Date -Format 'yyyyMMdd-HHmmssfff'))
 $journal = Join-Path $reports 'journal'
 & $cli report-single latest --output (Join-Path $reports 'single') --log-dir $journal
