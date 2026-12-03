@@ -30,6 +30,8 @@ if ($LASTEXITCODE) { throw "Window report exited $LASTEXITCODE" }
 To compare the same Run, replace `latest` with its ID for the single report
 and use `--run RUN_ID` in place of `--latest 3` for the window.
 
+See [running reports from a local Windows agent](AGENT_REPORTING.md) for worker startup and pipe access.
+
 ## Reporting from another Windows account
 
 Normal Setup handles the local CodexSandboxOffline account. For a differently

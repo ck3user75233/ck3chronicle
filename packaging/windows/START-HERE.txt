@@ -125,6 +125,7 @@ run maintenance and follow docs\user\WINDOWS_STARTUP.md.
 Startup.cmd remove removes its tasks while preserving settings and data.
 
 Full manual: docs\user\README.md
+Local agent and worker startup: docs\user\AGENT_REPORTING.md
 Detailed setup: docs\user\INSTALLATION.md
 Troubleshooting: docs\user\TROUBLESHOOTING.md
 Package changes: RELEASE_NOTES.md

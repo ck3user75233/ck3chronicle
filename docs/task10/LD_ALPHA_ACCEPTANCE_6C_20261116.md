@@ -7,7 +7,9 @@ belongs to the Owner. Storage cleanup is unrelated.
 
 ## r10.01 agent reporting hotfix — 30 November 2026
 
-**Ready for workstation testing.** `ck3c-v74-r10.01.zip`, SHA-256
+**Current guide edition (2 December).** [Updated ZIP](../../.ck3chronicle/wip/ld-r10.01-guide2/dist/ck3c-v74-r10.01.zip), SHA-256 `c919e7144d4d168557103fc38b2991666eb1cae2980b2295d23cf86a0cd13290`. Extracted Verify passed 716 files. See the [local agent guide](../user/AGENT_REPORTING.md).
+
+**Earlier edition (30 November).** `ck3c-v74-r10.01.zip`, SHA-256
 `9305bec76312395248048207d7120f5a90ab9a70d43249e0401e2f6ee5af4850`.
 Pipeline wheel CMT-683 received on TREK-9 CMT-688. v74 and Learner match r10.
 
@@ -20,12 +22,31 @@ reporting pipe against a copy of genuine history. Single selected
 and `20261110-RG18N5`. Both report ZIPs passed integrity checks. Source and
 copy retained their original database hash. Receipts: `.ck3chronicle/wip/ld-r10.01/manual-check/verification.json`.
 
-**Pending on the workstation:** report generation by the separate Windows
-agent after ordinary fresh/saved Setup, then after an enabled Windows login
-without another enrollment. Local host and client ran under the same token.
-Collect agent SID, endpoint, commands/exits, selected Runs and readable report
-artifacts, plus owner-side status and worker progress. Disabled-login testing
-remains separate. Earlier r8–r10 observations retain their original scope.
+**Current workstation scope, 2 December 2026.** The owner confirmed that agents use their user's Windows credentials with access limited by their sandbox. Test reports against the user-started handler and after enabled login. A separate Windows account or logon is outside acceptance. The laptop observations above retain their original scope.
+
+### Workstation test for this ZIP
+
+1. As the handler owner, compare the ZIP's SHA-256 with the current guide edition,
+   extract it to its permanent folder and run `Verify.cmd` there. Use the file count and label for the exact ZIP being tested.
+2. Test fresh settings and previously saved settings. For active managed
+   settings, first run `.\Startup.cmd maintenance` from the registered
+   installation and wait for success. In r10.01 `Setup.cmd`, confirm the
+   intended paths and history, enable startup at login, save and choose
+   **Launch now**. Use the same `--config` throughout for custom settings.
+   Allow a genuine CK3 Run to finish processing if the history is empty.
+3. In the local workstation agent's PowerShell, run `whoami /user`.
+   From a writable folder, run the first PowerShell block in the extracted
+   `docs/user/STORED_REPORTING.md` with the actual launcher path. Open both
+   `report.html` files. If available, also select `20261129-3AFLMM` by ID.
+   Use the guide's one-time named-account command only if the agent needs
+   that grant, and record which setup route worked.
+4. Sign out and back in with startup enabled. Repeat the agent reports
+   without rerunning Setup or manually starting the handler. For each test,
+   record the agent identity, reporting endpoint, exact commands, exits,
+   selected IDs and readable outputs on TREK-16. Capture owner-side
+   `.\Startup.cmd status` and worker progress before and after the reports.
+   The [technical handoff](PIPELINE_R10_01_REPORTING_HANDOFF.md) includes
+   the reporting-endpoint inspection command.
 
 ## Workstation handoff — 29 November 2026
 

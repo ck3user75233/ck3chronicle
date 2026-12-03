@@ -18,6 +18,8 @@ understand the product, set it up and investigate your CK3 Runs.
 
 ## Install and investigate
 
+[Running reports from a local Windows agent](AGENT_REPORTING.md) covers agent-started and user-started workers.
+
 4. [Installation and launch](INSTALLATION.md) — verify the bundle,
    [choose folders in the wizard](INSTALLATION.md#choose-folders-and-save-settings),
    [start and stop](INSTALLATION.md#start-and-stop), and optionally
